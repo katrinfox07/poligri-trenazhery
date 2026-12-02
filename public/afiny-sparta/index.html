@@ -1,0 +1,502 @@
+<title>Афины и Спарта</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: calm learning page for a 5th-grader
+   IDEA the turquoise textbook adaptation turned into a study kit: flip cards, quiz, time ribbon
+   PICTURE the big flip card with its drawn icon; on the timeline tab, a true-scale ribbon with an Athens zoom
+   COLOUR white ground, turquoise #17707d (Athens), Spartan red #a5482f, warm ochre for memory hooks
+   TYPE Lora for words and definitions, Nunito Sans for interface
+   LAYOUT turquoise band with title, progress and tabs; card left + term list right on laptop, stacked on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1b1d);--ink:light-dark(#22282f,#e4eced);--mut:light-dark(#5b6670,#9db0b3);
+--tq:light-dark(#17707d,#62c1cc);--tqd:light-dark(#17707d,#0f4a52);--tqb:light-dark(#e8f4f5,#16343a);
+--sp:light-dark(#a5482f,#e58c70);--spb:light-dark(#f8ebe6,#3b231d);
+--wm:light-dark(#9a6a1f,#e0b064);--wmb:light-dark(#fdf3e1,#33291a);
+--ok:light-dark(#3f7d25,#8fcf6c);--okb:light-dark(#edf6e6,#1f3318);--no:light-dark(#b3412b,#f08b74);--nob:light-dark(#fbeae6,#3d1f19);
+--ln:light-dark(#d3e3e5,#29464b);--card:light-dark(#ffffff,#152427)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{background:var(--tqd);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.hd{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+h1{font:700 clamp(34px,5vw,48px)/1.05 Lora,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
+.sub{margin:0;opacity:.9;max-width:34em}
+.prog{display:flex;gap:16px;align-items:center}
+.ring{width:74px;height:74px;flex:none}
+.pl{font-size:15px;line-height:1.4}.pl b{font-size:22px}
+.mini{display:flex;gap:6px;align-items:center;font-size:14px;opacity:.95}
+.mini i{display:block;width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.mini i s{display:block;height:100%;background:#fff;text-decoration:none}
+.tabs{display:flex;gap:4px;margin-top:22px;overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:transparent;color:#fff;padding:12px 16px 14px;border-radius:12px 12px 0 0;font-weight:700;white-space:nowrap;opacity:.85}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--tq);opacity:1}
+main{padding-block:28px 56px}
+section[hidden]{display:none}
+h2{font:700 26px/1.15 Lora,Georgia,serif;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0 0 18px;max-width:42em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1.5px solid var(--ln);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--tq);border-color:var(--tq);color:var(--bg)}
+.chip.s[aria-pressed=true]{background:var(--sp);border-color:var(--sp)}
+.study{display:grid;gap:28px}
+@media(min-width:860px){.study{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.flip{display:grid;width:100%;border:0;padding:0;background:none;perspective:1400px;text-align:left}
+.face{grid-area:1/1;border:1.5px solid var(--ln);border-radius:18px;background:var(--card);padding:26px 26px 22px;backface-visibility:hidden;transition:transform .5s;min-height:360px;display:flex;flex-direction:column}
+.front{align-items:center;justify-content:center;text-align:center;gap:10px}
+.back{transform:rotateY(180deg)}
+.flip.on .front{transform:rotateY(-180deg)}.flip.on .back{transform:rotateY(0)}
+@media(prefers-reduced-motion:reduce){.face{transition:none}}
+.big{width:120px;height:120px}
+.fx{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin:4px 0}
+.fx .pt{background:var(--wmb);border-radius:10px;padding:4px 10px;text-align:center;line-height:1.2}
+.fx .pt b{font:700 20px Lora,serif;color:var(--wm)}
+.fx .pt span{font:600 20px Lora,serif;color:var(--mut)}
+.fx .pt small{display:block;font-size:13px;color:var(--ink)}
+.fx em{font-style:normal;font-weight:800;color:var(--mut);font-size:20px}
+.pic{width:min(270px,75%);aspect-ratio:1;border-radius:14px;object-fit:cover;display:block}
+.mem.im{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
+.mem.im img{width:72px;height:72px;border-radius:8px;object-fit:cover}
+.word{font:700 clamp(34px,6vw,46px)/1.1 Lora,Georgia,serif;letter-spacing:-.01em}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:10px;background:var(--tqb);color:var(--tq)}
+.tag.s{background:var(--spb);color:var(--sp)}
+.hint{color:var(--mut);font-size:14px}
+.back .w2{font:700 28px/1.15 Lora,Georgia,serif;margin:8px 0 10px}
+.def{border-left:4px solid var(--tq);background:var(--tqb);padding:10px 14px;border-radius:0 10px 10px 0;font:600 17px/1.45 Lora,Georgia,serif;margin-bottom:12px}
+.s .def,.def.s{border-color:var(--sp);background:var(--spb)}
+.lbl{font-size:13px;font-weight:800;color:var(--mut);margin:0 0 2px}
+.plain{margin:0 0 12px}
+.mem{background:var(--wmb);border-radius:12px;padding:10px 14px;margin-top:auto}
+.mem .lbl{color:var(--wm)}
+.mem p{margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:1.5px solid var(--ln);background:var(--card);border-radius:12px;padding:10px 18px;font-weight:700;min-height:44px}
+.btn.pri{background:var(--tq);border-color:var(--tq);color:var(--bg)}
+.btn.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.nav{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);font-size:15px}
+.nav .btn{padding:8px 14px}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--ln)}
+.dots i.f{background:var(--ok)}
+.list h3{font:700 16px/1.2 "Nunito Sans",sans-serif;margin:0 0 8px;color:var(--tq)}
+.list h3.s{color:var(--sp);margin-top:18px}
+.tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ti{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid var(--ln);background:var(--card);border-radius:10px;padding:7px 10px;font:600 16px Lora,Georgia,serif;text-align:left}
+.ti.cur{border-color:var(--tq);box-shadow:0 0 0 2px var(--tqb)}
+.ti.s.cur{border-color:var(--sp);box-shadow:0 0 0 2px var(--spb)}
+.qbox{max-width:760px;border:1.5px solid var(--ln);border-radius:18px;background:var(--card);padding:24px}
+.qtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:15px;margin-bottom:10px}
+.qq{font:600 clamp(20px,3vw,25px)/1.35 Lora,Georgia,serif;margin:4px 0 18px}
+.qq.wd{font-size:clamp(30px,5vw,40px);font-weight:700}
+.opts{display:grid;gap:10px}
+@media(min-width:620px){.opts.w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;padding:12px 16px;text-align:left;font:600 17px/1.35 Lora,Georgia,serif;min-height:52px}
+.opt:hover{border-color:var(--tq)}
+.opt.y{background:var(--okb);border-color:var(--ok)}
+.opt.n{background:var(--nob);border-color:var(--no)}
+.fb{margin-top:16px}
+.fb .msg{font-weight:800;margin:0 0 8px}
+.fb .msg.y{color:var(--ok)}.fb .msg.n{color:var(--no)}
+.seg{display:inline-flex;border:1.5px solid var(--ln);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.seg button{border:0;background:var(--card);padding:8px 14px;font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--tq);color:var(--bg)}
+.bc{display:grid;gap:18px;align-items:center;margin-bottom:22px}
+@media(min-width:760px){.bc{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.count{display:flex;align-items:center;gap:6px;font:700 18px Lora,serif;flex-wrap:wrap}
+.count span{background:var(--tqb);color:var(--tq);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.count em{font-style:normal;color:var(--mut);font-size:22px}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mut);margin:0 0 6px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;height:300px;border:1.5px solid var(--ln);border-radius:16px;background:var(--card)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "Nunito Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.cap{font-size:14px;color:var(--mut);margin:8px 0 0}
+.dates{display:grid;gap:10px;margin:26px 0}
+@media(min-width:860px){.dates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;border:1.5px solid var(--ln);border-radius:14px;padding:12px 16px;background:var(--card)}
+.dr .yr{font:700 22px/1.1 Lora,serif;color:var(--tq);white-space:nowrap;grid-row:span 2}
+.dr.s .yr{color:var(--sp)}
+.dr .ev{font-weight:700}
+.dr .mm{font-size:15px;color:var(--wm)}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:30px}
+.pp{border-radius:12px;padding:10px 14px;background:var(--wmb)}
+.pp b{font:700 19px Lora,serif}.pp small{color:var(--mut);margin-left:6px}
+.pp p{margin:2px 0 0;font-size:15px}
+.game{border:1.5px solid var(--ln);border-radius:18px;padding:20px;background:var(--card);margin-bottom:20px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px;counter-reset:n}
+.slot{flex:1 1 130px;min-height:64px;border:1.5px dashed var(--ln);border-radius:10px;padding:6px 10px;font-size:14px;counter-increment:n}
+.slot::before{content:counter(n);display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--tqb);color:var(--tq);font-weight:800;text-align:center;line-height:20px;font-size:12px;margin-right:6px}
+.slot.f{border-style:solid;border-color:var(--ok);background:var(--okb)}
+.slot b{display:block;font:700 15px Lora,serif}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.ec{border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 12px;text-align:left;font-size:15px;min-height:44px;max-width:100%}
+.ec b{font-family:Lora,serif;margin-right:6px;white-space:nowrap}
+.ec.sh{animation:sh .35s;border-color:var(--no)}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.ec.sh{animation:none}}
+.note{min-height:24px;font-size:15px;color:var(--mut);margin:12px 0 0}
+.sort{max-width:640px;margin:0 auto;text-align:center}
+.sc{border:1.5px solid var(--ln);border-radius:18px;background:var(--card);padding:30px 20px;margin:10px 0 16px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.sc .word{font-size:clamp(28px,5vw,38px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two button{border:0;border-radius:14px;padding:16px 10px;font:700 22px Lora,serif;color:#fff;min-height:64px}
+.two .a{background:#17707d}.two .b{background:#a5482f}
+.two button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:14px}.tabs button{border-radius:12px;padding:10px 8px;background:rgba(255,255,255,.12);white-space:normal}.dr{grid-template-columns:minmax(0,1fr)}.dr .yr{grid-row:auto}.dr .yr br{display:none}.dr .yr small{margin-left:6px}}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.les{display:flex;gap:14px;align-items:center;text-align:left;border:1.5px solid var(--ln);background:var(--card);border-radius:16px;padding:14px 16px;min-height:84px}
+.les .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--tqb);color:var(--tq);font:800 18px/40px "Nunito Sans";text-align:center}
+.les.s .n{background:var(--spb);color:var(--sp)}
+.les.ok .n{background:var(--ok);color:var(--bg)}
+.les b{display:block;font:700 18px/1.2 Lora,serif}
+.les small{color:var(--mut);font-size:14px}
+.les.nx{border-color:var(--tq);box-shadow:0 0 0 3px var(--tqb)}
+.lv{border:1.5px solid var(--ln);border-radius:18px;background:var(--card);padding:22px;display:grid;gap:22px}
+@media(min-width:820px){.lv{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.lv .art{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.lv .art .pic{width:100%;max-width:380px}
+.lv .big{width:160px;height:160px}
+.lv .yrbig{font:700 clamp(40px,8vw,64px)/1 Lora,serif;color:var(--tq)}
+.lv.s .yrbig{color:var(--sp)}
+.ltop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;color:var(--mut);font-size:15px}
+.bar{height:8px;border-radius:4px;background:var(--ln);overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--ok)}
+.tabs button.lk{opacity:.45;cursor:not-allowed}
+.src{font-size:13px;color:var(--mut);margin-top:30px;max-width:46em}
+</style>
+
+<header class="top band">
+ <div class="wrap">
+  <div class="hd">
+   <div><h1>Афины и Спарта</h1><p class="sub">Параграфы 26 и 27. Сначала пройди уроки по порядку, потом тренируйся.</p></div>
+   <div class="prog">
+    <svg class="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="rg" cx="37" cy="37" r="31" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" transform="rotate(-90 37 37)" stroke-dasharray="0 999"/></svg>
+    <div><div class="pl">Выучено <b id="pn">0</b> из <span id="pt">23</span></div>
+     <div class="mini">понятия <i><s id="pb1"></s></i> <span id="pc1"></span></div>
+     <div class="mini">даты&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i><s id="pb2"></s></i> <span id="pc2"></span></div></div>
+   </div>
+  </div>
+  <nav class="tabs" role="tablist">
+   <button role="tab" data-t="learn" aria-selected="true">1. Учим</button>
+   <button role="tab" data-t="quiz">2. Проверь себя</button>
+   <button role="tab" data-t="cards">Карточки</button>
+   <button role="tab" data-t="time">Лента времени</button>
+   <button role="tab" data-t="sort">Афины или Спарта?</button>
+  </nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+<section id="learn">
+ <h2>Учим по шагам</h2>
+ <p class="lead">Обучение идёт по шагам, ничего не пропустишь: 6 уроков подряд, потом итоговая проверка. В каждом уроке сначала объяснение с картинкой, потом проверка. Ошибся — слово вернётся ещё раз. Остальные вкладки откроются после обучения.</p>
+ <div id="lz"></div>
+</section>
+
+<section id="cards" hidden>
+ <h2>Понятия</h2>
+ <p class="lead">Для повторения после уроков. Прочитай слово и вспомни, что оно значит. Потом нажми кнопку «Перевернуть» и проверь себя. Жёлтая «запоминалка» помогает связать слово с картинкой в голове. Три зелёные точки означают, что слово выучено.</p>
+ <div class="chips" id="filt">
+  <button class="chip" data-f="all" aria-pressed="true">Все</button>
+  <button class="chip" data-f="26" aria-pressed="false">Афины, §26</button>
+  <button class="chip s" data-f="27" aria-pressed="false">Спарта, §27</button>
+ </div>
+ <div class="study">
+  <div>
+   <button class="flip" id="flip" aria-label="Перевернуть карточку"><div class="face front" id="ff"></div><div class="face back" id="fb"></div></button>
+   <div class="ctl">
+    <button class="btn pri" id="turn">Перевернуть</button>
+    <button class="btn" id="again">Ещё повторю</button>
+    <button class="btn ok" id="know">Знаю!</button>
+    <div class="nav"><button class="btn" id="prev" aria-label="Назад">←</button><span id="pos"></span><button class="btn" id="next" aria-label="Дальше">→</button></div>
+   </div>
+  </div>
+  <div class="list" id="list"></div>
+ </div>
+</section>
+
+<section id="quiz" hidden>
+ <h2>Проверь себя</h2>
+ <p class="lead">Чаще всего попадаются слова, которые ещё не выучены. Ошибся? Ничего страшного: прочитай запоминалку и иди дальше.</p>
+ <div class="seg" id="qm">
+  <button data-m="mix" aria-pressed="true">Вперемешку</button>
+  <button data-m="def" aria-pressed="false">Угадай слово</button>
+  <button data-m="word" aria-pressed="false">Угадай значение</button>
+ </div>
+ <div class="qbox" id="qbox"></div>
+</section>
+
+<section id="time" hidden>
+ <h2>Лента времени</h2>
+ <div class="bc">
+  <p class="lead" style="margin:0">До нашей эры годы считают назад, как обратный отсчёт перед запуском ракеты: 621, 594, 560, 510... <b>Чем больше число, тем раньше это было.</b> Поэтому на ленте древние события слева, а числа к правому краю уменьшаются.</p>
+  <div class="count" aria-hidden="true"><span>621</span><em>→</em><span>594</span><em>→</em><span>560</span><em>→</em><span>510</span><em>→</em><span>н. э.</span></div>
+ </div>
+ <div class="legend"><span><b style="background:var(--tq)"></b>Афины</span><span><b style="background:var(--wm)"></b>тирания</span></div>
+ <div class="fig" id="fig" style="height:230px"></div>
+ <p class="cap">Даты в настоящем масштабе: видно, что от Драко́нта до Соло́на прошло 27 лет, а тирания длилась 50.</p>
+ <div class="dates" id="dates"></div>
+ <h2>Кто есть кто</h2>
+ <p class="lead">Большими буквами в подсказке выделен ударный слог.</p>
+ <div class="ppl" id="ppl"></div>
+ <div class="game">
+  <h2>Расставь по порядку</h2>
+  <p class="lead" style="margin-bottom:8px">Нажимай на события от самого древнего к самому позднему.</p>
+  <div class="seg" id="om"><button data-m="e" aria-pressed="true">С датами</button><button data-m="h" aria-pressed="false">Без дат, по памяти</button></div>
+  <div class="slots" id="slots"></div>
+  <div class="pool" id="pool"></div>
+  <p class="note" id="onote"></p>
+  <button class="btn pri" id="oreset">Начать заново</button>
+ </div>
+ <div class="qbox" id="dbox" style="max-width:none"></div>
+</section>
+
+<section id="sort" hidden>
+ <div class="sort">
+  <h2>Афины или Спарта?</h2>
+  <p class="lead" style="margin-inline:auto">Куда относится слово? Здесь легко спутать похожее: ареопаг и герусию, архонтов и эфоров.</p>
+  <div class="sc" id="sc"></div>
+  <div class="two"><button class="a" id="sa">Афины</button><button class="b" id="sb">Спарта</button></div>
+  <p class="note" id="snote"></p>
+ </div>
+</section>
+
+<p class="src">Определения взяты из адаптации §26 и учебника (§27, стр. 161–165). Олигархия в учебнике объясняется в тексте, а не в списке понятий. Прогресс запоминается в этом браузере.</p>
+</div></main>
+
+<script>
+/* ПолиГри: прогресс хранится на сервере, чтобы не терялся (ключ ?u=...) */
+(function(){try{var u=(new URLSearchParams(location.search).get('u')||'').replace(/[^a-z0-9_-]/gi,'');window.PG_U=u;if(!u)return;
+var x=new XMLHttpRequest();x.open('GET','/api/progress?u='+u+'&k=afsp26-27',false);x.send();
+if(x.status===200&&x.responseText){var s=JSON.parse(x.responseText),l=null;try{l=JSON.parse(localStorage.getItem('afsp26-27')||'null')}catch(e){}
+if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('afsp26-27',JSON.stringify(s));}}catch(e){}})();
+window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=afsp26-27',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
+</script>
+<script>
+{
+const IC={
+hill:'<path d="M3 18c3-6 6-9 9-9s6 3 9 9"/><path d="M9 8.5V6.5a3 3 0 016 0v2M8.5 8.5h7M12 3.5v-1"/>',
+crown:'<path d="M6 16h12l1-8-4 3-3-5-3 5-4-3z"/><path d="M6 18.5h12"/>',
+scales:'<path d="M12 6v12M8 18h8M6 8h12M6 8l-2 5h4zM18 8l-2 5h4z"/><circle cx="12" cy="4.5" r="1.3"/>',
+people:'<circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><path d="M5.5 17c.5-3 2-4.5 3.5-4.5s3 1.5 3.5 4.5M11.5 17c.5-3 2-4.5 3.5-4.5s3 1.5 3.5 4.5"/>',
+vote:'<path d="M5 8l7-3 7 4-2 9-9 1z"/><path d="M9 12h6M9.5 14.5h4"/>',
+shield:'<path d="M12 5l6 2v4.5c0 3.5-2.6 6-6 7.5-3.4-1.5-6-4-6-7.5V7z"/><path d="M12 8v8M9 11h6"/>',
+oar:'<path d="M5 19L15 9"/><path d="M15 9c1-3 3-4.5 5-4.5-.2 2-1.5 4-4.5 5z"/><path d="M3 17h5"/>',
+map:'<path d="M5 7l4.5-2 5 2 4.5-2v12l-4.5 2-5-2L5 19z"/><path d="M9.5 5v12M14.5 7v12M5 12h14"/>',
+elder:'<circle cx="10.5" cy="7" r="2"/><path d="M10.5 9.5v5l-2 4M10.5 14.5l2 4M8 12l2.5-1.5 2.5 1.5M15.5 9.5v9"/>',
+crowd:'<circle cx="8" cy="9" r="1.8"/><circle cx="16" cy="9" r="1.8"/><circle cx="12" cy="8" r="2"/><path d="M5 17c0-3 1.4-4.6 3-4.6M19 17c0-3-1.4-4.6-3-4.6M8.5 18c0-3.6 1.6-5.6 3.5-5.6s3.5 2 3.5 5.6"/>',
+chain:'<rect x="4.5" y="9.5" width="7.5" height="5" rx="2.5"/><rect x="12" y="9.5" width="7.5" height="5" rx="2.5"/>',
+moon:'<path d="M15 4.5a7.5 7.5 0 106 10.5 6 6 0 01-6-10.5z"/>',
+ring:'<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4.5" r="1.3"/><circle cx="19" cy="9" r="1.3"/><circle cx="17" cy="17.5" r="1.3"/><circle cx="7" cy="17.5" r="1.3"/><circle cx="5" cy="9" r="1.3"/>',
+eye:'<path d="M4.5 12s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5z"/><circle cx="12" cy="12" r="2.2"/>',
+few:'<circle cx="12" cy="6.5" r="1.8"/><path d="M9 12c0-2 1.3-3 3-3s3 1 3 3"/><path d="M4 18h3M8.5 18h3M13 18h3M17.5 18h2.5" stroke-dasharray="1 2"/>'};
+const svg=(k,cls)=>`<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="11.4" fill="var(--bgc)" stroke="none"/>${IC[k]}</svg>`;
+const T=[
+{id:'areopag',f:[['Аре́с','','бог войны'],['паг','','≈ пригорок']],p:26,w:'ареопа́г',ic:'hill',img:'img/areopag.jpg',d:'совет знати, самый древний орган власти в Афинах.',s:'Самые знатные афиняне вместе решали важные дела и наказывали нарушителей. Бывшие архонты оставались в нём на всю жизнь.',m:'Аре́с + паг. «Паг» звучит почти как «пригорок». Получается «пригорок Аре́са»: на пригорке бога войны сидят знатные старцы и решают важные дела.'},
+{id:'arhont',img:'img/arhont.jpg',f:[['арх','','≈ арка']],p:26,w:'архо́нт',ic:'crown',d:'одно из девяти высших должностных лиц Афин.',s:'Главные начальники Афин. Сначала их выбирали пожизненно, потом на 10 лет, а позже на один год. Архонты заменили царя.',m:'АРХонт — АРКа. Представь большую арку-ворота Афин, а на ней в ряд стоят девять самых главных начальников города. Девять архонтов на арке. Одним из них был Соло́н.'},
+{id:'gelieya',img:'img/gelieya.jpg',f:[['гели','','≈ гелиевые шарики']],p:26,w:'гелиэ́я',ic:'scales',d:'суд присяжных в Афинах.',s:'Суд, где решают много обычных граждан, а не один судья. Судьёй мог стать любой гражданин старше 30 лет, даже бедный. Её учредил Соло́н.',m:'Гелиэ́я звучит как «гелиевые шарики». Представь суд, где сидит много-много простых граждан, и у каждого в руке шарик: это его голос. Судит не один судья, а все вместе.'},
+{id:'demokr',img:'img/demokr.jpg',f:[['демос','','народ'],['крат','','≈ рулить']],p:26,w:'демокра́тия',ic:'people',d:'«власть народа»: государством управляют сами граждане.',s:'Важные дела решает не царь и не знать, а граждане вместе: например, голосуют в Народном собрании. В Афинах её начал Соло́н.',m:'Де́мос — так в параграфе называют простой народ Афин. Демократия — когда рулит демос, то есть народ. Пара: в Афинах демократия, в Спарте олигархия.'},
+{id:'ostrak',img:'img/ostrak.jpg',f:[['остр','','≈ острый черепок']],p:26,w:'остраки́зм',ic:'vote',d:'изгнание из Афин опасного гражданина по итогам голосования черепками.',s:'Если кто-то мог захватить всю власть, граждане писали его имя на черепке. Больше половины голосов против — и он надолго уезжал из Афин. Дом и права у него оставались.',m:'Остраки́зм — от острого черепка. Пишешь имя на остром черепке, и опасного человека выгоняют из Афин.'},
+{id:'strateg',img:'img/strateg.jpg',f:[['страт','','≈ стратегия']],p:26,w:'страте́г',ic:'shield',d:'военачальник в Афинах; десять стратегов вместе возглавляли войско.',s:'Командир армии. При Клисфе́не войском стали командовать сразу десять стратегов.',m:'Страте́г — как в игре-стратегии: он придумывает план битвы и командует войском. Стратегов было десять.'},
+{id:'tiran',img:'img/tiran.jpg',f:[['тиран','','сам схватил трон']],p:26,w:'тирани́я',ic:'crown',d:'единоличное правление человека, который сам захватил власть в полисе.',s:'Один человек забрал власть и правит сам, как царь. Самый известный тиран Афин — Писистра́т.',m:'Тиран сам схватил трон: никто его не выбирал. Тиран — один у трона. Главный тиран Афин — Писистра́т.'},
+{id:'fety',img:'img/fety.jpg',f:[['фе́ты','','без моне́ты']],p:26,w:'фе́ты',ic:'oar',d:'беднейшие граждане Афин, четвёртый разряд.',s:'У них не было денег на оружие. На войне они помогали войску или были гребцами на кораблях.',m:'Фе́ты — без моне́ты. Самые бедные, им не на что купить оружие, поэтому они гребут вёслами на кораблях.'},
+{id:'fily',f:[['фил','','≈ филиал']],img:'img/fily.jpg',p:26,w:'фи́лы',ic:'map',d:'округа, на которые Клисфе́н разделил всех граждан Афин.',s:'Клисфе́н перемешал людей из разных мест в десять округов. Так знатные роды потеряли прежнюю силу.',m:'Фи́лы — как филиалы: главный город Афины, а вокруг 10 «филиалов»-округов. Клисфе́н разделил на них всех граждан и перемешал в них людей из разных мест.'},
+{id:'geronty',img:'img/geronty.jpg',f:[['гер','','≈ герои']],p:27,w:'геро́нты',ic:'elder',d:'члены герусии, старейшины не моложе 60 лет.',s:'Пожилые уважаемые спартанцы, которые заседали в совете старейшин.',m:'Геро́нты — «дедушки Спарты», старые герои: им 60 лет и больше. Их 28, и все вместе они заседают в совете — герусии. Не путай: геронты — это люди, а герусия — их совет.'},
+{id:'gerusia',f:[['гер','','геронты'],['ус','','+ 2 царя']],img:'img/gerusia.jpg',p:27,w:'геру́сия',ic:'crowd',d:'совет старейшин в Спарте: 28 геронтов и два царя.',s:'Главный совет Спарты: принимал все важные решения. Народное собрание только кричало «да» или «нет».',m:'Геру́сия — это совет, где собрались все геро́нты («дедушки Спарты») и два царя: 28 + 2 = 30 человек. Геронты — люди, герусия — их совет. В Афинах похожий совет — ареопаг.'},
+{id:'iloty',img:'img/iloty.jpg',f:[['ил','','грязь на поле']],p:27,w:'ило́ты',ic:'chain',d:'покорённые жители Лако́нии и Мессе́нии, ставшие рабами.',s:'Спартанцы покорили ахейцев и мессенцев и заставили их работать на своих полях. Илотов было больше всех.',m:'Ило́ты — по колено в илу. Целый день пашут грязное поле, но урожай достаётся спартанцам. Это рабы.'},
+{id:'kriptii',f:[['крипт','','≈ скрытый, тайный']],img:'img/kriptii.jpg',p:27,w:'крипти́и',ic:'moon',d:'ночные набеги юных спартанцев на илотов, чтобы держать их в страхе.',s:'Жестокое испытание: ночью юноши тайком нападали на илотов. После этого юношу считали взрослым воином.',m:'«Крипт» — значит скрытый, тайный. Крипти́и — тайные ночные набеги: юные спартанцы крадутся в темноте и нападают на илотов, чтобы те их боялись. Очень крипово.'},
+{id:'perieki',img:'img/perieki.jpg',f:[['пери','','≈ периметр']],p:27,w:'периэ́ки',ic:'ring',d:'свободные, но неполноправные жители Спарты.',s:'«Живущие вокруг»: жили в горах вокруг Спарты, могли иметь землю, торговать и заниматься ремеслом. Но гражданами не были.',m:'Пери — как периметр на математике, то есть «вокруг». Периэ́ки живут вокруг Спарты: свободные, но не граждане.'},
+{id:'efory',img:'img/efory.jpg',f:[['эфор','','≈ прямой эфир']],p:27,w:'э́форы',ic:'eye',d:'пять «надзирающих» за соблюдением законов и за царями.',s:'Пятеро строгих контролёров. Следили, чтобы законы выполняли все, даже цари.',m:'Э́форы — пятеро строгих надзирателей. Как камеры в прямом эфире: всё видят и следят, чтобы законы соблюдали все, даже царь. Пятеро — как пальцы на руке, поднятой перед царём: «Стоп!»'},
+{id:'oligarh',f:[['олиг','','≈ олигарх']],p:27,w:'олигархи́я',ic:'few',x:1,d:'«власть немногих»: государством управляет небольшая группа людей.',s:'Так называют порядки Спарты: всё решали цари и немногие старейшины.',m:'Олига́рх — это очень богатый человек, таких мало. Олигархи́я — власть немногих. Ещё смешнее: «власть Оли и Гали», всего двоих. В Спарте олигархия, в Афинах демократия.'}];
+const D=[
+{id:'d4',y:'621 г. до н. э.',a:621,e:'Драко́нт записал первые законы Афин',m:'Последняя цифра 1 — первые записанные законы. Драко́нт — почти «дракон»: законы у него были суровые, как дракон.'},
+{id:'d5',y:'594 г. до н. э.',a:594,e:'Соло́на избрали архонтом',m:'5 + 4 = 9, и девятка стоит в середине числа. Девятка — это девять архонтов, Соло́н стал одним из них.'},
+{id:'d6',y:'560 г. до н. э.',a:560,e:'Писистра́т установил тиранию',m:'Тирания началась на «шестидесятом», а кончилась на «десятом»: 560 и 510. Оба числа заканчиваются нулём.'},
+{id:'d7',y:'510 г. до н. э.',a:510,e:'тирания в Афинах пала',m:'560 − 510 = 50. Тирания Писистра́та и его сыновей длилась ровно полвека.'}];
+const P=[['Драко́нт','дра-КОНТ','621 г. до н. э. записал первые законы Афин, очень суровые.',0],['Соло́н','со-ЛОН','отменил долговое рабство, разделил граждан на 4 разряда, создал гелиэю.',0],['Писистра́т','пи-си-СТРАТ','тиран Афин с 560 г. до н. э.; строил храмы, велел записать поэмы Гоме́ра.',0],['Клисфе́н','клис-ФЕН','ввёл 10 фил, Совет пятисот, остракизм и 10 стратегов.',0],['Лику́рг','ли-КУРГ','по преданию, дал законы Спарте: «община равных».',1]];
+const EX=[['Соло́н',26],['Драко́нт',26],['Писистра́т',26],['Клисфе́н',26],['Лику́рг',27],['черепки с именами',26],['28 старейшин и два царя',27],['«лаконичная речь»',27],['Совет пятисот',26],['сисси́тии — общие обеды',27],['демос',26],['девять архонтов',26],['«община равных»',27]];
+const ALL=T.length+D.length;
+const KEY='afsp26-27';
+let st={sc:{},tab:'learn',f:'all',ci:0,done:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.sc)st=Object.assign(st,v)}catch(e){}
+const hd=window.claude&&window.claude.hot&&window.claude.hot.data;if(hd&&hd.sc)st=Object.assign(st,hd);
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>st);
+const save=()=>{st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};if(window.PG_SAVE)window.PG_SAVE(st)};
+const $=id=>document.getElementById(id);
+const sc=id=>st.sc[id]||0;
+const bump=(id,ok)=>{st.sc[id]=ok?Math.min(3,sc(id)+1):Math.max(0,sc(id)-1);save();prog()};
+const dots=id=>`<span class="dots" aria-label="${sc(id)} из 3">${[0,1,2].map(i=>`<i class="${i<sc(id)?'f':''}"></i>`).join('')}</span>`;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>{const w=a.map(x=>4-sc(x.id)),t=w.reduce((s,v)=>s+v,0);let r=Math.random()*t;for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function prog(){
+ const lt=T.filter(t=>sc(t.id)>=3).length,ld=D.filter(d=>sc(d.id)>=3).length,n=lt+ld;
+ $('pn').textContent=n;$('pt').textContent=ALL;
+ $('rg').setAttribute('stroke-dasharray',(2*Math.PI*31*n/ALL).toFixed(1)+' 999');
+ $('pb1').style.width=(100*lt/T.length)+'%';$('pc1').textContent=lt+'/'+T.length;
+ $('pb2').style.width=(100*ld/D.length)+'%';$('pc2').textContent=ld+'/'+D.length;
+ if(!$('cards').hidden)list();
+}
+/* tabs */
+function tab(t){if(t!=='learn'&&!st.done.FIN)t='learn';st.tab=t;save();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['learn','cards','quiz','time','sort'].forEach(s=>$(s).hidden=s!==t);if(t==='learn'&&!L)lmenu();if(t==='cards')card();if(t==='quiz'&&!q)nq();if(t==='time')draw();if(t==='sort'&&!so)ns()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+/* lessons */
+const LS=[
+{id:'L1',t:'Власть в древних Афинах',it:['areopag','arhont','gelieya']},
+{id:'L2',t:'Солон и тираны',it:['fety','demokr','tiran']},
+{id:'L3',t:'Реформы Клисфе́на',it:['fily','ostrak','strateg']},
+{id:'L4',t:'Кто жил в Спарте',it:['iloty','perieki','kriptii']},
+{id:'L5',t:'Кто правил Спартой',it:['geronty','gerusia','efory','oligarh']},
+{id:'L6',t:'Даты Афин',it:['d4','d5','d6','d7']}];
+const byId=id=>T.find(x=>x.id===id)||D.find(x=>x.id===id);
+let L=null,LT=0;
+const FIN={id:'FIN',t:'Итоговая проверка',it:[...T.map(t=>t.id),...D.map(d=>d.id)]};
+const nextL=()=>LS.find(l=>!st.done[l.id])||(st.done.FIN?null:FIN);
+function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.t==='learn')return;b.classList.toggle('lk',!open);b.title=open?'':'Откроется после обучения'})}
+function lmenu(){L=null;locks();
+ const nx=nextL(),all=[...LS,FIN],started=Object.keys(st.done).length>0;
+ $('lz').innerHTML=`<div class="qbox" style="max-width:none;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+  <div><b style="font:700 22px Lora,serif">${nx?(started?'Продолжаем обучение':'Начнём обучение'):'Обучение пройдено!'}</b><p class="hint" style="margin:4px 0 0">${nx?'Дальше: '+nx.t:'Теперь открыты все вкладки: тренируйся в «Проверь себя», «Ленте времени» и игре «Афины или Спарта?».'}</p></div>
+  <button class="btn pri" id="go" style="font-size:18px;padding:12px 26px">${nx?(started?'Продолжить →':'Начать →'):'Тренироваться →'}</button></div>
+ <div class="lessons">${all.map((l,i)=>{const sp=l!==FIN&&l.it.some(id=>(byId(id).p===27)||byId(id).sp),ok=st.done[l.id],cur=l===nx;
+  return `<div class="les ${sp?'s':''} ${ok?'ok':''} ${cur?'nx':''}" style="${!ok&&!cur?'opacity:.55':''}"><span class="n">${ok?'✓':l===FIN?'★':i+1}</span><span><b>${l.t}</b><small>${ok?'пройдено':cur?'следующий шаг':'откроется позже'}</small></span></div>`}).join('')}</div>`;
+ $('go').onclick=()=>nx?lstart(nx):tab('quiz');
+}
+function lstart(l){const fin=l===FIN;L={l,ph:fin?'check':'learn',i:0,q:fin?shuf(l.it):[],tot:fin?l.it.length:0,ok:0};lshow();window.scrollTo({top:$('learn').offsetTop-10})}
+function art(x){const isD=!x.w,s=isD?x.sp:x.p===27,col=s?'var(--sp)':'var(--tq)',bgc=s?'var(--spb)':'var(--tqb)';
+ if(isD)return `<div class="art"><div class="yrbig">${x.y.replace(' до н. э.','')}</div><div class="hint">до н. э.</div></div>`;
+ return `<div class="art">${x.img?`<img class="pic" src="${x.img}" alt="">`:`<div style="color:${col};--bgc:${bgc}">${svg(x.ic,'big')}</div>`}${x.f?fx(x).replace('<em>→</em>','<em>=</em><div class="pt"><b>'+x.w+'</b></div>'):''}</div>`}
+function body(x){if(!x.w)return `<div class="word" style="font-size:clamp(26px,4vw,34px)">${cap(x.e)}</div><p class="lbl" style="margin-top:12px">Когда</p><p class="plain"><b>${x.y}</b></p><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`;
+ const s=x.p===27;return `<div class="word">${x.w}</div><span class="tag ${s?'s':''}">${s?'Спарта':'Афины'}</span><div class="def ${s?'s':''}" style="margin-top:12px">${cap(x.w)} — ${x.d}</div><p class="lbl">Простыми словами</p><p class="plain">${x.s}</p><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`}
+function lshow(){const {l}=L,n=l.it.length;
+ if(L.ph==='learn'){const x=byId(l.it[L.i]),s=x.p===27||x.sp;
+  $('lz').innerHTML=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${l.t}</b><span>Учим: ${L.i+1} из ${n}</span></div><div class="bar"><i style="width:${100*L.i/n}%"></i></div>
+  <div class="lv ${s?'s':''}">${art(x)}<div>${body(x)}<div class="ctl">${L.i?'<button class="btn" id="lb">← Назад</button>':''}<button class="btn pri" id="lf">${L.i<n-1?'Понял, дальше →':'Понял, к проверке →'}</button></div></div></div>`;
+  if($('lb'))$('lb').onclick=()=>{L.i--;lshow()};
+  $('lf').onclick=()=>{if(L.i<n-1){L.i++;lshow()}else{L.ph='check';L.q=shuf(l.it);L.tot=n;lshow()}window.scrollTo({top:$('learn').offsetTop-10})};
+  return}
+ if(!L.q.length){st.done[l.id]=1;save();locks();const nx=nextL(),fin=l===FIN;
+  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${fin?'Обучение пройдено!':'Урок пройден!'}</div><p>${L.ok===L.tot?'Без единой ошибки. Отлично!':'Все ошибки исправлены. Молодец!'}</p>${fin?'<p>Теперь открыты все вкладки для тренировки.</p>':''}<div class="ctl" style="justify-content:center">${nx?`<button class="btn pri" id="ln" style="font-size:18px;padding:12px 26px">Дальше: ${nx.t} →</button>`:`<button class="btn pri" id="lq">Тренироваться →</button>`}</div></div>`;
+  if(nx)$('ln').onclick=()=>lstart(nx);else $('lq').onclick=()=>tab('quiz');window.scrollTo({top:$('learn').offsetTop-10});return}
+ const x=byId(L.q[0]),isD=!x.w,pool=isD?D:T,others=shuf(pool.filter(z=>z!==x)),same=others.filter(z=>l.it.includes(z.id)),o=shuf([x,...same,...others.filter(z=>!same.includes(z))].slice(0,4));
+ const done=L.tot-L.q.length;
+ $('lz').innerHTML=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${l.t}: проверка</b><span>Осталось: ${L.q.length}</span></div><div class="bar"><i style="width:${100*done/L.tot}%"></i></div>
+ <div class="qbox" style="max-width:none"><div class="qtop"><span>${isD?'Когда это было?':'Какое слово подходит?'}</span><span>${l===FIN?'все слова и даты':''}</span></div><div class="qq">${isD?cap(x.e)+'.':cap(x.d)}</div>
+ <div class="opts w">${o.map((z,i)=>`<button class="opt" data-i="${i}">${isD?z.y:cap(z.w)}</button>`).join('')}</div><div class="fb" id="lfb"></div></div>`;
+ let ans=0;$('lz').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=1;const ok=o[+b.dataset.i]===x;bump(x.id,ok);
+  $('lz').querySelectorAll('.opt').forEach((c,i)=>{if(o[i]===x)c.classList.add('y');else if(c===b)c.classList.add('n')});
+  L.q.shift();if(ok)L.ok++;else L.q.push(x.id);
+  $('lfb').innerHTML=`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай ещё раз, это слово вернётся в конце проверки.'}</p>${ok?'':`<div class="lv" style="padding:14px">${art(x)}<div>${body(x)}</div></div>`}<div class="ctl"><button class="btn pri" id="lnx">Дальше</button></div>`;
+  const tk=++LT;$('lnx').onclick=lshow;if(ok)setTimeout(()=>{if(tk===LT&&$('lnx'))lshow()},900)});
+}
+/* cards */
+const fx=t=>`<div class="fx">${t.f.map(p=>`<div class="pt"><b>${p[0]}</b><span>${p[1]}</span><small>${p[2]}</small></div>`).join('<em>+</em>')}<em>→</em></div>`;
+const deck=()=>st.f==='all'?T:T.filter(t=>String(t.p)===st.f);
+function card(){
+ const dk=deck();if(st.ci>=dk.length)st.ci=0;const t=dk[st.ci],s=t.p===27;
+ $('flip').classList.remove('on');
+ const col=s?'var(--sp)':'var(--tq)',bgc=s?'var(--spb)':'var(--tqb)';
+ $('ff').innerHTML=`<span class="tag ${s?'s':''}">${s?'Спарта, §27':'Афины, §26'}${t.x?' · из текста':''}</span>${t.img?`<img class="pic" src="${t.img}" alt="">`:`<div style="color:${col};--bgc:${bgc}">${svg(t.ic,'big')}</div>`}${t.f?fx(t):''}<div class="word">${t.w}</div><div class="hint">Что это значит? Нажми, чтобы проверить</div>`;
+ $('fb').className='face back'+(s?' s':'');
+ $('fb').innerHTML=`<div><span class="tag ${s?'s':''}">${s?'Спарта':'Афины'}</span></div><div class="w2">${cap(t.w)}</div><div class="def">${cap(t.w)} — ${t.d}</div>${t.f?fx(t).replace('<em>→</em>','<em>=</em><div class="pt"><b>'+t.w+'</b></div>'):''}<p class="lbl">Простыми словами</p><p class="plain">${t.s}</p><div class="mem ${t.img?'im':''}">${t.img?`<img src="${t.img}" alt="">`:''}<div><p class="lbl">Запоминалка</p><p>${t.m}</p></div></div>`;
+ $('pos').textContent=(st.ci+1)+' из '+dk.length;
+ list();
+}
+function list(){
+ const g=p=>T.filter(t=>t.p===p).map(t=>`<button class="ti ${p===27?'s':''} ${deck()[st.ci]===t?'cur':''}" data-id="${t.id}">${t.w}${dots(t.id)}</button>`).join('');
+ $('list').innerHTML=`<h3>Афины, §26</h3><div class="tl">${g(26)}</div><h3 class="s">Спарта, §27</h3><div class="tl">${g(27)}</div>`;
+ $('list').querySelectorAll('.ti').forEach(b=>b.onclick=()=>{const t=T.find(x=>x.id===b.dataset.id);if(!deck().includes(t)){st.f='all';fl()}st.ci=deck().indexOf(t);save();card()});
+}
+function fl(){document.querySelectorAll('#filt .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===st.f))}
+document.querySelectorAll('#filt .chip').forEach(c=>c.onclick=()=>{st.f=c.dataset.f;st.ci=0;fl();save();card()});
+$('flip').onclick=()=>$('flip').classList.toggle('on');
+const mv=d=>{const n=deck().length;st.ci=(st.ci+d+n)%n;save();card()};
+$('prev').onclick=()=>mv(-1);$('next').onclick=()=>mv(1);
+$('know').onclick=()=>{bump(deck()[st.ci].id,1);mv(1)};
+$('again').onclick=()=>{const id=deck()[st.ci].id;if(sc(id)>0)bump(id,0);mv(1)};
+document.addEventListener('keydown',e=>{if(st.tab!=='cards'||e.target.closest('input'))return;if(e.key==='ArrowRight')mv(1);if(e.key==='ArrowLeft')mv(-1)});
+/* quiz */
+let q=null,qm='mix',streak=0;
+const SIM={areopag:'gerusia',gerusia:'areopag',arhont:'efory',efory:'arhont',geronty:'gerusia',fety:'iloty',iloty:'perieki',perieki:'fety',demokr:'oligarh',oligarh:'demokr',tiran:'oligarh',fily:'perieki',strateg:'arhont',ostrak:'kriptii',gelieya:'areopag',kriptii:'iloty'};
+function nq(){
+ const t=pick(T),mode=qm==='mix'?(Math.random()<.5?'def':'word'):qm;
+ let o=[t];const sim=T.find(x=>x.id===SIM[t.id]);if(sim)o.push(sim);
+ for(const x of shuf(T)){if(o.length>=4)break;if(!o.includes(x))o.push(x)}
+ q={t,mode,o:shuf(o),done:0};qr();
+}
+function qr(){
+ const {t,mode,o}=q,s=t.p===27;
+ $('qbox').innerHTML=`<div class="qtop"><span>${mode==='def'?'Какое слово подходит к определению?':'Что значит это слово?'}</span><span>Подряд верно: <b>${streak}</b> · ${dots(t.id)}</span></div>
+ <div class="qq ${mode==='word'?'wd':''}">${mode==='def'?cap(t.d):cap(t.w)}</div>
+ <div class="opts ${mode==='def'?'w':''}">${o.map((x,i)=>`<button class="opt" data-i="${i}">${mode==='def'?cap(x.w):cap(x.d)}</button>`).join('')}</div><div class="fb" id="qfb"></div>`;
+ $('qbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(q.done)return;q.done=1;const x=o[+b.dataset.i],ok=x===t;
+  bump(t.id,ok);streak=ok?streak+1:0;
+  $('qbox').querySelectorAll('.opt').forEach((c,i)=>{if(o[i]===t)c.classList.add('y');else if(c===b)c.classList.add('n')});
+  $('qfb').innerHTML=`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Не совсем. Правильно: '+cap(t.w)}</p><div class="def ${s?'s':''}">${cap(t.w)} — ${t.d}</div><div class="mem"><p class="lbl">Запоминалка</p><p>${t.m}</p></div><div class="ctl"><button class="btn pri" id="qn">Следующий вопрос</button></div>`;
+  $('qn').onclick=nq;$('qn').focus()});
+}
+document.querySelectorAll('#qm button').forEach(b=>b.onclick=()=>{qm=b.dataset.m;document.querySelectorAll('#qm button').forEach(c=>c.setAttribute('aria-pressed',c===b));nq()});
+/* timeline picture */
+const fig=$('fig');
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ const zl=40,zr=W-40,z=y=>zl+(630-y)/130*(zr-zl),yZ=88,narrow=W<560;
+ const ad=[621,594,560,510];
+ const an=narrow?[['Драко́нт',1],['Соло́н',2],['Писистра́т',1],['конец тирании',2]]:[['Драко́нт: законы',1],['Соло́н — архонт',2],['Писистра́т — тиран',1],['тирания пала',2]];
+ let zz='';ad.forEach((y,i)=>{const X=z(y),r=an[i][1],ty=r===1?yZ+30:yZ+56,anc=i===0?'start':i===3?'end':'middle',dx=i===0?-8:i===3?8:0;
+  zz+=`<line x1="${X}" x2="${X}" y1="${yZ}" y2="${ty-14}" stroke="var(--ln)"/><circle cx="${X}" cy="${yZ}" r="8" fill="var(--tq)" stroke="var(--card)" stroke-width="2"/><text x="${X}" y="${yZ-18}" text-anchor="middle" font-weight="800" style="fill:var(--tq);font-size:17px">${y}</text><text x="${X+dx}" y="${ty}" text-anchor="${anc}" font-weight="700">${an[i][0]}</text>`});
+ fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Лента времени: даты Афин">
+ <text x="${zl-8}" y="30" fill="var(--mut)">раньше</text><text x="${zr+8}" y="30" text-anchor="end" fill="var(--mut)">позже</text>
+ <line x1="${zl-20}" x2="${zr+20}" y1="${yZ}" y2="${yZ}" stroke="var(--tq)" stroke-width="2"/>
+ <path d="M${zr+20} ${yZ}l-8 -5v10z" fill="var(--tq)"/>
+ <line x1="${z(560)}" x2="${z(510)}" y1="${yZ}" y2="${yZ}" stroke="var(--wm)" stroke-width="10" stroke-linecap="round"/>
+ <text x="${(z(560)+z(510))/2}" y="${yZ+88}" text-anchor="middle" style="fill:var(--wm)" font-weight="700">50 лет тирании</text>
+ <text x="${(z(621)+z(594))/2}" y="${yZ+88}" text-anchor="middle" fill="var(--mut)">27 лет</text>
+ ${zz}<text x="${W/2}" y="${H-12}" text-anchor="middle" fill="var(--mut)">годы до н. э.</text></svg>`;
+}
+const ro=new ResizeObserver(()=>{if(st.tab==='time')draw()});ro.observe(fig);
+$('dates').innerHTML=D.map(d=>`<div class="dr ${d.sp?'s':''}"><div class="yr">${d.y.replace(' до н. э.','<br><small style="font-size:14px">до н. э.</small>')}</div><div class="ev">${cap(d.e)}</div><div class="mm">${d.m}</div></div>`).join('');
+$('ppl').innerHTML=P.map(p=>`<div class="pp"><b style="color:${p[3]?'var(--sp)':'var(--tq)'}">${p[0]}</b><small>${p[1]}</small><p>${p[2]}</p></div>`).join('');
+/* ordering game */
+let om='e',placed=[],miss=0,pool=[];
+function ostart(){placed=[];miss=0;pool=shuf(D);$('onote').textContent='';orender()}
+function orender(){
+ $('slots').innerHTML=D.map((d,i)=>{const p=placed[i];return `<div class="slot ${p?'f':''}">${p?`<b>${p.y}</b>${p.e}`:''}</div>`}).join('');
+ $('pool').innerHTML=pool.filter(d=>!placed.includes(d)).map(d=>`<button class="ec" data-id="${d.id}">${om==='e'?`<b>${d.y}</b>`:''}${cap(d.e)}</button>`).join('');
+ $('pool').querySelectorAll('.ec').forEach(b=>b.onclick=()=>{const d=D.find(x=>x.id===b.dataset.id),need=D[placed.length];
+  if(d===need){placed.push(d);if(placed.length===D.length){$('onote').textContent=miss?`Готово! Ошибок: ${miss}. Попробуй ещё раз без ошибок.`:'Готово, и без единой ошибки! Даты получили по зелёной точке.';if(!miss)D.forEach(x=>bump(x.id,1))}else $('onote').textContent='';orender()}
+  else{miss++;b.classList.remove('sh');void b.offsetWidth;b.classList.add('sh');$('onote').textContent=om==='e'?'Не то. Ищи самое древнее из оставшихся: чем больше число до н. э., тем раньше.':'Не то. Подсказка: '+need.m}});
+}
+document.querySelectorAll('#om button').forEach(b=>b.onclick=()=>{om=b.dataset.m;document.querySelectorAll('#om button').forEach(c=>c.setAttribute('aria-pressed',c===b));ostart()});
+$('oreset').onclick=ostart;
+/* date quiz */
+let dq=null;
+function nd(){
+ const d=pick(D),mode=Math.random()<.5?'when':'what',o=shuf([d,...shuf(D.filter(x=>x!==d)).slice(0,3)]);dq={d,o,done:0};
+ $('dbox').innerHTML=`<div class="qtop"><span><b style="font:700 20px Lora,serif;color:var(--ink)">Вопросы по датам</b></span><span>${dots(d.id)}</span></div>
+ <div class="qq">${mode==='when'?'Когда это было? '+cap(d.e)+'.':'Что произошло: '+d.y+'?'}</div>
+ <div class="opts w">${o.map((x,i)=>`<button class="opt" data-i="${i}">${mode==='when'?x.y:cap(x.e)}</button>`).join('')}</div><div class="fb" id="dfb"></div>`;
+ $('dbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(dq.done)return;dq.done=1;const ok=o[+b.dataset.i]===d;bump(d.id,ok);
+  $('dbox').querySelectorAll('.opt').forEach((c,i)=>{if(o[i]===d)c.classList.add('y');else if(c===b)c.classList.add('n')});
+  $('dfb').innerHTML=`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Правильно: '+d.y+', '+d.e+'.'}</p><div class="mem"><p class="lbl">Запоминалка</p><p>${d.m}</p></div><div class="ctl"><button class="btn pri" id="dn">Следующий вопрос</button></div>`;
+  $('dn').onclick=nd});
+}
+/* sort */
+let so=null,sq=[],sok=0;
+function ns(){
+ if(!sq.length){sq=shuf([...T.map(t=>[t.w,t.p,t.id]),...EX]);sok=0}
+ so=sq.pop();$('sc').innerHTML=`<div class="word">${cap(so[0])}</div><div class="hint">Осталось: ${sq.length+1}</div>`;$('sa').disabled=$('sb').disabled=false;
+}
+const sa=p=>{const ok=so[1]===p,t=so[2]&&T.find(x=>x.id===so[2]);if(ok)sok++;if(t)bump(t.id,ok);
+ $('sa').disabled=$('sb').disabled=true;
+ $('snote').innerHTML=(ok?'<b style="color:var(--ok)">Верно!</b> ':'<b style="color:var(--no)">Нет, это '+(so[1]===26?'Афины':'Спарта')+'.</b> ')+(t?cap(t.w)+' — '+t.d:'')+(sq.length?'':` Круг пройден: верно ${sok}. Начинаем новый.`);
+ setTimeout(ns,ok?900:2600)};
+$('sa').onclick=()=>sa(26);$('sb').onclick=()=>sa(27);
+if(!st.done)st.done={};$('turn').onclick=()=>$('flip').classList.toggle('on');
+fl();prog();ostart();nd();locks();tab(st.done.FIN?(st.tab||'learn'):'learn');
+}
+</script>
