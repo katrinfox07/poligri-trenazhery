@@ -1,4 +1,4 @@
-/* ПолиГри: вкладка «Тренажёры» на странице Гриши (/5g). Код тренажёров: сервис trenazhery (репозиторий poligri-trenazhery). */
+;/* ПолиГри: вкладка «Тренажёры» на странице Гриши (/5g). Код тренажёров: сервис trenazhery (репозиторий poligri-trenazhery). */
 (function(){try{
 if(location.pathname!=='/5g')return;
 var BASE='https://trenazhery-production.up.railway.app';
