@@ -1,0 +1,267 @@
+{
+const KEY='dv-vostok';
+let st={sc:{},tab:'learn',done:{},cc:'eg'};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.sc)st=Object.assign(st,v)}catch(e){}
+if(!st.done)st.done={};
+const save=()=>{st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};if(window.PG_SAVE)window.PG_SAVE(st)};
+const $=id=>document.getElementById(id);
+const sc=id=>st.sc[id]||0;
+const byId=id=>I.find(x=>x.id===id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>{const w=a.map(x=>4-sc(x.id)),t=w.reduce((s,v)=>s+v,0);let r=Math.random()*t;for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const first=s=>{const m=s.match(/^.*?[.!?](\s|$)/);return m?m[0].trim():s};
+const dots=id=>`<span class="dots" aria-label="${sc(id)} из 3">${[0,1,2].map(i=>`<i class="${i<sc(id)?'f':''}"></i>`).join('')}</span>`;
+const LET='АБВГ';
+const ALL=I.length;
+const GR=[x=>x.k==='p'||x.k==='l',x=>x.k==='w',x=>x.k==='e',x=>x.k==='n'||x.k==='m'];
+function bump(id,ok){st.sc[id]=ok?Math.min(3,sc(id)+1):Math.max(0,sc(id)-1);save();prog()}
+function prog(){
+ const n=I.filter(x=>sc(x.id)>=3).length;
+ $('pn').textContent=n;$('pt').textContent=ALL;
+ $('rg').setAttribute('stroke-dasharray',(2*Math.PI*31*n/ALL).toFixed(1)+' 999');
+ GR.forEach((g,i)=>{const a=I.filter(g),d=a.filter(x=>sc(x.id)>=3).length;$('b'+(i+1)).style.width=(100*d/a.length)+'%';$('c'+(i+1)).textContent=d+'/'+a.length});
+}
+const cname=c=>C[c].n,cs=c=>C[c].s;
+const tag=c=>`<span class="tag ${c==='rim'?'sp':''}">${c==='rim'?'Ловушка: не Восток':cs(c)}${C[c].star?' ★':''}</span>`;
+const cellTxt=c=>{const [a,b]=C[c].cell;return `между параллелями ${a}° и ${a+20}° с. ш. и меридианами ${b}° и ${b+20}° в. д`};
+
+/* ---------- карта ---------- */
+const P=(la,lo)=>{const r=PRJ.R0-PRJ.k*la,th=(lo-80)*PRJ.n*Math.PI/180;return [PRJ.px+r*Math.sin(th),PRJ.py+r*Math.cos(th)]};
+const pth=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+function cellPts(la,lo){const p=[];for(let x=lo;x<=lo+20;x+=2)p.push(P(la,x));for(let x=lo+20;x>=lo;x-=2)p.push(P(la+20,x));return p}
+const CELLS=[];for(const la of [0,20,40])for(let lo=0;lo<=140;lo+=20)CELLS.push([la,lo]);
+const okCells=c=>[C[c].cell,...C[c].ok];
+const inCells=(c,la,lo)=>okCells(c).some(q=>q[0]===la&&q[1]===lo);
+function mapHTML(o){o=o||{};
+ let g='';
+ for(let lo=-20;lo<=180;lo+=20){const p=[];for(let la=-10;la<=85;la+=2)p.push(P(la,lo));g+=`<path class="gl" d="${pth(p)}"/>`}
+ for(const la of [0,20,40,60,80]){const p=[];for(let lo=-40;lo<=200;lo+=2)p.push(P(la,lo));g+=`<path class="gl ${la===0?'eq':''}" d="${pth(p)}"/>`}
+ let lab='';
+ for(const la of [20,40,60]){const [x,y]=P(la,13);if(x>2&&y>8)lab+=`<text class="lab" x="${x+4}" y="${y-4}">${la}° с. ш.</text>`}
+ for(let lo=20;lo<=140;lo+=20){const [x,y]=P(10,lo);if(x>8&&x<588&&y<455)lab+=`<text class="lab" x="${x+3}" y="${y}">${lo}° в. д.</text>`}
+ let cells='';
+ CELLS.forEach(([la,lo])=>{let cls='cell';const m=(o.mark||[]).find(q=>q[0]===la&&q[1]===lo);if(m)cls+=' '+m[2];
+  cells+=`<path class="${cls}" data-la="${la}" data-lo="${lo}" d="${pth(cellPts(la,lo))}Z"/>`});
+ let names='';
+ (o.names||[]).forEach(([la,lo,txt])=>{const [x,y]=P(la+10,lo+10);const ln=txt.split('\n');names+=`<text class="cn" x="${x.toFixed(0)}" y="${(y-(ln.length-1)*8).toFixed(0)}" text-anchor="middle">${ln.map((t,i)=>`<tspan x="${x.toFixed(0)}" dy="${i?16:0}">${t}</tspan>`).join('')}</text>`});
+ return `<div class="map ${o.hit?'':'nohit'}" ${o.id?`id="${o.id}"`:''}><img src="img/karta.png" alt="Контурная карта Евразии из проверочной" width="638" height="462"><svg viewBox="0 0 638 462">
+ <defs><pattern id="hy" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(63,125,37,.18)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#3f7d25" stroke-width="2.5"/></pattern>
+ <clipPath id="fr"><rect x="6" y="6" width="623" height="449"/></clipPath><pattern id="ha" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(154,106,31,.12)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9a6a1f" stroke-width="1.5"/></pattern></defs>
+ <g clip-path="url(#fr)">${cells}${g}</g>${lab}${names}</svg></div>`}
+function bindMap(el,fn){el.querySelectorAll('.cell').forEach(p=>p.onclick=()=>fn(+p.dataset.la,+p.dataset.lo))}
+const showCells=(c,extra)=>[...(extra||[]),[...C[c].cell,'show'],...C[c].ok.map(q=>[...q,'a'])];
+
+/* ---------- объяснение пункта ---------- */
+const fx=x=>x.f?`<div class="fx">${x.f.map(p=>`<div class="pt"><b>${p[0]}</b><small>${p[1]}</small></div>`).join('<em>+</em>')}</div>`:'';
+function art(x){
+ if(x.k==='p')return `<div class="art"><img class="pic" src="${x.img}" alt="${x.t}"></div>`;
+ if(x.k==='l')return `<div class="art"><div class="quote">${x.x}</div><div class="hint">Отрывок из легенды (задание 2)</div></div>`;
+ if(x.k==='w')return `<div class="art"><div class="hint">Слово из задания 3</div><div class="word">${cap(x.t)}</div>${fx(x)}</div>`;
+ if(x.k==='e')return `<div class="art"><div class="hint">Событие из задания 4</div><div class="big">${x.t}</div>${fx(x)}</div>`;
+ if(x.k==='n')return `<div class="art"><div class="ico" aria-hidden="true">🌾</div><div class="big">Природа → занятия</div><div class="hint">Задание 6: как природа повлияла на занятия жителей</div></div>`;
+ if(x.k==='m')return `<div class="art" style="width:100%">${mapHTML({mark:showCells(x.c),names:[[...C[x.c].cell,cs(x.c)]]})}<div class="legend"><span>Зелёная штриховка — главная клетка</span>${C[x.c].ok.length?'<span>Жёлтая — тоже засчитают</span>':''}</div></div>`}
+function body(x){const c=C[x.c];
+ const head=x.k==='w'||x.k==='e'?`<p class="lbl">Тема</p><div class="big">${x.c==='rim'?'Ни одна тема: это Древний Рим':cap(cname(x.c))}</div>${tag(x.c)}`:`<div class="word" style="font-size:clamp(24px,4vw,32px)">${x.k==='n'||x.k==='m'?cname(x.c):cap(x.t)}</div>${tag(x.c)}`;
+ const mem=t=>`<div class="mem"><p class="lbl">Запоминалка</p><p>${t}</p></div>`;
+ if(x.k==='p'||x.k==='l')return head+`<div class="def">${x.d}</div>`+mem(x.m);
+ if(x.k==='w')return head+`<div class="def">${cap(x.t)} — ${x.d}</div>`+mem(x.m);
+ if(x.k==='e')return head+`<p class="lbl" style="margin-top:12px">Факты для рассказа (нужно хотя бы два)</p><ol class="facts">${x.fa.map(f=>`<li>${f}</li>`).join('')}</ol>`+mem(x.m);
+ if(x.k==='n')return head+`<p class="lbl" style="margin-top:12px">Где</p><p class="plain">${cap(c.w)}.</p><div class="def">${c.nat}</div>`+mem(c.nm);
+ if(x.k==='m')return head+`<p class="lbl" style="margin-top:12px">Где</p><p class="plain">${cap(c.w)}.</p><div class="def">Штрихуем клетку ${cellTxt(x.c)}.</div><p class="plain">${c.mh}</p>`+mem('Считай столбики от Средиземного моря вправо: 1-й — Египет, Финикия, Палестина; 2-й — Междуречье (Шумер, Вавилония, Ассирия) и Персия; 3-й — Индия; 4-й пустой (горы); 5-й — Китай. Все — между параллелями 20° и 40°.')}
+
+/* ---------- вопросы ---------- */
+function cOpts(x){
+ if(x.c==='rim')return shuf(['rim',...shuf(ORDER).slice(0,3)]);
+ const t=x.v!=null?V[x.v].t:null;
+ if(t&&t.includes(x.c))return t.slice();
+ return shuf([x.c,...NEAR[x.c]]);
+}
+const optLabel=(c,t)=>t?`${LET[t.indexOf(c)]}) ${cname(c)}`:cap(cname(c));
+/* q: {x, part, html, opts:[{h,ok}], small, map} */
+function makeQ(id){
+ const [qid,part]=id.split('|'),x=byId(qid);
+ if(x.k==='m')return {x,map:1,html:`<b>${cap(cname(x.c))}</b>: нажми на клетку, которую надо заштриховать.`,top:'Задание 5: карта'};
+ if(x.k==='n'){const o=shuf([x.c,...NEAR[x.c]]);return {x,top:'Задание 6: природа',html:`Как природа повлияла на занятия жителей? <b>${cname(x.c)}</b>`,small:1,opts:o.map(c=>({h:C[c].ns,ok:c===x.c}))}}
+ if(part==='2'&&x.k==='w'){const o=shuf([x,...shuf(I.filter(z=>z.k==='w'&&z!==x)).slice(0,3)]);return {x,top:'Задание 3: объясни слово',html:`Что значит «${x.t}»?`,small:1,opts:o.map(z=>({h:cap(first(z.d)),ok:z===x}))}}
+ if(part==='2'&&x.k==='e'){const others=shuf(I.filter(z=>z.k==='e'&&z.c!==x.c)).slice(0,3).map(z=>shuf(z.fa)[0]);const o=shuf([{h:shuf(x.fa)[0],ok:true},...others.map(h=>({h,ok:false}))]);return {x,top:'Задание 4: факты',html:`Какой факт подходит к событию «${x.t}»?`,small:1,opts:o}}
+ const vt=x.v!=null&&V[x.v].t.includes(x.c)?V[x.v].t:null,o=cOpts(x);
+ const pr={p:'К какой теме относится эта иллюстрация?',l:'К какой теме относится легенда?',w:`К какой теме относится слово «${x.t}»?`,e:`К какой теме относится событие: «${x.t}»?`}[x.k];
+ const pre=x.k==='p'?`<img class="pic" src="${x.img}" alt="" style="max-height:260px;margin-bottom:12px">`:x.k==='l'?`<div class="quote" style="margin-bottom:12px">${x.x}</div>`:'';
+ return {x,top:{p:'Задание 1: иллюстрация',l:'Задание 2: легенда',w:'Задание 3: слово',e:'Задание 4: событие'}[x.k],html:pre+pr,opts:o.map(c=>({h:optLabel(c,vt),ok:c===x.c}))};
+}
+/* рисует вопрос в el; done(ok) вызывается после ответа */
+function renderQ(el,q,extraTop,done){
+ const fbId='fb'+Math.random().toString(36).slice(2,7);
+ const head=`<div class="qtop"><span>${q.top}</span><span>${extraTop||''}</span></div><div class="qq">${q.html}</div>`;
+ if(q.map){
+  el.innerHTML=head+mapHTML({hit:1,id:'qm_'+fbId})+`<div class="fb" id="${fbId}"></div>`;
+  let ans=0;bindMap($('qm_'+fbId),(la,lo)=>{if(ans)return;ans=1;const ok=inCells(q.x.c,la,lo);
+   const m=$('qm_'+fbId);m.outerHTML=mapHTML({mark:showCells(q.x.c,ok?[]:[[la,lo,'n']]),names:[[...C[q.x.c].cell,cs(q.x.c)]]});
+   $(fbId).innerHTML=`<p class="msg ${ok?'y':'n'}">${ok?(la===C[q.x.c].cell[0]&&lo===C[q.x.c].cell[1]?'Верно!':'Засчитают, но главная клетка — зелёная.'):'Не та клетка. Правильная заштрихована зелёным.'}</p><p class="plain">${C[q.x.c].mh}</p>`;
+   done(ok,fbId)});
+  return}
+ el.innerHTML=head+`<div class="opts ${q.small?'':'w'}">${q.opts.map((o,i)=>`<button class="opt ${q.small?'sm':''}" data-i="${i}">${o.h}</button>`).join('')}</div><div class="fb" id="${fbId}"></div>`;
+ let ans=0;el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=1;const ok=q.opts[+b.dataset.i].ok;
+  el.querySelectorAll('.opt').forEach((c,i)=>{if(q.opts[i].ok)c.classList.add('y');else if(c===b)c.classList.add('n')});
+  done(ok,fbId)});
+}
+const explain=x=>{const c=C[x.c];
+ if(x.k==='n')return `<div class="def">${cname(x.c)}: ${c.nat}</div><div class="mem"><p class="lbl">Запоминалка</p><p>${c.nm}</p></div>`;
+ if(x.k==='m')return '';
+ if(x.k==='e')return `<div class="def">${cap(x.t)} — ${cname(x.c)}.</div><ol class="facts">${x.fa.map(f=>`<li>${f}</li>`).join('')}</ol><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`;
+ if(x.k==='w')return `<div class="def">${cap(x.t)} — ${x.d} <b>(${x.c==='rim'?'Древний Рим':cs(x.c)})</b></div><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`;
+ return `<div class="def">${x.t}: ${x.d} <b>(${cs(x.c)})</b></div><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`};
+
+/* ---------- вкладки ---------- */
+function tab(t){if(t!=='learn'&&!st.done.FIN)t='learn';st.tab=t;save();
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ ['learn','quiz','exam','map','cards'].forEach(s=>$(s).hidden=s!==t);
+ if(t==='learn'&&!L)lmenu();if(t==='quiz'&&!qz)nq();if(t==='exam'&&!EX)estart(0);if(t==='map')mstart();if(t==='cards')cards()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.t==='learn')return;b.classList.toggle('lk',!open);b.title=open?'':'Откроется после обучения'})}
+
+/* ---------- уроки ---------- */
+let L=null,LT=0;
+const FIN={id:'FIN',t:'Итоговая проверка'};
+function finItems(){const k=(kind,n)=>shuf(I.filter(x=>x.k===kind)).slice(0,n).map(x=>x.id);return shuf([...k('p',8),...k('l',3),...k('w',6),...k('e',6),...k('n',3),...k('m',4)])}
+const nextL=()=>LS.find(l=>!st.done[l.id])||(st.done.FIN?null:FIN);
+const qlist=it=>shuf(it.flatMap(id=>{const x=byId(id);return x.k==='w'&&x.c!=='rim'||x.k==='e'?[id,id+'|2']:[id]}));
+function lmenu(){L=null;locks();
+ const nx=nextL(),all=[...LS,FIN],started=Object.keys(st.done).length>0;
+ $('lz').innerHTML=`<div class="qbox" style="max-width:none;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+  <div><b style="font:700 22px Lora,serif">${nx?(started?'Продолжаем обучение':'Начнём обучение'):'Обучение пройдено!'}</b><p class="hint" style="margin:4px 0 0">${nx?'Дальше: '+nx.t:'Теперь открыты все вкладки: «Проверь себя», пробная проверочная, карта и шпаргалка.'}</p></div>
+  <button class="btn pri" id="go" style="font-size:18px;padding:12px 26px">${nx?(started?'Продолжить →':'Начать →'):'Тренироваться →'}</button></div>
+ <div class="lessons">${all.map((l,i)=>{const ok=st.done[l.id],cur=l===nx;
+  return `<div class="les ${ok?'ok':''} ${cur?'nx':''}" style="${!ok&&!cur?'opacity:.55':''}"><span class="n">${ok?'✓':l===FIN?'★':i+1}</span><span><b>${l.t}${l.c&&C[l.c].star?' <span class="star">★</span>':''}</b><small>${ok?'пройдено':cur?'следующий шаг':'откроется позже'}</small></span></div>`}).join('')}</div>`;
+ $('go').onclick=()=>nx?lstart(nx):tab('quiz');
+}
+const top=()=>window.scrollTo({top:$('learn').offsetTop-10});
+function lstart(l){const fin=l===FIN;const q=fin?finItems():[];L={l,ph:fin?'check':'learn',i:0,it:fin?q:l.it,q,tot:q.length,ok:0};lshow();top()}
+function lshow(){const {l}=L,n=L.it.length;
+ if(L.ph==='learn'){const x=byId(L.it[L.i]);
+  $('lz').innerHTML=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${l.t}</b><span>Учим: ${L.i+1} из ${n}</span></div><div class="bar"><i style="width:${100*L.i/n}%"></i></div>
+  <div class="lv">${art(x)}<div>${body(x)}<div class="ctl">${L.i?'<button class="btn" id="lb">← Назад</button>':''}<button class="btn pri" id="lf">${L.i<n-1?'Понял, дальше →':'Понял, к проверке →'}</button></div></div></div>`;
+  if($('lb'))$('lb').onclick=()=>{L.i--;lshow()};
+  $('lf').onclick=()=>{if(L.i<n-1){L.i++;lshow()}else{L.ph='check';L.q=qlist(L.it);L.tot=L.q.length;lshow()}top()};
+  return}
+ if(!L.q.length){st.done[l.id]=1;save();locks();const nx=nextL(),fin=l===FIN;
+  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${fin?'Обучение пройдено!':'Урок пройден!'}</div><p>${L.ok===L.tot?'Без единой ошибки. Отлично!':'Все ошибки исправлены. Молодец!'}</p>${fin?'<p>Теперь открыты все вкладки. Попробуй пробную проверочную!</p>':''}<div class="ctl" style="justify-content:center">${nx?`<button class="btn pri" id="ln" style="font-size:18px;padding:12px 26px">Дальше: ${nx.t} →</button>`:`<button class="btn pri" id="lq">Пробная проверочная →</button>`}</div></div>`;
+  if(nx)$('ln').onclick=()=>lstart(nx);else $('lq').onclick=()=>tab('exam');top();return}
+ const id=L.q[0],q=makeQ(id),done=L.tot-L.q.length;
+ $('lz').innerHTML=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${l.t}: проверка</b><span>Осталось: ${L.q.length}</span></div><div class="bar"><i style="width:${100*done/L.tot}%"></i></div><div class="qbox" style="max-width:none" id="lqb"></div>`;
+ renderQ($('lqb'),q,'',(ok,fb)=>{bump(q.x.id,ok);L.q.shift();if(ok)L.ok++;else L.q.push(id);
+  $(fb).insertAdjacentHTML('beforeend',`${q.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай ещё раз, этот вопрос вернётся в конце.'}</p>`}${ok||q.map?'':(q.x.k==='p'||q.x.k==='l'?`<div class="lv" style="padding:14px">${art(q.x)}<div>${explain(q.x)}</div></div>`:explain(q.x))}<div class="ctl"><button class="btn pri" id="lnx">Дальше</button></div>`);
+  const tk=++LT;$('lnx').onclick=lshow;if(ok&&!q.map)setTimeout(()=>{if(tk===LT&&$('lnx'))lshow()},900)});
+}
+
+/* ---------- проверь себя ---------- */
+let qz=null,qm='all',streak=0;
+const QF={all:()=>true,p:x=>x.k==='p'||x.k==='l',w:x=>x.k==='w',e:x=>x.k==='e',nm:x=>x.k==='n'||x.k==='m'};
+function nq(){const x=pick(I.filter(QF[qm]));const two=(x.k==='w'&&x.c!=='rim'||x.k==='e')&&Math.random()<.5;qz=makeQ(x.id+(two?'|2':''));
+ renderQ($('qbox'),qz,`Подряд верно: <b>${streak}</b> · ${dots(x.id)}`,(ok,fb)=>{bump(x.id,ok);streak=ok?streak+1:0;
+  $(fb).insertAdjacentHTML('beforeend',`${qz.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Не совсем.'}</p>`}${explain(x)}<div class="ctl"><button class="btn pri" id="qn">Следующий вопрос</button></div>`);
+  $('qn').onclick=nq})}
+document.querySelectorAll('#qm button').forEach(b=>b.onclick=()=>{qm=b.dataset.m;document.querySelectorAll('#qm button').forEach(c=>c.setAttribute('aria-pressed',c===b));nq()});
+
+/* ---------- пробная проверочная ---------- */
+let EX=null;
+function estart(v){const vr=V[v];EX={v,pics:shuf(vr.pics),a1:{},c1:0,a2:null,c2:0,topic:null,w:null,wm:null,wopts:null,ev:null,ef:[],efopts:null,ec:0,map:null,nat:null,natopts:null};
+ document.querySelectorAll('#ev button').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.v===v));erender()}
+document.querySelectorAll('#ev button').forEach(b=>b.onclick=()=>estart(+b.dataset.v));
+function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
+ const topics=`<div class="topics">${T.map((c,i)=>`<span>${LET[i]}) ${cname(c)}${C[c].star?' <span class="star">★</span>':''}</span>`).join('')}</div>`;
+ const letters=(name,cur,checked,right)=>`<div class="letters">${LET.split('').map(l=>`<button data-n="${name}" data-l="${l}" aria-pressed="${cur===l}" class="${checked&&l===right?'y':checked&&cur===l&&l!==right?'n':''}">${l}</button>`).join('')}</div>`;
+ let h='';
+ /* 1 */
+ const r1=E.pics.filter(id=>E.a1[id]===L4(byId(id).c)).length;
+ h+=`<div class="task"><h3>1. Иллюстрации</h3><p class="plain">Каждая иллюстрация относится к одной из тем. К каждой теме подбери по одной иллюстрации.</p>${topics}<div class="pgrid">${E.pics.map((id,i)=>{const x=byId(id);return `<figure><img src="${x.img}" alt="Иллюстрация ${i+1}"><figcaption>${i+1})${E.c1?` <b>${x.t}</b>`:''}</figcaption>${letters('p'+id,E.a1[id],E.c1,L4(x.c))}</figure>`}).join('')}</div>
+ ${E.c1?`<p class="res">Верно ${r1} из 4.</p>`:`<div class="ctl"><button class="btn pri" id="ec1" ${Object.keys(E.a1).length<4?'disabled':''}>Проверить</button></div>`}</div>`;
+ /* 2 */
+ const lg=byId(vr.leg);
+ h+=`<div class="task"><h3>2. Легенда</h3><p class="plain">Прочитай отрывок из легенды и определи, к какой теме он относится.</p>${topics}<div class="quote">${LEG[vr.leg]}</div>${letters('leg',E.a2,E.c2,L4(lg.c))}
+ ${E.c2?`<p class="res">${E.a2===L4(lg.c)?'Верно!':'Неверно.'} Ответ: ${L4(lg.c)}.</p><div class="mem"><p class="lbl">Подсказка</p><p>${lg.m}</p></div>`:`<div class="ctl"><button class="btn pri" id="ec2" ${E.a2?'':'disabled'}>Проверить</button></div>`}</div>`;
+ /* выбор темы */
+ h+=`<div class="task"><h3>Выбери одну тему для заданий 3–6</h3>${topics}<p class="hint">Совет: темы со звёздочкой ★ знать лучше всего.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
+ if(E.topic){const c=E.topic,tl=`<p class="hint">Выбранная тема: ${L4(c)}) ${cname(c)}</p>`;
+  /* 3 */
+  const wx=E.w&&byId(E.w);
+  h+=`<div class="task"><h3>3. Слово</h3>${tl}<p class="plain">Выбери слово, которое относится к твоей теме.</p><div class="opts w">${vr.words.map(id=>{const x=byId(id);const cl=E.w?(id===E.w?(x.c===c?'y':'n'):(x.c===c?'y':'')):'';return `<button class="opt ${cl}" data-n="w" data-id="${id}">${cap(x.t)}</button>`}).join('')}</div>`;
+  if(wx){if(wx.c!==c)h+=`<p class="msg n" style="color:var(--no);font-weight:800">Это слово к другой теме: ${wx.c==='rim'?'Древний Рим':cs(wx.c)}. Правильное выделено зелёным.</p>`;
+   const right=byId(vr.words.find(id=>byId(id).c===c));
+   if(!E.wopts)E.wopts=shuf([right,...shuf(I.filter(z=>z.k==='w'&&z!==right)).slice(0,2)]);
+   h+=`<p class="plain" style="margin-top:14px"><b>Объясни, что значит «${right.t}»:</b></p><div class="opts">${E.wopts.map(z=>`<button class="opt sm ${E.wm?(z===right?'y':z.id===E.wm?'n':''):''}" data-n="wm" data-id="${z.id}">${cap(first(z.d))}</button>`).join('')}</div>`;
+   if(E.wm)h+=`<div class="def" style="margin-top:12px">Как написать ответ: ${cap(right.t)} — ${right.d}</div>`}
+  h+=`</div>`;
+  /* 4 */
+  const ex=E.ev&&byId(E.ev);
+  h+=`<div class="task"><h3>4. Событие</h3>${tl}<p class="plain">Выбери событие, которое относится к твоей теме, и расскажи о нём (не меньше двух фактов).</p><div class="opts">${vr.ev.map(id=>{const x=byId(id);const cl=E.ev?(id===E.ev?(x.c===c?'y':'n'):(x.c===c?'y':'')):'';return `<button class="opt sm ${cl}" data-n="ev" data-id="${id}">${x.t}</button>`}).join('')}</div>`;
+  if(ex){const right=byId(vr.ev.find(id=>byId(id).c===c));
+   if(ex.c!==c)h+=`<p style="color:var(--no);font-weight:800">Это событие к другой теме: ${cs(ex.c)}. Правильное выделено зелёным.</p>`;
+   if(!E.efopts){const own=shuf(right.fa).slice(0,3).map(f=>({h:f,ok:1})),oth=shuf(I.filter(z=>z.k==='e'&&z.c!==c)).slice(0,2).map(z=>({h:shuf(z.fa)[0],ok:0}));E.efopts=shuf([...own,...oth])}
+   h+=`<p class="plain" style="margin-top:14px"><b>Отметь два факта для рассказа про «${right.t}»:</b></p><div class="opts">${E.efopts.map((f,i)=>{const s=E.ef.includes(i);const cl=E.ec?(f.ok?(s?'y':''):(s?'n':'')):(s?'sel':'');return `<button class="opt sm ${cl}" data-n="ef" data-i="${i}">${f.h}</button>`}).join('')}</div>`;
+   if(!E.ec)h+=`<div class="ctl"><button class="btn pri" id="ec4" ${E.ef.length===2?'':'disabled'}>Проверить</button></div>`;
+   else h+=`<p class="res">${E.ef.every(i=>E.efopts[i].ok)?'Оба факта верные!':'Не все факты подходят.'}</p><p class="lbl">Пример рассказа</p><ol class="facts">${right.fa.map(f=>`<li>${f}</li>`).join('')}</ol>`}
+  h+=`</div>`;
+  /* 5 */
+  h+=`<div class="task"><h3>5. Контурная карта</h3>${tl}<p class="plain">Заштрихуй одну клетку, в которой полностью или частично располагалась страна из твоей темы.</p>`;
+  if(!E.map)h+=mapHTML({hit:1,id:'emap'});
+  else{const ok=inCells(c,E.map[0],E.map[1]);h+=mapHTML({mark:showCells(c,ok?[]:[[E.map[0],E.map[1],'n']]),names:[[...C[c].cell,cs(c)]]})+`<p class="res">${ok?'Верно!':'Не та клетка.'}</p><p class="plain">Правильно: ${cellTxt(c)}. ${C[c].mh}</p>`}
+  h+=`</div>`;
+  /* 6 */
+  if(!E.natopts)E.natopts=shuf([c,...NEAR[c]]);
+  h+=`<div class="task"><h3>6. Природа и занятия</h3>${tl}<p class="plain">Как природно-климатические условия повлияли на занятия жителей этой страны?</p><div class="opts">${E.natopts.map(z=>`<button class="opt sm ${E.nat?(z===c?'y':z===E.nat?'n':''):''}" data-n="nat" data-c="${z}">${C[z].ns}</button>`).join('')}</div>${E.nat?`<p class="lbl" style="margin-top:12px">Как написать ответ</p><div class="def">${C[c].nat}</div>`:''}</div>`;
+  const fin=E.c1&&E.c2&&E.wm&&E.ec&&E.map&&E.nat;
+  if(fin){const pts=[r1===4,E.a2===L4(lg.c),wx.c===c&&E.wm===byId(vr.words.find(id=>byId(id).c===c)).id,ex.c===c&&E.ef.every(i=>E.efopts[i].ok),inCells(c,E.map[0],E.map[1]),E.nat===c].filter(Boolean).length;
+   h+=`<div class="qbox" style="max-width:none;text-align:center"><div class="word" style="color:${pts>=5?'var(--ok)':'var(--wm)'}">${pts} из 6 заданий</div><p>${pts===6?'Отлично, всё верно!':'Посмотри ошибки выше и попробуй ещё раз или другой вариант.'}</p><div class="ctl" style="justify-content:center"><button class="btn pri" id="eag">Решить этот вариант заново</button></div></div>`}
+ }
+ $('ez').innerHTML=h;
+ const z=$('ez');
+ z.querySelectorAll('.letters button').forEach(b=>b.onclick=()=>{const n=b.dataset.n,l=b.dataset.l;
+  if(n.startsWith('p')&&!E.c1){E.a1[n.slice(1)]=l}else if(n==='leg'&&!E.c2){E.a2=l}else if(n==='topic'){const c=T[LET.indexOf(l)];if(c!==E.topic)Object.assign(E,{topic:c,w:null,wm:null,wopts:null,ev:null,ef:[],efopts:null,ec:0,map:null,nat:null,natopts:null})}else return;erender()});
+ if($('ec1'))$('ec1').onclick=()=>{E.c1=1;E.pics.forEach(id=>bump(id,E.a1[id]===L4(byId(id).c)));erender()};
+ if($('ec2'))$('ec2').onclick=()=>{E.c2=1;bump(vr.leg,E.a2===L4(lg.c));erender()};
+ z.querySelectorAll('[data-n=w]').forEach(b=>b.onclick=()=>{if(E.w)return;E.w=b.dataset.id;bump(E.w,byId(E.w).c===E.topic);erender()});
+ z.querySelectorAll('[data-n=wm]').forEach(b=>b.onclick=()=>{if(E.wm)return;E.wm=b.dataset.id;erender()});
+ z.querySelectorAll('[data-n=ev]').forEach(b=>b.onclick=()=>{if(E.ev)return;E.ev=b.dataset.id;bump(E.ev,byId(E.ev).c===E.topic);erender()});
+ z.querySelectorAll('[data-n=ef]').forEach(b=>b.onclick=()=>{if(E.ec)return;const i=+b.dataset.i;if(E.ef.includes(i))E.ef=E.ef.filter(j=>j!==i);else if(E.ef.length<2)E.ef.push(i);erender()});
+ if($('ec4'))$('ec4').onclick=()=>{E.ec=1;erender()};
+ if($('emap'))bindMap($('emap'),(la,lo)=>{E.map=[la,lo];bump('m_'+E.topic,inCells(E.topic,la,lo));erender()});
+ z.querySelectorAll('[data-n=nat]').forEach(b=>b.onclick=()=>{if(E.nat)return;E.nat=b.dataset.c;bump('n_'+E.topic,E.nat===E.topic);erender()});
+ if($('eag'))$('eag').onclick=()=>{estart(E.v);window.scrollTo({top:$('exam').offsetTop-10})};
+}
+
+/* ---------- карта ---------- */
+let mm='game',mq=null;
+document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{mm=b.dataset.m;document.querySelectorAll('#mm button').forEach(c=>c.setAttribute('aria-pressed',c===b));mstart()});
+function mstart(){
+ if(mm==='all'){const g={};ORDER.forEach(c=>{const k=C[c].cell.join(',');(g[k]=g[k]||[]).push(cs(c))});
+  $('mz').innerHTML=mapHTML({mark:ORDER.map(c=>[...C[c].cell,'show']),names:Object.entries(g).map(([k,v])=>[...k.split(',').map(Number),v.join('\n')])})+
+  `<div class="mem" style="max-width:640px;margin:14px auto 0"><p class="lbl">Запоминалка</p><p>Все страны — между параллелями 20° и 40°. Считай столбики от Средиземного моря вправо: 1-й (20°–40° в. д.) — Египет, Финикия, Палестина; 2-й (40°–60°) — Шумер, Вавилония, Ассирия, Персия; 3-й (60°–80°) — Индия; 4-й пустой — там горы; 5-й (100°–120°) — Китай.</p></div>`;return}
+ const x=pick(I.filter(z=>z.k==='m'));mq=makeQ(x.id);
+ $('mz').innerHTML='<div class="qbox" style="max-width:700px;margin:0 auto" id="mqb"></div>';
+ renderQ($('mqb'),mq,dots(x.id),(ok,fb)=>{bump(x.id,ok);$(fb).insertAdjacentHTML('beforeend','<div class="ctl"><button class="btn pri" id="mn">Следующая страна</button></div>');$('mn').onclick=mstart});
+}
+
+/* ---------- шпаргалка ---------- */
+function cards(){
+ $('cc').innerHTML=ORDER.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${st.cc===c}">${cs(c)}${C[c].star?' ★':''}</button>`).join('');
+ $('cc').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.cc=b.dataset.c;save();cards()});
+ const c=st.cc,K=C[c],its=k=>I.filter(x=>x.c===c&&x.k===k);
+ const it=(x,inner)=>`<div class="it"><b>${cap(x.t)}</b>${dots(x.id)}${inner}</div>`;
+ $('cz').innerHTML=`<div class="cgrid">
+ <div class="box"><h3 style="margin-top:0">${K.n}</h3><p class="plain"><b>Где:</b> ${K.w}.</p>${mapHTML({mark:showCells(c),names:[[...K.cell,K.s]]})}<p class="plain" style="margin-top:8px"><b>Клетка:</b> ${cellTxt(c)}. ${dots('m_'+c)}</p>
+  <p class="lbl">Природа → занятия ${dots('n_'+c)}</p><p class="plain">${K.nat}</p><div class="mem"><p class="lbl">Запоминалка</p><p>${K.nm}</p></div></div>
+ <div class="box"><h3 style="margin-top:0">Иллюстрации и легенды</h3><div class="thumbs">${its('p').map(x=>`<figure><img src="${x.img}" alt=""><figcaption>${x.t} ${dots(x.id)}</figcaption></figure>`).join('')}</div>
+  ${its('p').map(x=>`<p class="plain" style="margin-top:10px"><b>${x.t}.</b> ${x.d} <span style="color:var(--wm)">${x.m}</span></p>`).join('')}
+  ${its('l').map(x=>`<p class="lbl" style="margin-top:12px">${x.t} ${dots(x.id)}</p><div class="quote">${x.x}</div><p class="plain">${x.d} <span style="color:var(--wm)">${x.m}</span></p>`).join('')}
+  <h3>Слова</h3>${its('w').map(x=>it(x,`<p>${cap(x.t)} — ${x.d}</p><p class="mm">${x.m}</p>`)).join('')}</div>
+ <div class="box" style="grid-column:1/-1"><h3 style="margin-top:0">События и факты для рассказа</h3>${its('e').map(x=>it(x,`<ol class="facts" style="grid-column:1/-1">${x.fa.map(f=>`<li>${f}</li>`).join('')}</ol><p class="mm">${x.m}</p>`)).join('')}</div></div>`;
+}
+
+/* ---------- сброс ---------- */
+$('rs1').onclick=()=>{$('rs1').hidden=true;$('rs2').hidden=false};$('rsn').onclick=()=>{$('rs2').hidden=true;$('rs1').hidden=false};
+$('rsy').onclick=()=>{st={sc:{},tab:'learn',done:{},cc:'eg'};save();$('rs2').innerHTML='<span class="q">Результат сброшен, начинаем заново…</span>';setTimeout(()=>location.reload(),1500)};
+
+prog();locks();tab(st.done.FIN?(st.tab||'learn'):'learn');
+}
