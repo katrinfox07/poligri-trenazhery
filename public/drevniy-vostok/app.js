@@ -56,10 +56,11 @@ const showCells=(c,extra)=>[...(extra||[]),[...C[c].cell,'show'],...C[c].ok.map(
 const fx=x=>x.f?`<div class="fx">${x.f.map(p=>`<div class="pt"><b>${p[0]}</b><small>${p[1]}</small></div>`).join('<em>+</em>')}</div>`:'';
 const APIC=['w_zikkurat','w_konfuc','w_bessm','w_purpur','w_shahmaty','w_konnica','w_zoroastr','w_osiris','w_termy','w_kolena','w_ishtar','w_zapovedi','e_kir','e_tutmos','e_persepol','e_david','e_hamm','e_afrika','w_alfavit','w_porogi','w_gilgamesh','w_shelk','e_budda','e_stena','e_tiglat','e_varny','e_solomon','n_eg','n_sh','n_vv','n_as','n_fn','n_pl','n_ps','n_in','n_kt','z_pokr','e_sady','e_cin','e_heops'],ASAME={e_gilg:'w_gilgamesh',e_purpur:'w_purpur'};
 const apic=x=>{const id=ASAME[x.id]||x.id;return APIC.includes(id)?`<img class="pic" src="img/a/${id}.jpg?v=2" alt="" style="margin-bottom:10px">`:''};
+const legH=x=>{let t=LEG[x.id]||x.x;[...new Set([...x.x.matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]))].forEach(w=>{t=t.replace(new RegExp('(^|[^А-Яа-яЁё])('+w+')(?![А-Яа-яЁё])','g'),'$1<b>$2</b>')});return t};
 function art(x){
  if(x.k==='z')return `<div class="art">${apic(x)}<div class="hint">Задания 7–8: земляк из Новосибирска</div><div class="big">${x.t}</div><div class="hint">${x.y}</div></div>`;
  if(x.k==='p')return `<div class="art"><img class="pic" src="${x.img}" alt="${x.t}"></div>`;
- if(x.k==='l')return `<div class="art"><div class="quote">${x.x}</div><div class="hint">Отрывок из легенды (задание 2)</div></div>`;
+ if(x.k==='l')return `<div class="art"><div class="quote">${legH(x)}</div><div class="hint">Отрывок из легенды (задание 2)</div></div>`;
  if(x.k==='w')return `<div class="art">${apic(x)}<div class="hint">Слово из задания 3</div><div class="word">${cap(x.t)}</div>${fx(x)}</div>`;
  if(x.k==='e')return `<div class="art">${apic(x)}<div class="hint">Событие из задания 4</div><div class="big">${x.t}</div>${fx(x)}</div>`;
  if(x.k==='n')return `<div class="art">${apic(x)||'<div class="ico" aria-hidden="true">🌾</div>'}<div class="big">Природа → занятия</div><div class="hint">Задание 6: как природа повлияла на занятия жителей</div></div>`;
@@ -92,7 +93,7 @@ function makeQ(id){
  if(part==='2'&&x.k==='e'){const others=shuf(I.filter(z=>z.k==='e'&&z.c!==x.c)).slice(0,3).map(z=>shuf(z.fa)[0]);const o=shuf([{h:shuf(x.fa)[0],ok:true},...others.map(h=>({h,ok:false}))]);return {x,top:'Задание 4: факты',html:`Какой факт подходит к событию «${x.t}»?`,small:1,opts:o}}
  const vt=x.v!=null&&V[x.v].t.includes(x.c)?V[x.v].t:null,o=cOpts(x);
  const pr={p:'К какой теме относится эта иллюстрация?',l:'К какой теме относится легенда?',w:`К какой теме относится слово «${x.t}»?`,e:`К какой теме относится событие: «${x.t}»?`}[x.k];
- const pre=x.k==='p'?`<img class="pic" src="${x.img}" alt="" style="max-height:260px;margin-bottom:12px">`:x.k==='l'?`<div class="quote" style="margin-bottom:12px">${x.x}</div>`:'';
+ const pre=x.k==='p'?`<img class="pic" src="${x.img}" alt="" style="max-height:260px;margin-bottom:12px">`:x.k==='l'?`<div class="quote" style="margin-bottom:12px">${legH(x)}</div>`:'';
  return {x,top:{p:'Задание 1: иллюстрация',l:'Задание 2: легенда',w:'Задание 3: слово',e:'Задание 4: событие'}[x.k],html:pre+pr,opts:o.map(c=>({h:optLabel(c,vt),ok:c===x.c}))};
 }
 /* рисует вопрос в el; done(ok) вызывается после ответа */
@@ -195,7 +196,7 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
  ${E.c1?`<p class="res">Верно ${r1} из 4.</p>`:`<div class="ctl"><button class="btn pri" id="ec1" ${Object.keys(E.a1).length<4?'disabled':''}>Проверить</button></div>`}</div>`;
  /* 2 */
  const lg=byId(vr.leg);
- h+=`<div class="task"><h3>2. Легенда</h3><p class="plain">Прочитай отрывок из легенды и определи, к какой теме он относится.</p>${topics}<div class="quote">${LEG[vr.leg]}</div>${letters('leg',E.a2,E.c2,L4(lg.c))}
+ h+=`<div class="task"><h3>2. Легенда</h3><p class="plain">Прочитай отрывок из легенды и определи, к какой теме он относится.</p>${topics}<div class="quote">${legH(lg)}</div>${letters('leg',E.a2,E.c2,L4(lg.c))}
  ${E.c2?`<p class="res">${E.a2===L4(lg.c)?'Верно!':'Неверно.'} Ответ: ${L4(lg.c)}.</p><div class="mem"><p class="lbl">Подсказка</p><p>${lg.m}</p></div>`:`<div class="ctl"><button class="btn pri" id="ec2" ${E.a2?'':'disabled'}>Проверить</button></div>`}</div>`;
  /* выбор темы */
  h+=`<div class="task"><h3>Выбери одну тему для заданий 3–6</h3>${topics}<p class="hint">Совет: темы со звёздочкой ★ знать лучше всего.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
