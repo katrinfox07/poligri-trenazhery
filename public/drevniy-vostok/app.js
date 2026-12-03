@@ -187,7 +187,7 @@ function estart(v){const vr=V[v];EX={v,pics:shuf(vr.pics),a1:{},c1:0,a2:null,c2:
  document.querySelectorAll('#ev button').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.v===v));erender()}
 document.querySelectorAll('#ev button').forEach(b=>b.onclick=()=>estart(+b.dataset.v));
 function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
- const topics=`<div class="topics">${T.map((c,i)=>`<span>${LET[i]}) ${cname(c)}${C[c].star?' <span class="star">★</span>':''}</span>`).join('')}</div>`;
+ const topicsS=`<div class="topics">${T.map((c,i)=>`<span>${LET[i]}) ${cname(c)}${C[c].star?' <span class="star">★</span>':''}</span>`).join('')}</div>`;const topics=`<div class="topics">${T.map((c,i)=>`<span>${LET[i]}) ${cname(c)}</span>`).join('')}</div>`;
  const letters=(name,cur,checked,right)=>`<div class="letters">${LET.split('').map(l=>`<button data-n="${name}" data-l="${l}" aria-pressed="${cur===l}" class="${checked&&l===right?'y':checked&&cur===l&&l!==right?'n':''}">${l}</button>`).join('')}</div>`;
  let h='';
  /* 1 */
@@ -199,7 +199,7 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
  h+=`<div class="task"><h3>2. Легенда</h3><p class="plain">Прочитай отрывок из легенды и определи, к какой теме он относится.</p>${topics}<div class="quote">${legH(lg)}</div>${letters('leg',E.a2,E.c2,L4(lg.c))}
  ${E.c2?`<p class="res">${E.a2===L4(lg.c)?'Верно!':'Неверно.'} Ответ: ${L4(lg.c)}.</p><div class="mem"><p class="lbl">Подсказка</p><p>${lg.m}</p></div>`:`<div class="ctl"><button class="btn pri" id="ec2" ${E.a2?'':'disabled'}>Проверить</button></div>`}</div>`;
  /* выбор темы */
- h+=`<div class="task"><h3>Выбери одну тему для заданий 3–6</h3>${topics}<p class="hint">Выбирай Египет или Китай ★: ты учил задания 3–6 только по ним. Хотя бы одна из этих стран есть в каждом варианте.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
+ h+=`<div class="task"><h3>Выбери одну тему для заданий 3–6</h3>${topicsS}<p class="hint">Выбирай Египет или Китай ★: ты учил задания 3–6 только по ним. Хотя бы одна из этих стран есть в каждом варианте.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
  if(E.topic){const c=E.topic,tl=`<p class="hint">Выбранная тема: ${L4(c)}) ${cname(c)}</p>`;
   /* 3 */
   const wx=E.w&&byId(E.w);
@@ -302,7 +302,7 @@ try{if(st.rz)RZ=Object.assign(RZ,st.rz,{o:0})}catch(e){}
 document.querySelectorAll('#rv button').forEach(b=>b.onclick=()=>{RZ={v:+b.dataset.v,i:0,o:0,c:null};rzr()});
 function rzSteps(v){const vr=V[v],T=vr.t,L4=c=>LET[T.indexOf(c)];
  const opts=FOCUS.filter(c=>T.includes(c));const c=RZ.c&&opts.includes(RZ.c)?RZ.c:opts[0];
- const topics=`<div class="topics">${T.map((x,i)=>`<span>${LET[i]}) ${cname(x)}${FOCUS.includes(x)?' <span class="star">★</span>':''}</span>`).join('')}</div>`;
+ const topicsS=`<div class="topics">${T.map((x,i)=>`<span>${LET[i]}) ${cname(x)}${FOCUS.includes(x)?' <span class="star">★</span>':''}</span>`).join('')}</div>`,topics=`<div class="topics">${T.map((x,i)=>`<span>${LET[i]}) ${cname(x)}</span>`).join('')}</div>`;
  const S=[];
  S.push({h:'Как устроена проверочная',q:`<p class="plain">В начале дан <b>перечень из четырёх тем</b> с буквами А, Б, В, Г. В варианте ${v+1} они такие:</p>${topics}
   <ul class="rzl"><li><b>Задания 1–2</b> — про <b>все четыре</b> темы: узнать картинки и отрывок из легенды.</li>
@@ -317,7 +317,7 @@ function rzSteps(v){const vr=V[v],T=vr.t,L4=c=>LET[T.indexOf(c)];
  const lg=byId(vr.leg);
  S.push({h:'Задание 2 · легенда',q:`<p class="plain"><b>Что просят:</b> прочитать отрывок из легенды и написать букву темы, к которой он относится. Ищи <b>имена богов и героев</b> — они всё выдают.</p>${topics}<div class="quote">${legH(lg)}</div>`,
   a:`<div class="ans">Ответ: <b>${L4(lg.c)}</b> (${cname(lg.c)})</div><div class="def">${lg.d||''}</div><div class="mem"><p class="lbl">Как узнать</p><p>${lg.m}</p></div>`});
- S.push({h:'Выбор темы для заданий 3–6',q:`<p class="plain"><b>Что просят:</b> «Выберите одну тему из перечня, а затем выполните задания 3–6 только по выбранной теме». Тему выбираешь сам, она <b>не обязана</b> совпадать с легендой.</p>${topics}<p class="plain">Какую тему берём?</p>`,
+ S.push({h:'Выбор темы для заданий 3–6',q:`<p class="plain"><b>Что просят:</b> «Выберите одну тему из перечня, а затем выполните задания 3–6 только по выбранной теме». Тему выбираешь сам, она <b>не обязана</b> совпадать с легендой.</p>${topicsS}<p class="hint">★ — страны, которые мы выучили целиком для заданий 3–6.</p><p class="plain">Какую тему берём?</p>`,
   a:`<div class="ans">Берём <b>${L4(c)}) ${cname(c)}</b> ★</div><p class="plain">Эту страну мы выучили целиком. В заданиях 3, 4, 5 и 6 в строчке «Выбранная тема» пишешь одну и ту же букву: <b>${L4(c)}</b>.</p>${opts.length>1?`<p class="hint">В этом варианте есть и Египет, и Китай. Можно взять любую из них:</p><div class="seg" id="rzc">${opts.map(o=>`<button data-c="${o}" aria-pressed="${o===c}">${cs(o)}</button>`).join('')}</div>`:''}<p class="hint">Остальные слова и события в заданиях 3–4 — про другие страны. Их учить не надо: нужно найти только одно, про свою тему.</p>`});
  const w=byId(vr.words.find(id=>byId(id).c===c));
  S.push({h:`Задание 3 · слово (тема ${L4(c)})`,q:`<p class="plain"><b>Что просят:</b> из списка выбрать <b>одно</b> слово про свою тему и объяснить, что оно значит.</p><div class="quote">${vr.words.map(id=>cap(byId(id).t)).join(', ')}.</div><p class="plain">Какое слово про ${cs(c)}?</p>`,
