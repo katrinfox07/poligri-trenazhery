@@ -54,7 +54,7 @@ const showCells=(c,extra)=>[...(extra||[]),[...C[c].cell,'show'],...C[c].ok.map(
 
 /* ---------- объяснение пункта ---------- */
 const fx=x=>x.f?`<div class="fx">${x.f.map(p=>`<div class="pt"><b>${p[0]}</b><small>${p[1]}</small></div>`).join('<em>+</em>')}</div>`:'';
-const APIC=['w_zikkurat','w_konfuc','w_bessm','w_purpur','w_shahmaty','w_konnica','w_zoroastr','w_osiris','w_termy','w_kolena','w_ishtar','w_zapovedi','e_kir','e_tutmos','e_persepol','e_david','e_hamm','e_afrika','w_alfavit','w_porogi','w_gilgamesh','w_shelk','e_budda','e_stena'],ASAME={e_gilg:'w_gilgamesh',e_purpur:'w_purpur'};
+const APIC=['w_zikkurat','w_konfuc','w_bessm','w_purpur','w_shahmaty','w_konnica','w_zoroastr','w_osiris','w_termy','w_kolena','w_ishtar','w_zapovedi','e_kir','e_tutmos','e_persepol','e_david','e_hamm','e_afrika','w_alfavit','w_porogi','w_gilgamesh','w_shelk','e_budda','e_stena','e_tiglat'],ASAME={e_gilg:'w_gilgamesh',e_purpur:'w_purpur'};
 const apic=x=>{const id=ASAME[x.id]||x.id;return APIC.includes(id)?`<img class="pic" src="img/a/${id}.jpg" alt="" style="margin-bottom:10px">`:''};
 function art(x){
  if(x.k==='z')return `<div class="art">${apic(x)}<div class="hint">Задания 7–8: земляк из Новосибирска</div><div class="big">${x.t}</div><div class="hint">${x.y}</div></div>`;
