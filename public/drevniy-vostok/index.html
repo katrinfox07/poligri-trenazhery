@@ -177,7 +177,7 @@ h3{font:700 19px/1.2 Lora,Georgia,serif;margin:18px 0 8px}
 
 <section id="learn">
  <h2>Учим по шагам</h2>
- <p class="lead">Девять стран по очереди, потом урок «Ловушки» и итоговая проверка. В каждом уроке сначала объяснение, потом проверка. Ошибся — вопрос вернётся ещё раз. Остальные вкладки откроются после обучения.</p>
+ <p class="lead">Девять стран по очереди, потом урок «Ловушки» и итоговая проверка. Всё идёт строго по порядку: объяснение → сразу вопрос по нему → следующее объяснение. В конце урока повторяем всё вместе. Ошибся — вопрос вернётся ещё раз. Если закрыть страницу, продолжишь с того же места. Остальные вкладки откроются после обучения.</p>
  <div id="lz"></div>
 </section>
 
@@ -234,6 +234,6 @@ if(x.status===200&&x.responseText){var s=JSON.parse(x.responseText),l=null;try{l
 if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('dv-vostok',JSON.stringify(s));}}catch(e){}})();
 window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=dv-vostok',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
 </script>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </html>

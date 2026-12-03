@@ -117,7 +117,7 @@ const explain=x=>{const c=C[x.c];
 function tab(t){if(t!=='learn'&&!st.done.FIN)t='learn';st.tab=t;save();
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
  ['learn','quiz','exam','map','cards'].forEach(s=>$(s).hidden=s!==t);
- if(t==='learn'&&!L)lmenu();if(t==='quiz'&&!qz)nq();if(t==='exam'&&!EX)estart(0);if(t==='map')mstart();if(t==='cards')cards()}
+ if(t==='learn'&&!L&&!lresume())lmenu();if(t==='quiz'&&!qz)nq();if(t==='exam'&&!EX)estart(0);if(t==='map')mstart();if(t==='cards')cards()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.t==='learn')return;b.classList.toggle('lk',!open);b.title=open?'':'Откроется после обучения'})}
 
@@ -134,23 +134,34 @@ function lmenu(){L=null;locks();
   <button class="btn pri" id="go" style="font-size:18px;padding:12px 26px">${nx?(started?'Продолжить →':'Начать →'):'Тренироваться →'}</button></div>
  <div class="lessons">${all.map((l,i)=>{const ok=st.done[l.id],cur=l===nx;
   return `<div class="les ${ok?'ok':''} ${cur?'nx':''}" style="${!ok&&!cur?'opacity:.55':''}"><span class="n">${ok?'✓':l===FIN?'★':i+1}</span><span><b>${l.t}${l.c&&C[l.c].star?' <span class="star">★</span>':''}</b><small>${ok?'пройдено':cur?'следующий шаг':'откроется позже'}</small></span></div>`}).join('')}</div>`;
- $('go').onclick=()=>nx?lstart(nx):tab('quiz');
+ $('go').onclick=()=>nx?(lresume()||lstart(nx)):tab('quiz');
 }
 const top=()=>window.scrollTo({top:$('learn').offsetTop-10});
-function lstart(l){const fin=l===FIN;const q=fin?finItems():[];L={l,ph:fin?'check':'learn',i:0,it:fin?q:l.it,q,tot:q.length,ok:0};lshow();top()}
-function lshow(){const {l}=L,n=L.it.length;
+const lessonById=id=>id==='FIN'?FIN:LS.find(l=>l.id===id);
+const qFor=id=>{const x=byId(id);return x.k==='w'&&x.c!=='rim'||x.k==='e'?[id,id+'|2']:[id]};
+function lsave(){st.cur=L?{id:L.l.id,ph:L.ph,i:L.i,it:L.it,aq:L.aq,q:L.q,tot:L.tot,ok:L.ok}:null;save()}
+function lresume(){const c=st.cur;if(!c||st.done[c.id])return false;const l=lessonById(c.id);if(!l)return false;L=Object.assign({},c,{l});lshow();return true}
+function lstart(l){const fin=l===FIN;const q=fin?finItems():[];L={l,ph:fin?'check':'learn',i:0,it:fin?q:l.it,aq:[],q,tot:q.length,ok:0};lshow();top()}
+function lshow(){const {l}=L,n=L.it.length;lsave();
+ const headBar=(t,r,p)=>`<div class="ltop"><b style="color:var(--ink);font-size:18px">${t}</b><span>${r}</span></div><div class="bar"><i style="width:${p}%"></i></div>`;
  if(L.ph==='learn'){const x=byId(L.it[L.i]);
-  $('lz').innerHTML=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${l.t}</b><span>Учим: ${L.i+1} из ${n}</span></div><div class="bar"><i style="width:${100*L.i/n}%"></i></div>
-  <div class="lv">${art(x)}<div>${body(x)}<div class="ctl">${L.i?'<button class="btn" id="lb">← Назад</button>':''}<button class="btn pri" id="lf">${L.i<n-1?'Понял, дальше →':'Понял, к проверке →'}</button></div></div></div>`;
-  if($('lb'))$('lb').onclick=()=>{L.i--;lshow()};
-  $('lf').onclick=()=>{if(L.i<n-1){L.i++;lshow()}else{L.ph='check';L.q=qlist(L.it);L.tot=L.q.length;lshow()}top()};
+  $('lz').innerHTML=headBar(l.t,`Шаг ${L.i+1} из ${n}`,100*L.i/n)+`<div class="lv">${art(x)}<div>${body(x)}<div class="ctl"><button class="btn pri" id="lf">Понял, проверь меня →</button></div></div></div>`;
+  $('lf').onclick=()=>{L.ph='ask';L.aq=qFor(L.it[L.i]);lshow();top()};
   return}
- if(!L.q.length){st.done[l.id]=1;save();locks();const nx=nextL(),fin=l===FIN;
-  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${fin?'Обучение пройдено!':'Урок пройден!'}</div><p>${L.ok===L.tot?'Без единой ошибки. Отлично!':'Все ошибки исправлены. Молодец!'}</p>${fin?'<p>Теперь открыты все вкладки. Попробуй пробную проверочную!</p>':''}<div class="ctl" style="justify-content:center">${nx?`<button class="btn pri" id="ln" style="font-size:18px;padding:12px 26px">Дальше: ${nx.t} →</button>`:`<button class="btn pri" id="lq">Пробная проверочная →</button>`}</div></div>`;
+ if(L.ph==='ask'){
+  if(!L.aq.length){if(L.i<n-1){L.i++;L.ph='learn'}else{L.ph='check';L.q=qlist(L.it);L.tot=L.q.length;L.ok=0}lshow();top();return}
+  const id=L.aq[0],q=makeQ(id);
+  $('lz').innerHTML=headBar(l.t,`Шаг ${L.i+1} из ${n}: проверка`,100*(L.i+.5)/n)+`<div class="qbox" style="max-width:none" id="lqb"></div>`;
+  renderQ($('lqb'),q,'',(ok,fb)=>{bump(q.x.id,ok);L.aq.shift();if(!ok)L.aq.push(id);lsave();
+   $(fb).insertAdjacentHTML('beforeend',`${q.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай ещё раз и ответь снова.'}</p>`}${ok||q.map?'':(q.x.k==='p'||q.x.k==='l'?`<div class="lv" style="padding:14px">${art(q.x)}<div>${explain(q.x)}</div></div>`:explain(q.x))}<div class="ctl"><button class="btn pri" id="lnx">Дальше</button></div>`);
+   const tk=++LT;$('lnx').onclick=lshow;if(ok&&!q.map)setTimeout(()=>{if(tk===LT&&$('lnx'))lshow()},900)});
+  return}
+ if(!L.q.length){st.done[l.id]=1;L=null;lsave();locks();const nx=nextL(),fin=l===FIN;
+  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${fin?'Обучение пройдено!':'Урок пройден!'}</div>${fin?'<p>Теперь открыты все вкладки. Попробуй пробную проверочную!</p>':'<p>Молодец! Следующий урок открылся.</p>'}<div class="ctl" style="justify-content:center">${nx?`<button class="btn pri" id="ln" style="font-size:18px;padding:12px 26px">Дальше: ${nx.t} →</button>`:`<button class="btn pri" id="lq">Пробная проверочная →</button>`}</div></div>`;
   if(nx)$('ln').onclick=()=>lstart(nx);else $('lq').onclick=()=>tab('exam');top();return}
  const id=L.q[0],q=makeQ(id),done=L.tot-L.q.length;
- $('lz').innerHTML=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${l.t}: проверка</b><span>Осталось: ${L.q.length}</span></div><div class="bar"><i style="width:${100*done/L.tot}%"></i></div><div class="qbox" style="max-width:none" id="lqb"></div>`;
- renderQ($('lqb'),q,'',(ok,fb)=>{bump(q.x.id,ok);L.q.shift();if(ok)L.ok++;else L.q.push(id);
+ $('lz').innerHTML=headBar(l===FIN?l.t:l.t+': повторяем весь урок',`Осталось: ${L.q.length}`,100*done/L.tot)+`<div class="qbox" style="max-width:none" id="lqb"></div>`;
+ renderQ($('lqb'),q,'',(ok,fb)=>{bump(q.x.id,ok);L.q.shift();if(ok)L.ok++;else L.q.push(id);lsave();
   $(fb).insertAdjacentHTML('beforeend',`${q.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай ещё раз, этот вопрос вернётся в конце.'}</p>`}${ok||q.map?'':(q.x.k==='p'||q.x.k==='l'?`<div class="lv" style="padding:14px">${art(q.x)}<div>${explain(q.x)}</div></div>`:explain(q.x))}<div class="ctl"><button class="btn pri" id="lnx">Дальше</button></div>`);
   const tk=++LT;$('lnx').onclick=lshow;if(ok&&!q.map)setTimeout(()=>{if(tk===LT&&$('lnx'))lshow()},900)});
 }
@@ -261,7 +272,7 @@ function cards(){
 
 /* ---------- сброс ---------- */
 $('rs1').onclick=()=>{$('rs1').hidden=true;$('rs2').hidden=false};$('rsn').onclick=()=>{$('rs2').hidden=true;$('rs1').hidden=false};
-$('rsy').onclick=()=>{st={sc:{},tab:'learn',done:{},cc:'eg'};save();$('rs2').innerHTML='<span class="q">Результат сброшен, начинаем заново…</span>';setTimeout(()=>location.reload(),1500)};
+$('rsy').onclick=()=>{st={sc:{},tab:'learn',done:{},cc:'eg',cur:null};save();$('rs2').innerHTML='<span class="q">Результат сброшен, начинаем заново…</span>';setTimeout(()=>location.reload(),1500)};
 
 prog();locks();tab(st.done.FIN?(st.tab||'learn'):'learn');
 }
