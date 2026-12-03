@@ -84,8 +84,8 @@ const optLabel=(c,t)=>t?`${LET[t.indexOf(c)]}) ${cname(c)}`:cap(cname(c));
 /* q: {x, part, html, opts:[{h,ok}], small, map} */
 function makeQ(id){
  const [qid,part]=id.split('|'),x=byId(qid);
- if(x.k==='z'){const zs=I.filter(z=>z.k==='z');if(part==='2'){const o=shuf([{h:shuf(x.fa)[0],ok:true},...zs.filter(z=>z!==x).map(z=>({h:shuf(z.fa)[0],ok:false}))]);return {x,top:'Задание 8: земляк',html:`Какой факт про <b>${x.ta}</b> верный?`,small:1,opts:o}}
-  const o=shuf(zs);return {x,top:'Задание 7: земляк',html:`Кто ${x.s}?`,opts:o.map(z=>({h:z.t,ok:z===x}))}}
+ if(x.k==='z'){if(part==='2'){const o=shuf([{h:shuf(x.fa)[0],ok:true},...shuf(x.nf).slice(0,3).map(h=>({h,ok:false}))]);return {x,top:'Задание 8: земляк',html:`Какой факт про <b>${x.ta}</b> верный?`,small:1,opts:o}}
+  const o=shuf([{h:x.s,ok:true},...x.ns.map(h=>({h,ok:false}))]);return {x,top:'Задание 7–8: земляк',html:`Чем известен наш земляк <b>${x.t}</b>?`,small:1,opts:o}}
  if(x.k==='m')return {x,map:1,html:`<b>${cap(cname(x.c))}</b>: нажми на клетку, которую надо заштриховать.`,top:'Задание 5: карта'};
  if(x.k==='n'){const o=shuf([x.c,...NEAR[x.c]]);return {x,top:'Задание 6: природа',html:`Как природа повлияла на занятия жителей? <b>${cname(x.c)}</b>`,small:1,opts:o.map(c=>({h:C[c].ns,ok:c===x.c}))}}
  if(part==='2'&&x.k==='w'){const o=shuf([x,...shuf(I.filter(z=>z.k==='w'&&z!==x)).slice(0,3)]);return {x,top:'Задание 3: объясни слово',html:`Что значит «${x.t}»?`,small:1,opts:o.map(z=>({h:cap(first(z.d)),ok:z===x}))}}
@@ -129,7 +129,7 @@ function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs butto
 /* ---------- уроки ---------- */
 let L=null,LT=0;
 const FIN={id:'FIN',t:'Итоговая проверка'};
-function finItems(){const k=(kind,n)=>shuf(I.filter(x=>x.k===kind)).slice(0,n).map(x=>x.id);return shuf([...k('p',8),...k('l',3),...k('w',6),...k('e',6),...k('n',3),...k('m',9),...k('z',2)])}
+function finItems(){const k=(kind,n)=>shuf(I.filter(x=>x.k===kind)).slice(0,n).map(x=>x.id);return shuf([...k('p',8),...k('l',3),...k('w',6),...k('e',6),...k('n',3),...k('m',9),...k('z',1)])}
 const nextL=()=>LS.find(l=>!st.done[l.id])||(st.done.FIN?null:FIN);
 const qlist=it=>shuf(it.flatMap(id=>{const x=byId(id);return x.k==='w'&&x.c!=='rim'||x.k==='e'||x.k==='z'?[id,id+'|2']:[id]}));
 function lmenu(){L=null;locks();
@@ -228,15 +228,15 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
   if(!E.natopts)E.natopts=shuf([c,...NEAR[c]]);
   h+=`<div class="task"><h3>6. Природа и занятия</h3>${tl}<p class="plain">Как природно-климатические условия повлияли на занятия жителей этой страны?</p><div class="opts">${E.natopts.map(z=>`<button class="opt sm ${E.nat?(z===c?'y':z===E.nat?'n':''):''}" data-n="nat" data-c="${z}">${C[z].ns}</button>`).join('')}</div>${E.nat?`<p class="lbl" style="margin-top:12px">Как написать ответ</p><div class="def">${C[c].nat}</div>`:''}</div>`;
   /* 7–8 */
-  const zs=I.filter(z=>z.k==='z'),zx=E.zm&&byId(E.zm);
-  h+=`<div class="task"><h3>7. Земляк</h3><p class="plain">Укажи одного исторического деятеля — твоего земляка (его жизнь связана с Новосибирском).</p><div class="opts">${zs.map(z=>`<button class="opt sm ${E.zm===z.id?'y':''}" data-n="zm" data-id="${z.id}">${z.t}</button>`).join('')}</div>`;
-  if(zx){if(!E.zfopts){const own=shuf(zx.fa).slice(0,3).map(f=>({h:f,ok:1})),oth=zs.filter(z=>z!==zx).map(z=>({h:shuf(z.fa)[0],ok:0}));E.zfopts=shuf([...own,...oth])}
-   h+=`<h3 style="margin-top:16px">8. Чем известен земляк</h3><p class="plain"><b>Отметь два факта про ${zx.ta}:</b></p><div class="opts">${E.zfopts.map((f,i)=>{const s=E.zf.includes(i);const cl=E.zc?(f.ok?(s?'y':''):(s?'n':'')):(s?'sel':'');return `<button class="opt sm ${cl}" data-n="zf" data-i="${i}">${f.h}</button>`}).join('')}</div>`;
-   if(!E.zc)h+=`<div class="ctl"><button class="btn pri" id="ec8" ${E.zf.length===2?'':'disabled'}>Проверить</button></div>`;
-   else h+=`<p class="res">${E.zf.every(i=>E.zfopts[i].ok)?'Оба факта верные!':'Не все факты подходят.'}</p><p class="lbl">Как написать ответ</p><div class="def">7. ${zx.t}.<br>8. ${zx.fa.slice(0,4).join(' ')}</div>`}
+  const zx=I.find(z=>z.k==='z');
+  if(!E.zfopts)E.zfopts=shuf([...shuf(zx.fa).slice(0,3).map(f=>({h:f,ok:1})),...shuf(zx.nf).slice(0,2).map(h=>({h,ok:0}))]);
+  h+=`<div class="task"><h3>7. Земляк</h3><p class="plain">Укажи одного исторического деятеля — твоего земляка.</p><div class="def">Ответ: ${zx.t} (${zx.y}).</div>
+   <h3 style="margin-top:16px">8. Чем известен земляк</h3><p class="plain"><b>Отметь два верных факта про ${zx.ta}:</b></p><div class="opts">${E.zfopts.map((f,i)=>{const s=E.zf.includes(i);const cl=E.zc?(f.ok?(s?'y':''):(s?'n':'')):(s?'sel':'');return `<button class="opt sm ${cl}" data-n="zf" data-i="${i}">${f.h}</button>`}).join('')}</div>`;
+  if(!E.zc)h+=`<div class="ctl"><button class="btn pri" id="ec8" ${E.zf.length===2?'':'disabled'}>Проверить</button></div>`;
+  else h+=`<p class="res">${E.zf.every(i=>E.zfopts[i].ok)?'Оба факта верные!':'Не все факты подходят.'}</p><p class="lbl">Как написать ответ</p><div class="def">7. ${zx.t}.<br>8. ${zx.fa.join(' ')}</div>`;
   h+=`</div>`;
   const fin=E.c1&&E.c2&&E.wm&&E.ec&&E.map&&E.nat&&E.zc;
-  if(fin){const pts=[r1===4,E.a2===L4(lg.c),wx.c===c&&E.wm===byId(vr.words.find(id=>byId(id).c===c)).id,ex.c===c&&E.ef.every(i=>E.efopts[i].ok),inCells(c,E.map[0],E.map[1]),E.nat===c,!!E.zm,E.zf.every(i=>E.zfopts[i].ok)].filter(Boolean).length;
+  if(fin){const pts=[r1===4,E.a2===L4(lg.c),wx.c===c&&E.wm===byId(vr.words.find(id=>byId(id).c===c)).id,ex.c===c&&E.ef.every(i=>E.efopts[i].ok),inCells(c,E.map[0],E.map[1]),E.nat===c,true,E.zf.every(i=>E.zfopts[i].ok)].filter(Boolean).length;
    h+=`<div class="qbox" style="max-width:none;text-align:center"><div class="word" style="color:${pts>=7?'var(--ok)':'var(--wm)'}">${pts} из 8 заданий</div><p>${pts===8?'Отлично, всё верно!':'Посмотри ошибки выше и попробуй ещё раз или другой вариант.'}</p><div class="ctl" style="justify-content:center"><button class="btn pri" id="eag">Решить этот вариант заново</button></div></div>`}
  }
  $('ez').innerHTML=h;
@@ -250,9 +250,8 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
  z.querySelectorAll('[data-n=ev]').forEach(b=>b.onclick=()=>{if(E.ev)return;E.ev=b.dataset.id;bump(E.ev,byId(E.ev).c===E.topic);erender()});
  z.querySelectorAll('[data-n=ef]').forEach(b=>b.onclick=()=>{if(E.ec)return;const i=+b.dataset.i;if(E.ef.includes(i))E.ef=E.ef.filter(j=>j!==i);else if(E.ef.length<2)E.ef.push(i);erender()});
  if($('ec4'))$('ec4').onclick=()=>{E.ec=1;erender()};
- z.querySelectorAll('[data-n=zm]').forEach(b=>b.onclick=()=>{if(E.zc)return;if(E.zm!==b.dataset.id){E.zm=b.dataset.id;E.zf=[];E.zfopts=null}erender()});
  z.querySelectorAll('[data-n=zf]').forEach(b=>b.onclick=()=>{if(E.zc)return;const i=+b.dataset.i;if(E.zf.includes(i))E.zf=E.zf.filter(j=>j!==i);else if(E.zf.length<2)E.zf.push(i);erender()});
- if($('ec8'))$('ec8').onclick=()=>{E.zc=1;bump(E.zm,E.zf.every(i=>E.zfopts[i].ok));erender()};
+ if($('ec8'))$('ec8').onclick=()=>{E.zc=1;bump('z_pokr',E.zf.every(i=>E.zfopts[i].ok));erender()};
  if($('emap'))bindMap($('emap'),(la,lo)=>{E.map=[la,lo];bump('m_'+E.topic,inCells(E.topic,la,lo));erender()});
  z.querySelectorAll('[data-n=nat]').forEach(b=>b.onclick=()=>{if(E.nat)return;E.nat=b.dataset.c;bump('n_'+E.topic,E.nat===E.topic);erender()});
  if($('eag'))$('eag').onclick=()=>{estart(E.v);window.scrollTo({top:$('exam').offsetTop-10})};
