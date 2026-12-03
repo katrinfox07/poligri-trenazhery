@@ -134,6 +134,11 @@ h3{font:700 19px/1.2 Lora,Georgia,serif;margin:18px 0 8px}
 /* exam */
 .task{border:1.5px solid var(--ln);border-radius:16px;background:var(--card);padding:18px;margin-bottom:16px}
 .task h3{margin-top:0}
+.rzbar{height:6px;background:var(--ln);border-radius:3px;margin-bottom:12px;overflow:hidden}.rzbar i{display:block;height:100%;background:var(--tq)}
+.rza{margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--ln)}
+.ans{font:700 20px/1.35 Lora,Georgia,serif;margin:10px 0}
+.rzl{padding-left:20px;line-height:1.5}.rzl li{margin:6px 0}
+.rzt{border-collapse:collapse;width:100%;margin:8px 0}.rzt th,.rzt td{border:1.5px solid var(--ln);padding:8px 10px;text-align:left;vertical-align:top}.rzt th{background:var(--tqb);white-space:nowrap}
 .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;background:var(--tqb);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:700}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .pgrid figure{margin:0;border:1.5px solid var(--ln);border-radius:12px;padding:8px;text-align:center}
@@ -165,6 +170,7 @@ h3{font:700 19px/1.2 Lora,Georgia,serif;margin:18px 0 8px}
   </div>
   <nav class="tabs" role="tablist">
    <button role="tab" data-t="learn" aria-selected="true">1. Учим</button>
+   <button role="tab" data-t="rz">Разбор проверочной</button>
    <button role="tab" data-t="quiz">2. Проверь себя</button>
    <button role="tab" data-t="exam">3. Пробная проверочная</button>
    <button role="tab" data-t="map">Карта</button>
@@ -179,6 +185,17 @@ h3{font:700 19px/1.2 Lora,Georgia,serif;margin:18px 0 8px}
  <h2>Учим по шагам</h2>
  <p class="lead">Сначала Египет и Китай целиком (по ним будешь отвечать в заданиях 3–6), потом картинки и легенды остальных стран (задания 1–2), земляк (задания 7–8) и итоговая проверка. Всё идёт строго по порядку: объяснение → сразу вопрос по нему → следующее объяснение. В конце урока повторяем всё вместе. Ошибся — вопрос вернётся ещё раз. Если закрыть страницу, продолжишь с того же места. Остальные вкладки откроются после обучения.</p>
  <div id="lz"></div>
+</section>
+
+<section id="rz" hidden>
+ <h2>Разбор проверочной</h2>
+ <p class="lead">Все три варианта по шагам: что просят в каждом задании, правильный ответ и как его записать. Сначала подумай сам, потом открой ответ.</p>
+ <div class="seg" id="rv">
+  <button data-v="0" aria-pressed="true">Вариант 1</button>
+  <button data-v="1" aria-pressed="false">Вариант 2</button>
+  <button data-v="2" aria-pressed="false">Вариант 3</button>
+ </div>
+ <div id="rzz" style="max-width:760px;margin:0 auto"></div>
 </section>
 
 <section id="quiz" hidden>
@@ -236,5 +253,5 @@ if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('dv-vostok',JSO
 window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=dv-vostok',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
 </script>
 <script src="data.js?v=16"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </html>

@@ -120,12 +120,12 @@ const explain=x=>{if(x.k==='z')return `<div class="def">${x.t} — ${x.s}.</div>
  return `<div class="def">${x.t}: ${x.d} <b>(${cs(x.c)})</b></div><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`};
 
 /* ---------- вкладки ---------- */
-function tab(t){if(t!=='learn'&&!st.done.FIN)t='learn';st.tab=t;save();
+function tab(t){if(t!=='learn'&&t!=='rz'&&!st.done.FIN)t='learn';st.tab=t;save();
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
- ['learn','quiz','exam','map','cards'].forEach(s=>$(s).hidden=s!==t);
+ ['learn','rz','quiz','exam','map','cards'].forEach(s=>$(s).hidden=s!==t);if(t==='rz')rzr();
  if(t==='learn'&&!L&&!lresume())lmenu();if(t==='quiz'&&!qz)nq();if(t==='exam'&&!EX)estart(0);if(t==='map')mstart();if(t==='cards')cards()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.t==='learn')return;b.classList.toggle('lk',!open);b.title=open?'':'Откроется после обучения'})}
+function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.t==='learn'||b.dataset.t==='rz')return;b.classList.toggle('lk',!open);b.title=open?'':'Откроется после обучения'})}
 
 /* ---------- уроки ---------- */
 let L=null,LT=0;
@@ -296,5 +296,60 @@ function cards(){
 $('rs1').onclick=()=>{$('rs1').hidden=true;$('rs2').hidden=false};$('rsn').onclick=()=>{$('rs2').hidden=true;$('rs1').hidden=false};
 $('rsy').onclick=()=>{st={sc:{},tab:'learn',done:{},cc:'eg',cur:null};save();$('rs2').innerHTML='<span class="q">Результат сброшен, начинаем заново…</span>';setTimeout(()=>location.reload(),1500)};
 
-prog();locks();tab(st.done.FIN?(st.tab||'learn'):'learn');
+/* ---------- разбор проверочной по шагам ---------- */
+let RZ={v:0,i:0,o:0,c:null};
+try{if(st.rz)RZ=Object.assign(RZ,st.rz,{o:0})}catch(e){}
+document.querySelectorAll('#rv button').forEach(b=>b.onclick=()=>{RZ={v:+b.dataset.v,i:0,o:0,c:null};rzr()});
+function rzSteps(v){const vr=V[v],T=vr.t,L4=c=>LET[T.indexOf(c)];
+ const opts=FOCUS.filter(c=>T.includes(c));const c=RZ.c&&opts.includes(RZ.c)?RZ.c:opts[0];
+ const topics=`<div class="topics">${T.map((x,i)=>`<span>${LET[i]}) ${cname(x)}${FOCUS.includes(x)?' <span class="star">★</span>':''}</span>`).join('')}</div>`;
+ const S=[];
+ S.push({h:'Как устроена проверочная',q:`<p class="plain">В начале дан <b>перечень из четырёх тем</b> с буквами А, Б, В, Г. В варианте ${v+1} они такие:</p>${topics}
+  <ul class="rzl"><li><b>Задания 1–2</b> — про <b>все четыре</b> темы: узнать картинки и отрывок из легенды.</li>
+  <li><b>Задания 3–6</b> — только про <b>одну</b> тему, которую ты выбираешь сам. Перед каждым из них пишешь её букву, и буква везде одинаковая.</li>
+  <li><b>Задания 7–8</b> — про земляка из Новосибирска.</li></ul>
+  <p class="plain">Сейчас разберём каждое задание: сначала прочитай вопрос и подумай сам, потом нажми «Показать ответ».</p>`,noa:1});
+ vr.pics.forEach((id,i)=>{const x=byId(id);
+  S.push({h:`Задание 1 · иллюстрация ${i+1} из 4`,q:`<p class="plain"><b>Что просят:</b> к каждой теме подобрать одну из четырёх иллюстраций. Разберём их по одной: к какой теме относится иллюстрация ${i+1}?</p>${topics}<img class="pic" src="${x.img}" alt="Иллюстрация ${i+1}">`,
+   a:`<div class="ans">Ответ: <b>${L4(x.c)}) ${cname(x.c)}</b></div><div class="def">${x.t}. ${x.d||''}</div><div class="mem"><p class="lbl">Как узнать</p><p>${x.m}</p></div>`})});
+ S.push({h:'Задание 1 · как записать ответ',q:`<p class="plain">В бланке таблица: под каждой буквой темы пишешь <b>номер</b> иллюстрации.</p>`,
+  a:`<table class="rzt"><tr>${T.map((x,i)=>`<th>${LET[i]}</th>`).join('')}</tr><tr>${T.map(x=>`<td>${vr.pics.indexOf(vr.pics.find(id=>byId(id).c===x))+1}</td>`).join('')}</tr></table><p class="hint">Номера идут в том порядке, как картинки стоят в проверочной.</p>`});
+ const lg=byId(vr.leg);
+ S.push({h:'Задание 2 · легенда',q:`<p class="plain"><b>Что просят:</b> прочитать отрывок из легенды и написать букву темы, к которой он относится. Ищи <b>имена богов и героев</b> — они всё выдают.</p>${topics}<div class="quote">${legH(lg)}</div>`,
+  a:`<div class="ans">Ответ: <b>${L4(lg.c)}</b> (${cname(lg.c)})</div><div class="def">${lg.d||''}</div><div class="mem"><p class="lbl">Как узнать</p><p>${lg.m}</p></div>`});
+ S.push({h:'Выбор темы для заданий 3–6',q:`<p class="plain"><b>Что просят:</b> «Выберите одну тему из перечня, а затем выполните задания 3–6 только по выбранной теме». Тему выбираешь сам, она <b>не обязана</b> совпадать с легендой.</p>${topics}<p class="plain">Какую тему берём?</p>`,
+  a:`<div class="ans">Берём <b>${L4(c)}) ${cname(c)}</b> ★</div><p class="plain">Эту страну мы выучили целиком. В заданиях 3, 4, 5 и 6 в строчке «Выбранная тема» пишешь одну и ту же букву: <b>${L4(c)}</b>.</p>${opts.length>1?`<p class="hint">В этом варианте есть и Египет, и Китай. Можно взять любую из них:</p><div class="seg" id="rzc">${opts.map(o=>`<button data-c="${o}" aria-pressed="${o===c}">${cs(o)}</button>`).join('')}</div>`:''}<p class="hint">Остальные слова и события в заданиях 3–4 — про другие страны. Их учить не надо: нужно найти только одно, про свою тему.</p>`});
+ const w=byId(vr.words.find(id=>byId(id).c===c));
+ S.push({h:`Задание 3 · слово (тема ${L4(c)})`,q:`<p class="plain"><b>Что просят:</b> из списка выбрать <b>одно</b> слово про свою тему и объяснить, что оно значит.</p><div class="quote">${vr.words.map(id=>cap(byId(id).t)).join(', ')}.</div><p class="plain">Какое слово про ${cs(c)}?</p>`,
+  a:`${apic(w)}<div class="ans">Ответ: <b>${cap(w.t)}</b></div>${fx(w)}<p class="lbl">Как написать объяснение</p><div class="def">${cap(w.t)} — ${w.d}</div>${w.m?`<div class="mem"><p class="lbl">Запоминалка</p><p>${w.m}</p></div>`:''}`});
+ const e=byId(vr.ev.find(id=>byId(id).c===c));
+ S.push({h:`Задание 4 · событие (тема ${L4(c)})`,q:`<p class="plain"><b>Что просят:</b> из списка выбрать <b>одно</b> событие про свою тему и рассказать о нём — <b>не меньше двух фактов</b>.</p><div class="quote">${vr.ev.map(id=>byId(id).t).join('; ')}.</div><p class="plain">Какое событие про ${cs(c)}?</p>`,
+  a:`${apic(e)}<div class="ans">Ответ: <b>${e.t}</b></div><p class="lbl">Как написать рассказ (хватит двух-трёх фактов)</p><ol class="facts">${e.fa.map(f=>`<li>${f}</li>`).join('')}</ol>${e.m?`<div class="mem"><p class="lbl">Запоминалка</p><p>${e.m}</p></div>`:''}`});
+ S.push({h:`Задание 5 · контурная карта (тема ${L4(c)})`,q:`<p class="plain"><b>Что просят:</b> заштриховать на карте <b>одну клетку</b> между линиями (параллелями и меридианами), где была страна. Где ${cs(c)}?</p>${mapHTML({})}`,
+  a:`${mapHTML({mark:showCells(c),names:[[...C[c].cell,cs(c)]]})}<div class="ans">Штрихуем клетку ${cellTxt(c)}.</div><div class="mem"><p class="lbl">Как найти</p><p>${C[c].mh}</p></div>`});
+ const n=byId('n_'+c);
+ S.push({h:`Задание 6 · природа (тема ${L4(c)})`,q:`<p class="plain"><b>Что просят:</b> объяснить, как природа (реки, климат, горы) повлияла на то, чем занимались жители. Схема ответа: <b>какая природа → чем из-за этого занимались</b>.</p>`,
+  a:`${apic(n)}<p class="lbl">Как написать ответ</p><div class="def">${C[c].nat}</div><div class="mem"><p class="lbl">Коротко</p><p>${C[c].ns}</p></div>`});
+ const z=I.find(q=>q.k==='z');
+ S.push({h:'Задания 7–8 · земляк',q:`<p class="plain"><b>Задание 7:</b> назвать одного исторического деятеля из Новосибирска.<br><b>Задание 8:</b> чем он известен, что сделал для города, страны или мира.</p>`,
+  a:`${apic(z)}<p class="lbl">Задание 7</p><div class="def">${z.t} (${z.y}).</div><p class="lbl">Задание 8 (2–3 факта)</p><ol class="facts">${z.fa.map(f=>`<li>${f}</li>`).join('')}</ol><div class="mem"><p class="lbl">Запоминалка</p><p>${z.m}</p></div>`});
+ S.push({h:`Все ответы варианта ${v+1}`,noa:1,q:`<table class="rzt"><tr><th>1</th><td>${T.map((x,i)=>`${LET[i]} — ${vr.pics.indexOf(vr.pics.find(id=>byId(id).c===x))+1}`).join(', ')}</td></tr>
+  <tr><th>2</th><td>${L4(lg.c)} (${cs(lg.c)})</td></tr><tr><th>Тема</th><td>${L4(c)} — ${cs(c)}</td></tr>
+  <tr><th>3</th><td>${cap(w.t)} — ${first(w.d)}</td></tr><tr><th>4</th><td>${e.t}: ${e.fa.slice(0,2).join(' ')}</td></tr>
+  <tr><th>5</th><td>${cellTxt(c)}</td></tr><tr><th>6</th><td>${C[c].ns}</td></tr><tr><th>7–8</th><td>${z.t}: ${z.fa.slice(1,3).join(' ')}</td></tr></table>
+  <p class="plain" style="margin-top:12px">Теперь реши этот вариант сам во вкладке «Пробная проверочная»${st.done.FIN?'':' (она откроется после обучения)'}.</p>`});
+ return S}
+function rzr(){const S=rzSteps(RZ.v);RZ.i=Math.max(0,Math.min(RZ.i,S.length-1));const s=S[RZ.i];st.rz={v:RZ.v,i:RZ.i,c:RZ.c};save();
+ document.querySelectorAll('#rv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===RZ.v));
+ $('rzz').innerHTML=`<div class="task"><p class="hint" style="margin:0 0 6px">Шаг ${RZ.i+1} из ${S.length}</p><div class="rzbar"><i style="width:${100*(RZ.i+1)/S.length}%"></i></div><h3>${s.h}</h3>${s.q}
+  ${s.noa?'':RZ.o?`<div class="rza">${s.a}</div>`:`<div class="ctl"><button class="btn pri" id="rzo">Показать ответ</button></div>`}
+  <div class="ctl" style="justify-content:space-between;margin-top:16px"><button class="btn" id="rzp" ${RZ.i?'':'disabled'}>← Назад</button>${RZ.i<S.length-1?'<button class="btn pri" id="rzn">Дальше →</button>':RZ.v<2?'<button class="btn pri" id="rzv">Вариант '+(RZ.v+2)+' →</button>':''}</div></div>`;
+ if($('rzo'))$('rzo').onclick=()=>{RZ.o=1;rzr()};
+ $('rzp').onclick=()=>{RZ.i--;RZ.o=0;rzr();window.scrollTo({top:$('rz').offsetTop-10})};
+ if($('rzn'))$('rzn').onclick=()=>{RZ.i++;RZ.o=0;rzr();window.scrollTo({top:$('rz').offsetTop-10})};
+ if($('rzv'))$('rzv').onclick=()=>{RZ={v:RZ.v+1,i:0,o:0,c:null};rzr();window.scrollTo({top:$('rz').offsetTop-10})};
+ document.querySelectorAll('#rzc button').forEach(b=>b.onclick=()=>{RZ.c=b.dataset.c;rzr()});
+}
+
+prog();locks();tab(st.done.FIN||st.tab==='rz'?(st.tab||'learn'):'learn');
 }
