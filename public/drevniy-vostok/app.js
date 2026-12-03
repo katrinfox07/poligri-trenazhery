@@ -54,7 +54,7 @@ const showCells=(c,extra)=>[...(extra||[]),[...C[c].cell,'show'],...C[c].ok.map(
 
 /* ---------- объяснение пункта ---------- */
 const fx=x=>x.f?`<div class="fx">${x.f.map(p=>`<div class="pt"><b>${p[0]}</b><small>${p[1]}</small></div>`).join('<em>+</em>')}</div>`:'';
-const APIC=['w_zikkurat','w_konfuc','w_bessm','w_purpur','w_shahmaty','w_konnica'],ASAME={e_gilg:'w_gilgamesh',e_purpur:'w_purpur'};
+const APIC=['w_zikkurat','w_konfuc','w_purpur','w_shahmaty','w_konnica'],ASAME={e_gilg:'w_gilgamesh',e_purpur:'w_purpur'};
 const apic=x=>{const id=ASAME[x.id]||x.id;return APIC.includes(id)?`<img class="pic" src="img/a/${id}.jpg" alt="" style="margin-bottom:10px">`:''};
 function art(x){
  if(x.k==='p')return `<div class="art"><img class="pic" src="${x.img}" alt="${x.t}"></div>`;
