@@ -54,12 +54,14 @@ const showCells=(c,extra)=>[...(extra||[]),[...C[c].cell,'show'],...C[c].ok.map(
 
 /* ---------- объяснение пункта ---------- */
 const fx=x=>x.f?`<div class="fx">${x.f.map(p=>`<div class="pt"><b>${p[0]}</b><small>${p[1]}</small></div>`).join('<em>+</em>')}</div>`:'';
+const APIC=[],ASAME={e_gilg:'w_gilgamesh',e_purpur:'w_purpur'};
+const apic=x=>{const id=ASAME[x.id]||x.id;return APIC.includes(id)?`<img class="pic" src="img/a/${id}.jpg" alt="" style="margin-bottom:10px">`:''};
 function art(x){
  if(x.k==='p')return `<div class="art"><img class="pic" src="${x.img}" alt="${x.t}"></div>`;
  if(x.k==='l')return `<div class="art"><div class="quote">${x.x}</div><div class="hint">Отрывок из легенды (задание 2)</div></div>`;
- if(x.k==='w')return `<div class="art"><div class="hint">Слово из задания 3</div><div class="word">${cap(x.t)}</div>${fx(x)}</div>`;
- if(x.k==='e')return `<div class="art"><div class="hint">Событие из задания 4</div><div class="big">${x.t}</div>${fx(x)}</div>`;
- if(x.k==='n')return `<div class="art"><div class="ico" aria-hidden="true">🌾</div><div class="big">Природа → занятия</div><div class="hint">Задание 6: как природа повлияла на занятия жителей</div></div>`;
+ if(x.k==='w')return `<div class="art">${apic(x)}<div class="hint">Слово из задания 3</div><div class="word">${cap(x.t)}</div>${fx(x)}</div>`;
+ if(x.k==='e')return `<div class="art">${apic(x)}<div class="hint">Событие из задания 4</div><div class="big">${x.t}</div>${fx(x)}</div>`;
+ if(x.k==='n')return `<div class="art">${apic(x)||'<div class="ico" aria-hidden="true">🌾</div>'}<div class="big">Природа → занятия</div><div class="hint">Задание 6: как природа повлияла на занятия жителей</div></div>`;
  if(x.k==='m')return `<div class="art" style="width:100%">${mapHTML({mark:showCells(x.c),names:[[...C[x.c].cell,cs(x.c)]]})}<div class="legend"><span>Зелёная штриховка — главная клетка</span>${C[x.c].ok.length?'<span>Жёлтая — тоже засчитают</span>':''}</div></div>`}
 function body(x){const c=C[x.c];
  const head=x.k==='w'||x.k==='e'?`<p class="lbl">Тема</p><div class="big">${x.c==='rim'?'Ни одна тема: это Древний Рим':cap(cname(x.c))}</div>${tag(x.c)}`:`<div class="word" style="font-size:clamp(24px,4vw,32px)">${x.k==='n'||x.k==='m'?cname(x.c):cap(x.t)}</div>${tag(x.c)}`;
