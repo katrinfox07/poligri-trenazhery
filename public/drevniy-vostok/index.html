@@ -234,6 +234,6 @@ if(x.status===200&&x.responseText){var s=JSON.parse(x.responseText),l=null;try{l
 if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('dv-vostok',JSON.stringify(s));}}catch(e){}})();
 window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=dv-vostok',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
 </script>
-<script src="data.js?v=13"></script>
+<script src="data.js?v=14"></script>
 <script src="app.js?v=13"></script>
 </html>
