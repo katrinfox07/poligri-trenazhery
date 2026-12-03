@@ -210,6 +210,7 @@ h3{font:700 19px/1.2 Lora,Georgia,serif;margin:18px 0 8px}
  <p class="lead">На проверочной надо заштриховать одну клетку между параллелями и меридианами, где была страна. На этой карте линии нарисованы через 20°. Все девять стран лежат в одной полоске: между параллелями <b>20°</b> и <b>40°</b> северной широты. Остаётся найти нужный «столбик» между меридианами.</p>
  <div class="seg" id="mm">
   <button data-m="game" aria-pressed="true">Найди клетку</button>
+  <button data-m="run" aria-pressed="false">Все 9 подряд</button>
   <button data-m="all" aria-pressed="false">Показать все страны</button>
  </div>
  <div id="mz"></div>
@@ -235,5 +236,5 @@ if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('dv-vostok',JSO
 window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=dv-vostok',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
 </script>
 <script src="data.js?v=14"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </html>

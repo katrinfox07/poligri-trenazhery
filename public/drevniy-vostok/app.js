@@ -129,7 +129,7 @@ function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs butto
 /* ---------- уроки ---------- */
 let L=null,LT=0;
 const FIN={id:'FIN',t:'Итоговая проверка'};
-function finItems(){const k=(kind,n)=>shuf(I.filter(x=>x.k===kind)).slice(0,n).map(x=>x.id);return shuf([...k('p',8),...k('l',3),...k('w',6),...k('e',6),...k('n',3),...k('m',4),...k('z',2)])}
+function finItems(){const k=(kind,n)=>shuf(I.filter(x=>x.k===kind)).slice(0,n).map(x=>x.id);return shuf([...k('p',8),...k('l',3),...k('w',6),...k('e',6),...k('n',3),...k('m',9),...k('z',2)])}
 const nextL=()=>LS.find(l=>!st.done[l.id])||(st.done.FIN?null:FIN);
 const qlist=it=>shuf(it.flatMap(id=>{const x=byId(id);return x.k==='w'&&x.c!=='rim'||x.k==='e'||x.k==='z'?[id,id+'|2']:[id]}));
 function lmenu(){L=null;locks();
@@ -259,13 +259,19 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
 }
 
 /* ---------- карта ---------- */
-let mm='game',mq=null;
+let mm='game',mq=null,MR=null;
 document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{mm=b.dataset.m;document.querySelectorAll('#mm button').forEach(c=>c.setAttribute('aria-pressed',c===b));mstart()});
 function mstart(){
  if(mm==='all'){const g={};ORDER.forEach(c=>{const k=C[c].cell.join(',');(g[k]=g[k]||[]).push(cs(c))});
   $('mz').innerHTML=mapHTML({mark:ORDER.map(c=>[...C[c].cell,'show']),names:Object.entries(g).map(([k,v])=>[...k.split(',').map(Number),v.join('\n')])})+
   `<div class="mem" style="max-width:640px;margin:14px auto 0"><p class="lbl">Запоминалка</p><p>Все страны — между параллелями 20° и 40°. Считай столбики от Средиземного моря вправо: 1-й (20°–40° в. д.) — Египет, Финикия, Палестина; 2-й (40°–60°) — Шумер, Вавилония, Ассирия, Персия; 3-й (60°–80°) — Индия; 4-й пустой — там горы; 5-й (100°–120°) — Китай.</p></div>`;return}
- const x=pick(I.filter(z=>z.k==='m'));mq=makeQ(x.id);
+ if(mm==='run'){if(!MR||!MR.q.length&&MR.end){MR={q:shuf(ORDER.map(c=>'m_'+c)),err:0,end:0}}
+  if(!MR.q.length){MR.end=1;$('mz').innerHTML=`<div class="qbox" style="max-width:700px;margin:0 auto;text-align:center"><div class="word" style="color:${MR.err?'var(--wm)':'var(--ok)'}">${MR.err?'Все 9 найдены, ошибок: '+MR.err:'Все 9 стран без единой ошибки!'}</div><p>${MR.err?'Пройди ещё раз, пока не будет ноль ошибок.':'Карта выучена. Проверь себя завтра ещё раз.'}</p><div class="ctl" style="justify-content:center"><button class="btn pri" id="mra">Ещё раз все 9</button></div></div>`;$('mra').onclick=()=>{MR=null;mstart()};return}
+  const id=MR.q[0];mq=makeQ(id);
+  $('mz').innerHTML='<div class="qbox" style="max-width:700px;margin:0 auto" id="mqb"></div>';
+  renderQ($('mqb'),mq,`Осталось: ${MR.q.length} · ошибок: ${MR.err}`,(ok,fb)=>{bump(id,ok);MR.q.shift();if(!ok){MR.err++;MR.q.push(id)}$(fb).insertAdjacentHTML('beforeend','<div class="ctl"><button class="btn pri" id="mn">Дальше</button></div>');$('mn').onclick=mstart});
+  return}
+ const ms=I.filter(z=>z.k==='m'),mn=Math.min(...ms.map(z=>sc(z.id))),x=pick(ms.filter(z=>sc(z.id)===mn));mq=makeQ(x.id);
  $('mz').innerHTML='<div class="qbox" style="max-width:700px;margin:0 auto" id="mqb"></div>';
  renderQ($('mqb'),mq,dots(x.id),(ok,fb)=>{bump(x.id,ok);$(fb).insertAdjacentHTML('beforeend','<div class="ctl"><button class="btn pri" id="mn">Следующая страна</button></div>');$('mn').onclick=mstart});
 }
