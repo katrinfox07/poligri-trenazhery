@@ -13,14 +13,14 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const first=s=>{const m=s.match(/^.*?[.!?](\s|$)/);return m?m[0].trim():s};
 const dots=id=>`<span class="dots" aria-label="${sc(id)} из 3">${[0,1,2].map(i=>`<i class="${i<sc(id)?'f':''}"></i>`).join('')}</span>`;
 const LET='АБВГ';
-const ALL=I.length;
+const IN=I.filter(NEED),ALL=IN.length;
 const GR=[x=>x.k==='p'||x.k==='l',x=>x.k==='w',x=>x.k==='e'||x.k==='z',x=>x.k==='n'||x.k==='m'];
 function bump(id,ok){st.sc[id]=ok?Math.min(3,sc(id)+1):Math.max(0,sc(id)-1);save();prog()}
 function prog(){
- const n=I.filter(x=>sc(x.id)>=3).length;
+ const n=IN.filter(x=>sc(x.id)>=3).length;
  $('pn').textContent=n;$('pt').textContent=ALL;
  $('rg').setAttribute('stroke-dasharray',(2*Math.PI*31*n/ALL).toFixed(1)+' 999');
- GR.forEach((g,i)=>{const a=I.filter(g),d=a.filter(x=>sc(x.id)>=3).length;$('b'+(i+1)).style.width=(100*d/a.length)+'%';$('c'+(i+1)).textContent=d+'/'+a.length});
+ GR.forEach((g,i)=>{const a=IN.filter(g),d=a.filter(x=>sc(x.id)>=3).length;$('b'+(i+1)).style.width=(100*d/a.length)+'%';$('c'+(i+1)).textContent=d+'/'+a.length});
 }
 const cname=c=>C[c].n,cs=c=>C[c].s;
 const tag=c=>`<span class="tag ${c==='rim'?'sp':''}">${c==='rim'?'Ловушка: не Восток':cs(c)}${C[c].star?' ★':''}</span>`;
@@ -130,7 +130,7 @@ function locks(){const open=!!st.done.FIN;document.querySelectorAll('.tabs butto
 /* ---------- уроки ---------- */
 let L=null,LT=0;
 const FIN={id:'FIN',t:'Итоговая проверка'};
-function finItems(){const k=(kind,n)=>shuf(I.filter(x=>x.k===kind)).slice(0,n).map(x=>x.id);return shuf([...k('p',8),...k('l',3),...k('w',6),...k('e',6),...k('n',3),...k('m',9),...k('z',1)])}
+function finItems(){const k=(kind,n)=>shuf(IN.filter(x=>x.k===kind)).slice(0,n).map(x=>x.id);return shuf([...k('p',8),...k('l',3),...k('w',6),...k('e',6),...k('n',2),...k('m',2),...k('z',1)])}
 const nextL=()=>LS.find(l=>!st.done[l.id])||(st.done.FIN?null:FIN);
 const qlist=it=>shuf(it.flatMap(id=>{const x=byId(id);return x.k==='w'&&x.c!=='rim'||x.k==='e'||x.k==='z'?[id,id+'|2']:[id]}));
 function lmenu(){L=null;locks();
@@ -175,7 +175,7 @@ function lshow(){const {l}=L,n=L.it.length;lsave();
 /* ---------- проверь себя ---------- */
 let qz=null,qm='all',streak=0;
 const QF={all:()=>true,p:x=>x.k==='p'||x.k==='l',w:x=>x.k==='w',e:x=>x.k==='e'||x.k==='z',nm:x=>x.k==='n'||x.k==='m'};
-function nq(){const x=pick(I.filter(QF[qm]));const two=(x.k==='w'&&x.c!=='rim'||x.k==='e'||x.k==='z')&&Math.random()<.5;qz=makeQ(x.id+(two?'|2':''));
+function nq(){const x=pick(IN.filter(QF[qm]));const two=(x.k==='w'&&x.c!=='rim'||x.k==='e'||x.k==='z')&&Math.random()<.5;qz=makeQ(x.id+(two?'|2':''));
  renderQ($('qbox'),qz,`Подряд верно: <b>${streak}</b> · ${dots(x.id)}`,(ok,fb)=>{bump(x.id,ok);streak=ok?streak+1:0;
   $(fb).insertAdjacentHTML('beforeend',`${qz.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Не совсем.'}</p>`}${explain(x)}<div class="ctl"><button class="btn pri" id="qn">Следующий вопрос</button></div>`);
   $('qn').onclick=nq})}
@@ -199,7 +199,7 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
  h+=`<div class="task"><h3>2. Легенда</h3><p class="plain">Прочитай отрывок из легенды и определи, к какой теме он относится.</p>${topics}<div class="quote">${legH(lg)}</div>${letters('leg',E.a2,E.c2,L4(lg.c))}
  ${E.c2?`<p class="res">${E.a2===L4(lg.c)?'Верно!':'Неверно.'} Ответ: ${L4(lg.c)}.</p><div class="mem"><p class="lbl">Подсказка</p><p>${lg.m}</p></div>`:`<div class="ctl"><button class="btn pri" id="ec2" ${E.a2?'':'disabled'}>Проверить</button></div>`}</div>`;
  /* выбор темы */
- h+=`<div class="task"><h3>Выбери одну тему для заданий 3–6</h3>${topics}<p class="hint">Совет: темы со звёздочкой ★ знать лучше всего.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
+ h+=`<div class="task"><h3>Выбери одну тему для заданий 3–6</h3>${topics}<p class="hint">Выбирай Египет или Китай ★: ты учил задания 3–6 только по ним. Хотя бы одна из этих стран есть в каждом варианте.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
  if(E.topic){const c=E.topic,tl=`<p class="hint">Выбранная тема: ${L4(c)}) ${cname(c)}</p>`;
   /* 3 */
   const wx=E.w&&byId(E.w);
@@ -265,13 +265,13 @@ function mstart(){
  if(mm==='all'){const g={};ORDER.forEach(c=>{const k=C[c].cell.join(',');(g[k]=g[k]||[]).push(cs(c))});
   $('mz').innerHTML=mapHTML({mark:ORDER.map(c=>[...C[c].cell,'show']),names:Object.entries(g).map(([k,v])=>[...k.split(',').map(Number),v.join('\n')])})+
   `<div class="mem" style="max-width:640px;margin:14px auto 0"><p class="lbl">Запоминалка</p><p>Все страны — между параллелями 20° и 40°. Считай столбики от Средиземного моря вправо: 1-й (20°–40° в. д.) — Египет, Финикия, Палестина; 2-й (40°–60°) — Шумер, Вавилония, Ассирия, Персия; 3-й (60°–80°) — Индия; 4-й пустой — там горы; 5-й (100°–120°) — Китай.</p></div>`;return}
- if(mm==='run'){if(!MR||!MR.q.length&&MR.end){MR={q:shuf(ORDER.map(c=>'m_'+c)),err:0,end:0}}
-  if(!MR.q.length){MR.end=1;$('mz').innerHTML=`<div class="qbox" style="max-width:700px;margin:0 auto;text-align:center"><div class="word" style="color:${MR.err?'var(--wm)':'var(--ok)'}">${MR.err?'Все 9 найдены, ошибок: '+MR.err:'Все 9 стран без единой ошибки!'}</div><p>${MR.err?'Пройди ещё раз, пока не будет ноль ошибок.':'Карта выучена. Проверь себя завтра ещё раз.'}</p><div class="ctl" style="justify-content:center"><button class="btn pri" id="mra">Ещё раз все 9</button></div></div>`;$('mra').onclick=()=>{MR=null;mstart()};return}
+ if(mm==='run'){if(!MR||!MR.q.length&&MR.end){MR={q:shuf(FOCUS.map(c=>'m_'+c)),err:0,end:0}}
+  if(!MR.q.length){MR.end=1;$('mz').innerHTML=`<div class="qbox" style="max-width:700px;margin:0 auto;text-align:center"><div class="word" style="color:${MR.err?'var(--wm)':'var(--ok)'}">${MR.err?'Обе страны найдены, ошибок: '+MR.err:'Египет и Китай без единой ошибки!'}</div><p>${MR.err?'Пройди ещё раз, пока не будет ноль ошибок.':'Карта выучена. Проверь себя завтра ещё раз.'}</p><div class="ctl" style="justify-content:center"><button class="btn pri" id="mra">Ещё раз</button></div></div>`;$('mra').onclick=()=>{MR=null;mstart()};return}
   const id=MR.q[0];mq=makeQ(id);
   $('mz').innerHTML='<div class="qbox" style="max-width:700px;margin:0 auto" id="mqb"></div>';
   renderQ($('mqb'),mq,`Осталось: ${MR.q.length} · ошибок: ${MR.err}`,(ok,fb)=>{bump(id,ok);MR.q.shift();if(!ok){MR.err++;MR.q.push(id)}$(fb).insertAdjacentHTML('beforeend','<div class="ctl"><button class="btn pri" id="mn">Дальше</button></div>');$('mn').onclick=mstart});
   return}
- const ms=I.filter(z=>z.k==='m'),mn=Math.min(...ms.map(z=>sc(z.id))),x=pick(ms.filter(z=>sc(z.id)===mn));mq=makeQ(x.id);
+ const ms=IN.filter(z=>z.k==='m'),mn=Math.min(...ms.map(z=>sc(z.id))),x=pick(ms.filter(z=>sc(z.id)===mn));mq=makeQ(x.id);
  $('mz').innerHTML='<div class="qbox" style="max-width:700px;margin:0 auto" id="mqb"></div>';
  renderQ($('mqb'),mq,dots(x.id),(ok,fb)=>{bump(x.id,ok);$(fb).insertAdjacentHTML('beforeend','<div class="ctl"><button class="btn pri" id="mn">Следующая страна</button></div>');$('mn').onclick=mstart});
 }
