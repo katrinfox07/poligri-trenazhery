@@ -95,7 +95,32 @@ h2{font:400 24px/1.15 "Russo One",system-ui,sans-serif;margin:0 0 4px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .seg button{border:1.5px solid var(--ln);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:800;font-size:14.5px}
 .seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
-@media(max-width:480px){.box{padding:14px}.opts.fl{gap:8px}.it{grid-template-columns:78px minmax(0,1fr)}}
+@media(max-width:480px){.it{grid-template-columns:78px minmax(0,1fr)}}
+/* телефон: всё в один экран */
+@media(max-width:600px){
+.opt.off{display:none!important}
+.top{padding-top:10px}.top:after{height:6px;background-size:6px 6px}
+.hd{flex-wrap:nowrap;gap:10px}h1{font-size:21px;margin:0}.sub{display:none}
+.ring{width:36px;height:36px}.prog{gap:6px}.pl{font-size:12px;line-height:1.2}.pl b{font-size:15px}
+.tabs{margin-top:8px;padding-bottom:6px}.tabs button{padding:7px 11px 9px;font-size:14px;border-radius:10px 10px 0 0}
+main{padding-block:10px 24px}main h2,main .lead{display:none}
+.box{padding:10px 12px;border-radius:14px}
+.qtop{margin-bottom:2px;font-size:13px}
+.fbig{max-width:min(190px,24vh * 1.33);margin:0 auto 8px}
+.qq{font-size:16.5px;margin:0 0 8px}
+.opts{gap:7px}.opt{padding:8px 12px;min-height:44px;font-size:15px;border-radius:12px}
+.opts.fl{gap:7px}.opts.fl .opt{padding:6px}.opts.fl .opt svg{max-width:min(112px,13vh * 1.33)}
+.fb{margin-top:8px;padding:8px 12px;font-size:14.5px;line-height:1.4}.fb b.t{font-size:15.5px}
+.mem,.act{padding:8px 11px;margin-top:8px;font-size:14.5px;line-height:1.4;border-radius:12px}.fb .mem{margin-top:6px}
+.lbl{font-size:11.5px;margin:6px 0 1px}
+.nm{font-size:20px}.sh{font-size:15.5px;margin:0 0 4px}
+.flipped .fbig{max-width:96px;margin-bottom:6px}
+#back>p{font-size:14.5px;line-height:1.4}
+.ctl{margin-top:10px;gap:8px}.btn{min-height:42px;padding:8px 14px}
+.tap{padding:10px}
+.big{font-size:36px}
+.facts{font-size:14px;padding:8px 12px 8px 28px;margin-bottom:10px}
+}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -135,72 +160,72 @@ const FL=id=>`<svg class="flag" viewBox="0 0 120 90" role="img" aria-label="фл
 
 /* n — название, s — сигнал, m — что значит, a — что делать, mem — запоминалка, q — вопрос «какой флаг?», g — похожие */
 const F=[
-{id:'start',n:'Стартовый флаг',s:'Старт',g:'w',
+{id:'start',aa:'Ехать: гонка началась',n:'Стартовый флаг',s:'Старт',g:'w',
  m:'Флаг РАФ (Российской автомобильной федерации) или флаг организатора. Как исключение, можно стартовать белым флагом.',
  a:'Гонка началась, вперёд!',
  mem:'Флаг с эмблемой федерации, как флаг на открытии Олимпиады: праздник начался, гонка стартует.',
  q:'Гонка начинается. Какой флаг дают на старте?'},
-{id:'finish',n:'Финишный флаг',s:'Финиш',g:'k',
+{id:'finish',aa:'Гонка окончена, на следующем круге в боксы',n:'Финишный флаг',s:'Финиш',g:'k',
  m:'Чёрно-белые клетки 10×10 см, как шахматная доска. Им машут, когда гонщик финиширует.',
  a:'Гонка окончена. На следующем круге заехать в боксы.',
  mem:'Шахматная доска: «шах и мат», партия окончена. После партии фигуры убирают в коробку, а карт едет в боксы.',
  q:'Ты пересёк финиш, на следующем круге нужно в боксы. Какой флаг?'},
-{id:'red',n:'Красный флаг',s:'Остановиться всем',g:'r',
+{id:'red',aa:'Всем остановиться, поднять руку',n:'Красный флаг',s:'Остановиться всем',g:'r',
  m:'Останавливает гонку. Его даёт только руководитель гонки или его заместитель, а потом на всех постах показывают чёрные флаги.',
  a:'Сразу прекратить гонку, поднять руку, убедиться, что едущие сзади тоже увидели, и остановиться в заранее оговорённом месте.',
  mem:'Красный свет светофора: стоп всем сразу. И флаг этот самый большой: 80×100 см, остальные 60×80.',
  q:'Гонку останавливают сразу для всех. Какой флаг?'},
-{id:'bw',n:'Чёрно-белый флаг',s:'Последнее предупреждение',g:'b',
+{id:'bw',aa:'Больше не нарушать, иначе исключат',n:'Чёрно-белый флаг',s:'Последнее предупреждение',g:'b',
  m:'Показывают неподвижно вместе с чёрной табличкой, на которой белый номер гонщика. Это за неспортивное поведение.',
  a:'Больше не нарушать: при следующем нарушении гонщика исключат из соревнования или заезда.',
  mem:'Флаг уже наполовину чёрный: ещё одно нарушение, и станет весь чёрным. Как жёлтая карточка в футболе перед красной.',
  q:'Тебе показали твой номер: это последнее предупреждение за неспортивное поведение. Какой флаг?'},
-{id:'black',n:'Чёрный флаг',s:'Остановиться гонщику',g:'b',
+{id:'black',aa:'На следующем круге заехать в указанное место и ждать судью',n:'Чёрный флаг',s:'Остановиться гонщику',g:'b',
  m:'Показывают неподвижно вместе с табличкой с номером. Касается только гонщика с этим номером.',
  a:'На следующем круге заехать в место, которое указано в Регламенте, и ждать, что скажет судья.',
  mem:'Чёрная метка у пиратов: её получает только один, тот, чей номер показали.',
  q:'Тебе показали твой номер: на следующем круге заехать в указанное место и ждать судью. Какой флаг?'},
-{id:'blackorange',n:'Чёрный флаг с оранжевым кругом',s:'Техническая неисправность',g:'b',
+{id:'blackorange',aa:'В течение 2 кругов заехать на питстоп',n:'Чёрный флаг с оранжевым кругом',s:'Техническая неисправность',g:'b',
  m:'Круг диаметром 40 см. Показывают неподвижно вместе с табличкой с номером. У карта поломка, опасная для самого гонщика или для других.',
  a:'В течение 2 кругов заехать на питстоп (в ремонтную зону) и устранить поломку. После ремонта можно продолжить гонку.',
  mem:'Оранжевый круг горит, как лампочка поломки на приборной панели машины. Круг на флаге = 2 круга, чтобы доехать до питстопа.',
  q:'У твоего карта опасная поломка: в течение 2 кругов нужно заехать на питстоп. Какой флаг?'},
-{id:'chevron',n:'Зелёный флаг с жёлтым шевроном (V)',s:'Фальстарт',g:'g',
+{id:'chevron',aa:'Старт повторят, за повтор в последний ряд',n:'Зелёный флаг с жёлтым шевроном (V)',s:'Фальстарт',g:'g',
  m:'Фальстарт: карт тронулся со своего места на старте раньше стартовой команды.',
  a:'Старт повторяют. Если нарушат ещё раз, виноватого ставят в последний ряд.',
  mem:'Зелёный значит «старт», а жёлтая галочка V значит «ой, рано!». Галочка смотрит вниз, как стрелка: за повтор вниз, в самый конец.',
  q:'Кто-то сорвался со старта раньше команды. Какой флаг?'},
-{id:'lapped',n:'Голубой флаг с красным крестом',s:'Обогнан на круг: сойти',g:'u',
+{id:'lapped',aa:'Сойти: медленно ехать в Закрытый парк',n:'Голубой флаг с красным крестом',s:'Обогнан на круг: сойти',g:'u',
  m:'Две красные диагонали на голубом. Показывают гонщику, которого обогнали на целый круг (если так написано в Регламенте).',
  a:'Сразу прекратить гонку и медленно вернуться в Закрытый парк.',
  mem:'Голубой значит «пропусти», а красный крест значит «вычеркнут». Тебя пропускали так много, что обогнали на целый круг, и тебя вычёркивают из гонки.',
  q:'Тебя обогнали на целый круг, нужно ехать в Закрытый парк. Какой флаг?'},
-{id:'yellow',n:'Жёлтый флаг',s:'Опасность',g:'y',
+{id:'yellow',aa:'Не обгонять, быть готовым сбросить скорость',n:'Жёлтый флаг',s:'Опасность',g:'y',
  m:'Впереди опасность, любая. Неподвижный флаг предупреждает, а если машут, опасность совсем рядом.',
  a:'Обгонять нельзя! Если машут, сбросить скорость и быть готовым остановиться.',
  mem:'Жёлтый свет светофора: «Внимание!». И как жёлтая сплошная на дороге: обгон запрещён.',
  q:'Впереди опасность, обгонять нельзя. Какой флаг?'},
-{id:'oil',n:'Жёлтый флаг с красными полосами',s:'Скользкая дорога',g:'y',
+{id:'oil',aa:'Осторожно: впереди скользко',n:'Жёлтый флаг с красными полосами',s:'Скользкая дорога',g:'y',
  m:'Жёлтые и красные полосы по 10 см. За этим постом трасса скользкая: чаще всего разлито масло или глубокая лужа.',
  a:'Ехать осторожно: впереди скользко, карт может занести.',
  mem:'Полоски кетчупа и горчицы, разлитые по трассе: наедешь и поскользнёшься!',
  q:'Впереди на трассе разлито масло. Какой флаг?'},
-{id:'green',n:'Зелёный флаг',s:'Опасность миновала',g:'g',
+{id:'green',aa:'Опасность позади, снова можно обгонять',n:'Зелёный флаг',s:'Опасность миновала',g:'g',
  m:'Неподвижно: здесь кончается опасная зона, которую отметили жёлтым. Взмахами: старт тренировки или прогревочного круга.',
  a:'Опасность позади, снова можно обгонять. Если машут перед заездом, выезжать на трассу.',
  mem:'Зелёный свет светофора: дорога свободна, жми!',
  q:'Опасная зона закончилась, снова можно обгонять. Какой флаг?'},
-{id:'white',n:'Белый флаг',s:'Медленная машина на трассе',g:'w',
+{id:'white',aa:'Приготовиться обогнать медленную машину',n:'Белый флаг',s:'Медленная машина на трассе',g:'w',
  m:'Впереди на трассе едет карт или машина, которая намного медленнее гонщиков.',
  a:'Быть готовым обогнать медленный карт или машину.',
  mem:'Белый флаг поднимают, когда сдаются: кто-то впереди «сдался» и еле ползёт.',
  q:'Впереди по трассе еле ползёт медленная машина. Какой флаг?'},
-{id:'blue',n:'Голубой флаг',s:'Пропусти лидера',g:'u',
+{id:'blue',aa:'Пропустить быстрого гонщика',n:'Голубой флаг',s:'Пропусти лидера',g:'u',
  m:'Тебя скоро обгонит более быстрый карт. Неподвижно: он ещё далеко. Машут: он прямо за тобой.',
  a:'Пропустить быстрого гонщика и не мешать ему обгонять.',
  mem:'Синяя мигалка сзади: уступи дорогу! Голубой флаг = голубая мигалка.',
  q:'Тебя догоняет лидер, его надо пропустить. Какой флаг?'},
-{id:'lastlap',n:'Жёлтый (или белый) флаг с чёрным крестом',s:'Последний круг',g:'y',
+{id:'lastlap',aa:'Выложиться: остался последний круг',n:'Жёлтый (или белый) флаг с чёрным крестом',s:'Последний круг',g:'y',
  m:'Неофициальный сигнал: начался последний круг. После финиша, на круге почёта, судьи машут гонщикам всеми флагами.',
  a:'Выложиться: остался последний круг!',
  mem:'Крест, как крестик в календаре: зачёркиваем последний круг, дальше только финиш.',
@@ -249,7 +274,7 @@ function learn(){
  $('main').innerHTML=`<h2>Карточки</h2><p class="lead">Посмотри на флаг и вспомни, что он значит. Потом нажми и проверь себя. Сначала идут флаги, которые ты знаешь хуже.</p>
  <div class="box"><div class="qtop"><span>Карточка ${di+1} из ${deck.length}</span>${dots(f.id)}</div>
  <div class="fbig">${FL(f.id)}</div><div id="back"><button class="tap" id="flip">Что это за флаг? Нажми, чтобы проверить</button></div></div>`;
- $('flip').onclick=()=>{$('back').innerHTML=`<p class="nm">${f.n}</p><p class="sh">«${f.s}»</p><p class="lbl">Что значит</p><p>${f.m}</p>${actBox(f)}${memBox(f)}
+ $('flip').onclick=()=>{document.querySelector('.box').classList.add('flipped');$('back').innerHTML=`<p class="nm">${f.n}</p><p class="sh">«${f.s}»</p><p class="lbl">Что значит</p><p>${f.m}</p>${actBox(f)}${memBox(f)}
   <div class="ctl"><button class="btn" id="no">Ещё не запомнил</button><button class="btn ok" id="yes">Знал! ✓</button></div>`;
   $('no').onclick=()=>{bump(f.id,false);deck.splice(Math.min(deck.length,di+4),0,f);di++;learn()};
   $('yes').onclick=()=>{bump(f.id,true);di++;learn()}};
@@ -260,22 +285,24 @@ let last=null,streak=0;
 function ask(kind,f,done){
  const o=opts(f,4),fl=kind==='m2f';
  const q=kind==='f2m'?`<div class="fbig">${FL(f.id)}</div><p class="qq">Что значит этот флаг?</p>`
-  :kind==='act'?`<div class="fbig">${FL(f.id)}</div><p class="qq">Тебе показали этот флаг. Что делать?</p>`
+  :kind==='act'?`<div class="fbig">${FL(f.id)}</div><p class="qq">Что делать, если показали этот флаг?</p>`
   :`<p class="qq">${f.q}</p>`;
- const lab=x=>kind==='f2m'?`«${x.s}»`:kind==='act'?x.a:FL(x.id);
+ const lab=x=>kind==='f2m'?`«${x.s}»`:kind==='act'?x.aa:FL(x.id);
  return {html:q+`<div class="opts ${fl?'fl':''}">${o.map((x,i)=>`<button class="opt" data-i="${i}">${lab(x)}</button>`).join('')}</div><div id="fb"></div>`,
  bind(){document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   const x=o[+b.dataset.i],ok=x===f;
+  document.querySelector('.box').classList.add('flipped');
   document.querySelectorAll('.opt').forEach(z=>{z.disabled=true;if(o[+z.dataset.i]===f)z.classList.add('right')});
   if(!ok)b.classList.add('wrong');
-  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b class="t">${ok?'Верно!':'Не совсем.'}</b>${ok?'':`Правильно: <b>${f.n.toLowerCase()}</b>, «${f.s}».${kind==='m2f'?'':`<br>${f.a}`}${memBox(f)}`}</div>`;
+  document.querySelectorAll('.opt').forEach(z=>{if(z!==b&&o[+z.dataset.i]!==f)z.classList.add('off')});
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b class="t">${ok?'Верно!':'Не совсем.'}</b>${ok?'':`Это <b>${f.n.toLowerCase()}</b>: «${f.s}».${memBox(f)}`}</div>`;
   done(ok)})}}
 }
 function quiz(kind){
  const f=pick(F,last);last=f;
  const T={f2m:['Флаг → значение','Смотришь на флаг, выбираешь, что он значит.'],m2f:['Значение → флаг','Читаешь, что случилось на трассе, выбираешь нужный флаг.'],act:['Что делать?','Тебе показали флаг. Что должен сделать гонщик?']}[kind];
  const a=ask(kind,f,ok=>{bump(f.id,ok);streak=ok?streak+1:0;$('sk').textContent=streak?'🔥 Подряд: '+streak:'';
-  const n=document.createElement('div');n.className='ctl';n.innerHTML='<button class="btn pri" id="nx">Дальше →</button>';$('fb').appendChild(n);$('nx').onclick=()=>quiz(kind);$('nx').focus()});
+  const n=document.createElement('div');n.className='ctl';n.innerHTML='<button class="btn pri" id="nx">Дальше →</button>';$('fb').appendChild(n);$('nx').onclick=()=>quiz(kind);$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest',behavior:'smooth'})});
  $('main').innerHTML=`<h2>${T[0]}</h2><p class="lead">${T[1]} Похожие флаги стоят рядом, так что смотри внимательно.</p>
  <div class="box"><div class="qtop"><span id="sk">${streak?'🔥 Подряд: '+streak:''}</span>${dots(f.id)}</div>${a.html}</div>`;a.bind();
 }
@@ -291,7 +318,7 @@ function exam(){
     ${bad.length?`<p class="lbl">Повтори эти флаги</p><div class="opts fl" style="margin-top:6px">${bad.map(f=>`<div class="opt" style="cursor:default">${FL(f.id)}<span>${f.n}</span></div>`).join('')}</div>`:''}
     <div class="ctl"><button class="btn pri" id="ag">Ещё раз</button></div></div>`;$('ag').onclick=exam;return}
    const [f,k]=L[i],a=ask(k,f,ok=>{if(ok)r++;else bad.push(f);bump(f.id,ok);
-    const n=document.createElement('div');n.className='ctl';n.innerHTML=`<button class="btn pri" id="nx">${i<13?'Дальше →':'Результат'}</button>`;$('fb').appendChild(n);$('nx').onclick=()=>{i++;step()};$('nx').focus()});
+    const n=document.createElement('div');n.className='ctl';n.innerHTML=`<button class="btn pri" id="nx">${i<13?'Дальше →':'Результат'}</button>`;$('fb').appendChild(n);$('nx').onclick=()=>{i++;step()};$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest',behavior:'smooth'})});
    $('main').innerHTML=`<h2>Экзамен</h2><div class="box"><div class="qtop"><span>Вопрос ${i+1} из 14</span><span>Верно: ${r}</span></div>${a.html}</div>`;a.bind();window.scrollTo(0,0)};
   step()};
 }
