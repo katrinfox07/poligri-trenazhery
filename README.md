@@ -4,4 +4,4 @@
 
 Обновить тренажёр из папки проекта: `python3 sync.py /mnt/project-files/тренажёр`, затем commit и push (Railway передеплоит).
 
-Тренажёры: `/afiny-sparta/` (§26–27), `/drevniy-vostok/` (проверочная «Древний Восток»: index.html + data.js + app.js; при правке data.js/app.js поднять ?v= в index.html).
+Тренажёры: `/afiny-sparta/` (§26–27), `/drevniy-vostok/` (проверочная «Древний Восток»: index.html + data.js + app.js; при правке data.js/app.js поднять ?v= в index.html), `/kart-flagi/` (сигнальные флаги картинга по плакату: карточки с запоминалками, тесты в обе стороны, «что делать», экзамен; один index.html, флаги нарисованы SVG).

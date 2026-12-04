@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Флаги картинга</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* ПолиГри: прогресс хранится на сервере (ключ ?u=...), чтобы не терялся */
+(function(){try{var u=(new URLSearchParams(location.search).get('u')||'').replace(/[^a-z0-9_-]/gi,'');window.PG_U=u;if(!u)return;
+var x=new XMLHttpRequest();x.open('GET','/api/progress?u='+u+'&k=kartflagi',false);x.send();
+if(x.status===200&&x.responseText){var s=JSON.parse(x.responseText),l=null;try{l=JSON.parse(localStorage.getItem('kartflagi')||'null')}catch(e){}
+if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('kartflagi',JSON.stringify(s));}}catch(e){}})();
+window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=kartflagi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
+</script>
+<style>
+/* Тренажёр «Сигнальные флаги картинга» для Гриши: карточки с запоминалками, тесты в обе стороны, «что делать», экзамен. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#111418);--card:light-dark(#ffffff,#1b2027);--ink:light-dark(#1d2228,#e8ecf1);--mut:light-dark(#5d6672,#9aa5b2);
+--ln:light-dark(#dfe3e8,#2d343d);--ac:light-dark(#d62828,#ff5a4e);--acb:light-dark(#fdeaea,#3a1c1c);
+--mem:light-dark(#fff5d9,#3a3118);--memi:light-dark(#8a5a00,#f3c460);
+--ok:light-dark(#2e7d32,#7fd483);--okb:light-dark(#e7f5e8,#1b3320);--no:light-dark(#c62828,#ff8a80);--nob:light-dark(#fdecea,#3d1d1b);
+--top:#16191d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+.top{background:var(--top);color:#fff;padding-top:22px;position:relative}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-conic-gradient(#fff 0 25%,#16191d 0 50%) 0 0/10px 10px;opacity:.9}
+.hd{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(28px,5vw,42px)/1.05 "Russo One",system-ui,sans-serif;margin:0 0 6px;letter-spacing:.01em}
+.sub{margin:0;opacity:.8;font-size:15px}
+.prog{display:flex;gap:12px;align-items:center}
+.ring{width:64px;height:64px;flex:none}
+.pl{font-size:14px;line-height:1.35}.pl b{font-size:22px}
+.tabs{display:flex;gap:4px;margin-top:18px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:#fff;padding:10px 14px 12px;border-radius:12px 12px 0 0;font-weight:800;white-space:nowrap;opacity:.8}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ac);opacity:1}
+main{padding-block:22px 56px}
+section[hidden]{display:none}
+h2{font:400 24px/1.15 "Russo One",system-ui,sans-serif;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 16px;max-width:46em}
+.flag{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.box{max-width:640px;margin:0 auto;background:var(--card);border:1.5px solid var(--ln);border-radius:20px;padding:20px}
+.fbig{max-width:280px;margin:6px auto 14px}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:8px}
+.qq{font:700 clamp(18px,3.2vw,22px)/1.35 "Nunito Sans",sans-serif;margin:0 0 14px;text-align:center}
+.nm{font:400 clamp(22px,4vw,28px)/1.15 "Russo One",sans-serif;text-align:center;margin:0 0 4px}
+.sh{text-align:center;font-weight:800;color:var(--ac);margin:0 0 12px;font-size:18px}
+.lbl{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:12px 0 2px}
+.lbl+p{margin:0}
+.mem{background:var(--mem);border-radius:14px;padding:12px 14px;margin-top:14px}
+.mem .lbl{color:var(--memi);margin-top:0}
+.mem p{margin:0;font-weight:600}
+.act{background:var(--acb);border-radius:14px;padding:10px 14px;margin-top:12px}
+.act .lbl{color:var(--ac);margin-top:0}
+.act p{margin:0;font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{border:1.5px solid var(--ln);background:var(--card);border-radius:12px;padding:10px 18px;font-weight:800;min-height:46px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.tap{display:block;width:100%;border:2px dashed var(--ln);background:transparent;border-radius:16px;padding:14px;font-weight:800;color:var(--mut)}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--ln);background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;font-size:16.5px;min-height:52px;line-height:1.35}
+.opts.fl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.fl .opt{padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.opts.fl .opt svg{max-width:150px}
+.opt.right{background:var(--okb);border-color:var(--ok)}
+.opt.wrong{background:var(--nob);border-color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px}
+.fb.ok{background:var(--okb)}.fb.no{background:var(--nob)}
+.fb b.t{display:block;font-size:17px;margin-bottom:2px}
+.fb .mem{margin-top:8px}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--ln)}
+.dots i.f{background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.it{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.it h3{font-size:16px;margin:0 0 2px;line-height:1.25}
+.it .s{color:var(--ac);font-weight:800;font-size:14.5px;margin:0 0 6px}
+.it p{margin:0;font-size:14.5px}
+.it .mem{grid-column:1/-1;margin-top:0;padding:9px 12px;font-size:14.5px}
+.pair{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+.pair h3{margin:0 0 10px;font-size:17px}
+.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pr div{text-align:center;font-size:14.5px;font-weight:700}
+.pr svg{max-width:120px;margin:0 auto 4px}
+.pr small{display:block;color:var(--ac);font-weight:800}
+.facts{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:12px 16px 12px 34px;margin:0 0 16px}
+.facts li{margin:3px 0}
+.big{font:400 46px/1 "Russo One",sans-serif;text-align:center;margin:8px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.seg button{border:1.5px solid var(--ln);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:800;font-size:14.5px}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+@media(max-width:480px){.box{padding:14px}.opts.fl{gap:8px}.it{grid-template-columns:78px minmax(0,1fr)}}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="wv" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".22" stop-color="#000" stop-opacity=".1"/><stop offset=".45" stop-color="#fff" stop-opacity=".14"/><stop offset=".7" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+<clipPath id="cl"><rect width="120" height="90" rx="4"/></clipPath>
+</defs></svg>
+<header class="top band"><div class="wrap">
+ <div class="hd">
+  <div><h1>Флаги картинга</h1><p class="sub">14 сигнальных флагов: что значит и что делать</p></div>
+  <div class="prog"><svg class="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/><circle id="rg" cx="37" cy="37" r="31" fill="none" stroke="#ff5a4e" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 37 37)"/></svg>
+   <div class="pl"><b id="pn">0</b> из <span id="pt">14</span><br>флагов выучено</div></div>
+ </div>
+ <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main class="band"><div class="wrap" id="main"></div></main>
+<script>
+{
+/* ---------- флаги (по плакату «Сигнальные флаги») ---------- */
+const R=(c,x)=>`<rect width="120" height="90" fill="${c}"/>`+(x||'');
+const SV={
+start:R('#fff',`<polygon points="22,90 58,90 120,36 120,0" fill="#1f4fbf"/><polygon points="58,90 92,90 120,66 120,36" fill="#d52b1e"/><g transform="translate(10 10)"><rect width="28" height="22" rx="3" fill="#1d2228"/><circle cx="9" cy="7" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="19" cy="7" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9" cy="15" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="19" cy="15" r="4" fill="none" stroke="#fff" stroke-width="2"/></g>`),
+finish:R('#fff',[...Array(48)].map((_,i)=>{const x=i%8,y=(i/8|0);return (x+y)%2?'':`<rect x="${x*15}" y="${y*15}" width="15" height="15" fill="#111"/>`}).join('')),
+red:R('#d62828'),
+bw:R('#fff','<polygon points="0,0 120,0 0,90" fill="#111"/>'),
+black:R('#111'),
+blackorange:R('#111','<circle cx="60" cy="45" r="25" fill="#ff7a2f"/>'),
+chevron:R('#1f8a3b','<polyline points="0,0 60,86 120,0" fill="none" stroke="#ffd60a" stroke-width="16"/>'),
+lapped:R('#3f6fd8','<path d="M0 0L120 90M120 0L0 90" stroke="#d62828" stroke-width="11"/>'),
+yellow:R('#ffd60a'),
+oil:R('#ffd60a',[1,3,5].map(i=>`<rect x="${i*20}" width="20" height="90" fill="#e63946"/>`).join('')),
+green:R('#1f8a3b'),
+white:R('#fff'),
+blue:R('#4f8fe6'),
+lastlap:R('#ffd60a','<path d="M0 0L120 90M120 0L0 90" stroke="#111" stroke-width="10"/>')
+};
+const FL=id=>`<svg class="flag" viewBox="0 0 120 90" role="img" aria-label="флаг"><g clip-path="url(#cl)">${SV[id]}<rect width="120" height="90" fill="url(#wv)"/></g><rect x=".5" y=".5" width="119" height="89" rx="4" fill="none" stroke="rgba(0,0,0,.22)"/></svg>`;
+
+/* n — название, s — сигнал, m — что значит, a — что делать, mem — запоминалка, q — вопрос «какой флаг?», g — похожие */
+const F=[
+{id:'start',n:'Стартовый флаг',s:'Старт',g:'w',
+ m:'Флаг РАФ (Российской автомобильной федерации) или флаг организатора. Как исключение, можно стартовать белым флагом.',
+ a:'Гонка началась, вперёд!',
+ mem:'Флаг с эмблемой федерации, как флаг на открытии Олимпиады: праздник начался, гонка стартует.',
+ q:'Гонка начинается. Какой флаг дают на старте?'},
+{id:'finish',n:'Финишный флаг',s:'Финиш',g:'k',
+ m:'Чёрно-белые клетки 10×10 см, как шахматная доска. Им машут, когда гонщик финиширует.',
+ a:'Гонка окончена. На следующем круге заехать в боксы.',
+ mem:'Шахматная доска: «шах и мат», партия окончена. После партии фигуры убирают в коробку, а карт едет в боксы.',
+ q:'Ты пересёк финиш, на следующем круге нужно в боксы. Какой флаг?'},
+{id:'red',n:'Красный флаг',s:'Остановиться всем',g:'r',
+ m:'Останавливает гонку. Его даёт только руководитель гонки или его заместитель, а потом на всех постах показывают чёрные флаги.',
+ a:'Сразу прекратить гонку, поднять руку, убедиться, что едущие сзади тоже увидели, и остановиться в заранее оговорённом месте.',
+ mem:'Красный свет светофора: стоп всем сразу. И флаг этот самый большой: 80×100 см, остальные 60×80.',
+ q:'Гонку останавливают сразу для всех. Какой флаг?'},
+{id:'bw',n:'Чёрно-белый флаг',s:'Последнее предупреждение',g:'b',
+ m:'Показывают неподвижно вместе с чёрной табличкой, на которой белый номер гонщика. Это за неспортивное поведение.',
+ a:'Больше не нарушать: при следующем нарушении гонщика исключат из соревнования или заезда.',
+ mem:'Флаг уже наполовину чёрный: ещё одно нарушение, и станет весь чёрным. Как жёлтая карточка в футболе перед красной.',
+ q:'Тебе показали твой номер: это последнее предупреждение за неспортивное поведение. Какой флаг?'},
+{id:'black',n:'Чёрный флаг',s:'Остановиться гонщику',g:'b',
+ m:'Показывают неподвижно вместе с табличкой с номером. Касается только гонщика с этим номером.',
+ a:'На следующем круге заехать в место, которое указано в Регламенте, и ждать, что скажет судья.',
+ mem:'Чёрная метка у пиратов: её получает только один, тот, чей номер показали.',
+ q:'Тебе показали твой номер: на следующем круге заехать в указанное место и ждать судью. Какой флаг?'},
+{id:'blackorange',n:'Чёрный флаг с оранжевым кругом',s:'Техническая неисправность',g:'b',
+ m:'Круг диаметром 40 см. Показывают неподвижно вместе с табличкой с номером. У карта поломка, опасная для самого гонщика или для других.',
+ a:'Заехать в ремонтную зону и устранить поломку: на это 2 круга. После ремонта можно продолжить гонку.',
+ mem:'Оранжевый круг горит, как лампочка поломки на приборной панели машины. Круг на флаге = 2 круга до ремонтной зоны.',
+ q:'У твоего карта опасная поломка, нужно в ремонтную зону. Какой флаг?'},
+{id:'chevron',n:'Зелёный флаг с жёлтым шевроном (V)',s:'Фальстарт',g:'g',
+ m:'Фальстарт: карт тронулся со своего места на старте раньше стартовой команды.',
+ a:'Старт повторяют. Если нарушат ещё раз, виноватого ставят в последний ряд.',
+ mem:'Зелёный значит «старт», а жёлтая галочка V значит «ой, рано!». Галочка смотрит вниз, как стрелка: за повтор вниз, в самый конец.',
+ q:'Кто-то сорвался со старта раньше команды. Какой флаг?'},
+{id:'lapped',n:'Голубой флаг с красным крестом',s:'Обогнан на круг: сойти',g:'u',
+ m:'Две красные диагонали на голубом. Показывают гонщику, которого обогнали на целый круг (если так написано в Регламенте).',
+ a:'Сразу прекратить гонку и медленно вернуться в Закрытый парк.',
+ mem:'Голубой значит «пропусти», а красный крест значит «вычеркнут». Тебя пропускали так много, что обогнали на целый круг, и тебя вычёркивают из гонки.',
+ q:'Тебя обогнали на целый круг, нужно ехать в Закрытый парк. Какой флаг?'},
+{id:'yellow',n:'Жёлтый флаг',s:'Опасность',g:'y',
+ m:'Впереди опасность, любая. Неподвижный флаг предупреждает, а если машут, опасность совсем рядом.',
+ a:'Обгонять нельзя! Если машут, сбросить скорость и быть готовым остановиться.',
+ mem:'Жёлтый свет светофора: «Внимание!». И как жёлтая сплошная на дороге: обгон запрещён.',
+ q:'Впереди опасность, обгонять нельзя. Какой флаг?'},
+{id:'oil',n:'Жёлтый флаг с красными полосами',s:'Скользкая дорога',g:'y',
+ m:'Жёлтые и красные полосы по 10 см. За этим постом трасса скользкая: чаще всего разлито масло или глубокая лужа.',
+ a:'Ехать осторожно: впереди скользко, карт может занести.',
+ mem:'Полоски кетчупа и горчицы, разлитые по трассе: наедешь и поскользнёшься!',
+ q:'Впереди на трассе разлито масло. Какой флаг?'},
+{id:'green',n:'Зелёный флаг',s:'Опасность миновала',g:'g',
+ m:'Неподвижно: здесь кончается опасная зона, которую отметили жёлтым. Взмахами: старт тренировки или прогревочного круга.',
+ a:'Опасность позади, снова можно обгонять. Если машут перед заездом, выезжать на трассу.',
+ mem:'Зелёный свет светофора: дорога свободна, жми!',
+ q:'Опасная зона закончилась, снова можно обгонять. Какой флаг?'},
+{id:'white',n:'Белый флаг',s:'Медленная машина на трассе',g:'w',
+ m:'Впереди на трассе едет карт или машина, которая намного медленнее гонщиков.',
+ a:'Быть готовым обогнать медленный карт или машину.',
+ mem:'Белый флаг поднимают, когда сдаются: кто-то впереди «сдался» и еле ползёт.',
+ q:'Впереди по трассе еле ползёт медленная машина. Какой флаг?'},
+{id:'blue',n:'Голубой флаг',s:'Пропусти лидера',g:'u',
+ m:'Тебя скоро обгонит более быстрый карт. Неподвижно: он ещё далеко. Машут: он прямо за тобой.',
+ a:'Пропустить быстрого гонщика и не мешать ему обгонять.',
+ mem:'Синяя мигалка сзади: уступи дорогу! Голубой флаг = голубая мигалка.',
+ q:'Тебя догоняет лидер, его надо пропустить. Какой флаг?'},
+{id:'lastlap',n:'Жёлтый (или белый) флаг с чёрным крестом',s:'Последний круг',g:'y',
+ m:'Неофициальный сигнал: начался последний круг. После финиша, на круге почёта, судьи машут гонщикам всеми флагами.',
+ a:'Выложиться: остался последний круг!',
+ mem:'Крест, как крестик в календаре: зачёркиваем последний круг, дальше только финиш.',
+ q:'Остался последний круг. Какой флаг (неофициальный)?'}
+];
+const PAIRS=[
+ ['Чёрные: кому и что',['black','bw','blackorange']],
+ ['Жёлтые: опасность, скользко, последний круг',['yellow','oil','lastlap']],
+ ['Зелёные: всё хорошо или фальстарт',['green','chevron']],
+ ['Голубые: пропусти или сойди',['blue','lapped']],
+ ['Белые: старт или медленная машина',['white','start']],
+ ['Всё остановилось или всё закончилось',['red','finish']]
+];
+
+/* ---------- состояние ---------- */
+const KEY='kartflagi';
+let st={sc:{},tab:'learn'};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.sc)st=Object.assign(st,v)}catch(e){}
+const save=()=>{st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};if(window.PG_SAVE)window.PG_SAVE(st)};
+const $=id=>document.getElementById(id);
+const sc=id=>st.sc[id]||0;
+const by=id=>F.find(f=>f.id===id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,last)=>{a=a.filter(x=>x!==last);const w=a.map(x=>4-sc(x.id)),t=w.reduce((s,v)=>s+v,0);let r=Math.random()*t;for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]};
+const dots=id=>`<span class="dots" title="${sc(id)} из 3">${[0,1,2].map(i=>`<i class="${i<sc(id)?'f':''}"></i>`).join('')}</span>`;
+function bump(id,ok){st.sc[id]=ok?Math.min(3,sc(id)+1):Math.max(0,sc(id)-1);save();prog()}
+function prog(){const n=F.filter(f=>sc(f.id)>=3).length;$('pn').textContent=n;$('pt').textContent=F.length;$('rg').setAttribute('stroke-dasharray',(2*Math.PI*31*n/F.length).toFixed(1)+' 999')}
+/* похожие флаги в варианты ответа в первую очередь: так тест учит различать */
+function opts(f,n){const sim=shuf(F.filter(x=>x!==f&&x.g===f.g)),rest=shuf(F.filter(x=>x!==f&&x.g!==f.g));return shuf([f,...sim.slice(0,2),...rest].slice(0,n))}
+const memBox=f=>`<div class="mem"><p class="lbl">💡 Запоминалка</p><p>${f.mem}</p></div>`;
+const actBox=f=>`<div class="act"><p class="lbl">🏎️ Что делать гонщику</p><p>${f.a}</p></div>`;
+
+/* ---------- вкладки ---------- */
+const TABS=[['learn','Карточки'],['f2m','Флаг → значение'],['m2f','Значение → флаг'],['act','Что делать?'],['exam','Экзамен'],['all','Шпаргалка']];
+$('tabs').innerHTML=TABS.map(([id,t])=>`<button data-t="${id}" aria-selected="false">${t}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function go(t){st.tab=t;save();[...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ try{$('tabs').querySelector('[aria-selected=true]').scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
+ ({learn,f2m:()=>quiz('f2m'),m2f:()=>quiz('m2f'),act:()=>quiz('act'),exam,all})[t]();window.scrollTo(0,0)}
+
+/* карточки: флаг → нажал → всё о нём */
+let deck=[],di=0;
+function learn(){
+ if(!deck.length||di>=deck.length){deck=shuf(F).sort((a,b)=>sc(a.id)-sc(b.id));di=0}
+ const f=deck[di];
+ $('main').innerHTML=`<h2>Карточки</h2><p class="lead">Посмотри на флаг и вспомни, что он значит. Потом нажми и проверь себя. Сначала идут флаги, которые ты знаешь хуже.</p>
+ <div class="box"><div class="qtop"><span>Карточка ${di+1} из ${deck.length}</span>${dots(f.id)}</div>
+ <div class="fbig">${FL(f.id)}</div><div id="back"><button class="tap" id="flip">Что это за флаг? Нажми, чтобы проверить</button></div></div>`;
+ $('flip').onclick=()=>{$('back').innerHTML=`<p class="nm">${f.n}</p><p class="sh">«${f.s}»</p><p class="lbl">Что значит</p><p>${f.m}</p>${actBox(f)}${memBox(f)}
+  <div class="ctl"><button class="btn" id="no">Ещё не запомнил</button><button class="btn ok" id="yes">Знал! ✓</button></div>`;
+  $('no').onclick=()=>{bump(f.id,false);deck.splice(Math.min(deck.length,di+4),0,f);di++;learn()};
+  $('yes').onclick=()=>{bump(f.id,true);di++;learn()}};
+}
+
+/* тесты: f2m — флаг→значение, m2f — ситуация→флаг, act — флаг→что делать */
+let last=null,streak=0;
+function ask(kind,f,done){
+ const o=opts(f,4),fl=kind==='m2f';
+ const q=kind==='f2m'?`<div class="fbig">${FL(f.id)}</div><p class="qq">Что значит этот флаг?</p>`
+  :kind==='act'?`<div class="fbig">${FL(f.id)}</div><p class="qq">Тебе показали этот флаг. Что делать?</p>`
+  :`<p class="qq">${f.q}</p>`;
+ const lab=x=>kind==='f2m'?`«${x.s}»`:kind==='act'?x.a:FL(x.id);
+ return {html:q+`<div class="opts ${fl?'fl':''}">${o.map((x,i)=>`<button class="opt" data-i="${i}">${lab(x)}</button>`).join('')}</div><div id="fb"></div>`,
+ bind(){document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const x=o[+b.dataset.i],ok=x===f;
+  document.querySelectorAll('.opt').forEach(z=>{z.disabled=true;if(o[+z.dataset.i]===f)z.classList.add('right')});
+  if(!ok)b.classList.add('wrong');
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b class="t">${ok?'Верно!':'Не совсем.'}</b>${ok?'':`Правильно: <b>${f.n.toLowerCase()}</b>, «${f.s}».${kind==='m2f'?'':`<br>${f.a}`}${memBox(f)}`}</div>`;
+  done(ok)})}}
+}
+function quiz(kind){
+ const f=pick(F,last);last=f;
+ const T={f2m:['Флаг → значение','Смотришь на флаг, выбираешь, что он значит.'],m2f:['Значение → флаг','Читаешь, что случилось на трассе, выбираешь нужный флаг.'],act:['Что делать?','Тебе показали флаг. Что должен сделать гонщик?']}[kind];
+ const a=ask(kind,f,ok=>{bump(f.id,ok);streak=ok?streak+1:0;$('sk').textContent=streak?'🔥 Подряд: '+streak:'';
+  const n=document.createElement('div');n.className='ctl';n.innerHTML='<button class="btn pri" id="nx">Дальше →</button>';$('fb').appendChild(n);$('nx').onclick=()=>quiz(kind);$('nx').focus()});
+ $('main').innerHTML=`<h2>${T[0]}</h2><p class="lead">${T[1]} Похожие флаги стоят рядом, так что смотри внимательно.</p>
+ <div class="box"><div class="qtop"><span id="sk">${streak?'🔥 Подряд: '+streak:''}</span>${dots(f.id)}</div>${a.html}</div>`;a.bind();
+}
+
+/* экзамен: 14 вопросов вперемешку, по одному на каждый флаг */
+function exam(){
+ $('main').innerHTML=`<h2>Экзамен</h2><p class="lead">14 вопросов, по одному на каждый флаг, вперемешку все три вида. Подсказки только после ответа.</p>
+ <div class="box" style="text-align:center"><p class="qq">Готов?</p><button class="btn pri" id="go">Начать экзамен 🏁</button>${st.best!=null?`<p class="lbl" style="margin-top:14px">Лучший результат: ${st.best} из 14</p>`:''}</div>`;
+ $('go').onclick=()=>{const L=shuf(F).map(f=>[f,['f2m','m2f','act'][Math.random()*3|0]]);let i=0,r=0,bad=[];
+  const step=()=>{
+   if(i>=L.length){if(st.best==null||r>st.best)st.best=r;save();
+    $('main').innerHTML=`<h2>Экзамен</h2><div class="box" style="text-align:center"><p class="big">${r} / 14</p><p class="qq">${r===14?'Идеально! Можно на трассу 🏆':r>=11?'Отлично! Осталось чуть-чуть.':r>=7?'Хорошо, но повтори ошибки.':'Повтори карточки и попробуй снова.'}</p>
+    ${bad.length?`<p class="lbl">Повтори эти флаги</p><div class="opts fl" style="margin-top:6px">${bad.map(f=>`<div class="opt" style="cursor:default">${FL(f.id)}<span>${f.n}</span></div>`).join('')}</div>`:''}
+    <div class="ctl"><button class="btn pri" id="ag">Ещё раз</button></div></div>`;$('ag').onclick=exam;return}
+   const [f,k]=L[i],a=ask(k,f,ok=>{if(ok)r++;else bad.push(f);bump(f.id,ok);
+    const n=document.createElement('div');n.className='ctl';n.innerHTML=`<button class="btn pri" id="nx">${i<13?'Дальше →':'Результат'}</button>`;$('fb').appendChild(n);$('nx').onclick=()=>{i++;step()};$('nx').focus()});
+   $('main').innerHTML=`<h2>Экзамен</h2><div class="box"><div class="qtop"><span>Вопрос ${i+1} из 14</span><span>Верно: ${r}</span></div>${a.html}</div>`;a.bind();window.scrollTo(0,0)};
+  step()};
+}
+
+/* шпаргалка: все флаги и похожие рядом */
+let allMode='list';
+function all(){
+ $('main').innerHTML=`<h2>Шпаргалка</h2><p class="lead">Все флаги с плаката. «Похожие» показывают рядом флаги, которые легко перепутать.</p>
+ <ul class="facts"><li>Флаг: 60×80 см, красный побольше: 80×100 см.</li><li>Флаги одинаковые на тренировках и на соревнованиях.</li><li>Не подчинился флагу: могут исключить из заезда.</li></ul>
+ <div class="seg"><button data-m="list" aria-pressed="${allMode==='list'}">Все флаги</button><button data-m="pairs" aria-pressed="${allMode==='pairs'}">Похожие</button></div><div id="al"></div>`;
+ document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b){allMode=b.dataset.m;all()}};
+ $('al').innerHTML=allMode==='list'?`<div class="grid">${F.map(f=>`<div class="it"><div>${FL(f.id)}</div><div><h3>${f.n} ${dots(f.id)}</h3><p class="s">«${f.s}»</p><p>${f.a}</p></div><div class="mem">💡 ${f.mem}</div></div>`).join('')}</div>`
+ :PAIRS.map(([t,ids])=>`<div class="pair"><h3>${t}</h3><div class="pr">${ids.map(id=>{const f=by(id);return`<div>${FL(id)}${f.n}<small>«${f.s}»</small></div>`}).join('')}</div></div>`).join('');
+}
+
+prog();go(TABS.some(t=>t[0]===st.tab)?st.tab:'learn');
+}
+</script>
+</body>
+</html>
