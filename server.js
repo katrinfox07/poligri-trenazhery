@@ -28,6 +28,29 @@ http.createServer((req, res) => {
       return;
     }
   }
+  // ответы к учебникам (только для родителей в ПолиГри): загрузка по ключу OTVETY_KEY, раздача с CORS для портала
+  if (u.pathname === '/api/otvety-upload' && req.method === 'POST') {
+    const f = u.searchParams.get('f');
+    if (!process.env.OTVETY_KEY || u.searchParams.get('key') !== process.env.OTVETY_KEY || !ok(f)) { res.statusCode = 403; return res.end('no'); }
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 8e6) req.destroy(); });
+    req.on('end', () => {
+      try { JSON.parse(body); } catch { res.statusCode = 400; return res.end('bad json'); }
+      const file = path.join(DATA, 'otvety', f + '.json');
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file + '.tmp', body); fs.renameSync(file + '.tmp', file);
+      res.setHeader('Access-Control-Allow-Origin', '*'); res.end('ok ' + body.length);
+    });
+    return;
+  }
+  if (u.pathname.startsWith('/otvety-data/')) {
+    const f = u.pathname.slice(13);
+    res.setHeader('Access-Control-Allow-Origin', 'https://poligri.up.railway.app');
+    res.setHeader('Cache-Control', 'no-cache');
+    if (!ok(f)) { res.statusCode = 404; return res.end(); }
+    fs.readFile(path.join(DATA, 'otvety', f + '.json'), (e, b) => { if (e) { res.statusCode = 404; return res.end(); } res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(b); });
+    return;
+  }
   let p = decodeURIComponent(u.pathname);
   if (p === '/') { res.writeHead(302, { Location: '/afiny-sparta/' }); return res.end(); }
   if (p.endsWith('/')) p += 'index.html';
