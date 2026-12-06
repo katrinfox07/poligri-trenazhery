@@ -18,7 +18,7 @@ var css=document.createElement('style');css.textContent=
 '.ot-a vim-cell-container{display:block}.ot-a vim-cell-text{display:inline}';
 document.head.appendChild(css);
 function E(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-function tex(root){katex().then(function(){if(!window.katex)return;root.querySelectorAll('vim-math').forEach(function(m){var t=m.textContent.replace(/\\guillemotright/g,'»').replace(/\\guillemotleft/g,'«').replace(/\\textemdash/g,'—');try{window.katex.render(t,m,{throwOnError:false,strict:false})}catch(e){}})})}
+function tex(root){var L=[].slice.call(root.querySelectorAll('vim-math:not([data-k])'));L.forEach(function(m){m.setAttribute('data-k',m.textContent)});katex().then(function(){if(!window.katex)return;L.forEach(function(m){if(!m.isConnected)return;var t=m.getAttribute('data-k').replace(/\\guillemotright/g,'»').replace(/\\guillemotleft/g,'«').replace(/\\textemdash/g,'—');try{window.katex.render(t,m,{throwOnError:false,strict:false})}catch(e){}})})}
 function panel(rd){
   var old=rd.querySelector('.ot-p');if(old){old.remove();return}
   var p=document.createElement('div');p.className='ot-p';
