@@ -35,7 +35,8 @@ function panel(rd,at){
   inp.onkeydown=function(e){if(e.key=='Enter')show(inp.value)};inp.onchange=function(){show(inp.value)};
   data().then(function(){var n=at||0;if(!n)try{n=+localStorage.getItem('ot-ru5')}catch(e){}show(n||D._min);if(!at)inp.focus()}).catch(function(){body.innerHTML='<p>Не получилось загрузить ответы.</p>'});
 }
-function hook(){document.querySelectorAll('div.reader').forEach(function(rd){var bar=rd.querySelector('.rd-bar'),t=rd.querySelector('.rd-title');if(!bar||bar.querySelector('.ot-btn')||!t||!/русск/i.test(t.textContent))return;
+function isRu(rd,t){return /рус/i.test(t.textContent)||!!rd.querySelector('img[src*="/b/15/"],img[src*="/b/16/"]')}
+function hook(){document.querySelectorAll('div.reader').forEach(function(rd){var bar=rd.querySelector('.rd-bar'),t=rd.querySelector('.rd-title');if(!bar||bar.querySelector('.ot-btn')||!t||!isRu(rd,t))return;
   if(getComputedStyle(rd).position=='static')rd.style.position='relative';
   var b=document.createElement('button');b.type='button';b.className='btn small ot-btn';b.textContent='🔑 Ответы';b.onclick=function(){panel(rd)};
   var z=bar.querySelector('.rd-zoom');z?bar.insertBefore(b,z):bar.appendChild(b);data()})}
@@ -61,12 +62,7 @@ function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.
     return find(img).then(function(L){w.remove();if(pg.dataset.ot!=img.src)return;L.forEach(function(o){var b=document.createElement('button');b.type='button';var x=D[o.n],has=x&&x.a&&x.a.length;b.className='ot-x'+(has?'':' no');b.textContent=has?'Ответ '+o.n:o.n+': нет';b.title=has?'Показать ответ к упражнению '+o.n:'К этому упражнению готового ответа нет';b.style.left=(o.x*100)+'%';b.style.top=(o.y*100)+'%';
       b.onclick=function(e){e.stopPropagation();e.preventDefault();var rd=pg.closest('div.reader');if(rd)panel(rd,o.n)};b.onpointerdown=function(e){e.stopPropagation()};pg.appendChild(b)})},function(e){w.textContent='';console.error('ответы ocr',e)})})};
   img.complete&&img.naturalWidth?go():img.addEventListener('load',go,{once:true})}
-function pages(){document.querySelectorAll('div.reader').forEach(function(rd){var t=rd.querySelector('.rd-title');if(!t||!/русск/i.test(t.textContent))return;rd.querySelectorAll('.fp-half .fp-page').forEach(mark)})}
+function pages(){document.querySelectorAll('div.reader').forEach(function(rd){var t=rd.querySelector('.rd-title');if(!t||!isRu(rd,t))return;rd.querySelectorAll('.fp-half .fp-page').forEach(mark)})}
 
-/* временная диагностика: что за читалка открыта (без содержимого страниц) */
-function beacon(k,o){try{navigator.sendBeacon(BASE+'/api/progress?u=diag&k='+k,new Blob([JSON.stringify(o)],{type:'text/plain'}))}catch(e){}}
-beacon('r',{t:Date.now(),href:location.href,ua:navigator.userAgent});
-var dsent=0;function skel(el,d){if(d>7)return'';var c=el.children,s='<'+el.tagName.toLowerCase()+(el.className&&typeof el.className=='string'?'.'+el.className.trim().replace(/\s+/g,'.'):'')+(el.tagName=='IMG'?' src='+String(el.src).slice(0,80):'')+(el.tagName=='B'||el.tagName=='H2'||el.tagName=='H3'?' "'+el.textContent.slice(0,60)+'"':'')+'>';for(var i=0;i<c.length&&i<6;i++)s+=skel(c[i],d+1);return s+'</>'}
-function dg(){if(dsent>=2)return;var r=document.querySelector('div.reader,[role=dialog],[class*=reader],[class*=Reader]');if(!r)return;var imgs=r.querySelectorAll('img,canvas');if(!imgs.length)return;dsent++;beacon('reader'+dsent,{t:Date.now(),sk:skel(r,0).slice(0,6000),n:imgs.length})}
-new MutationObserver(function(){hook();pages();dg()}).observe(document.body,{childList:true,subtree:true});hook();pages();
+new MutationObserver(function(){hook();pages()}).observe(document.body,{childList:true,subtree:true});hook();pages();
 })();
