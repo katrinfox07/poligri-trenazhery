@@ -39,5 +39,5 @@ if(!add()){var n=0,t=setInterval(function(){if(add()||++n>50)clearInterval(t)},1
 if(location.pathname!=='/5g')return;
 var el=document.getElementById('data'),role=el&&JSON.parse(el.textContent).role;
 if(role!=='m'&&role!=='d')return;
-var s=document.createElement('script');s.src='https://trenazhery-production.up.railway.app/otvety/r.js?v=3';document.head.appendChild(s);
+var s=document.createElement('script');s.src='https://trenazhery-production.up.railway.app/otvety/r.js?v=4';document.head.appendChild(s);
 }catch(e){console.error('ext ответы',e)}})();

@@ -42,7 +42,7 @@ function hook(){document.querySelectorAll('div.reader').forEach(function(rd){var
 
 /* кнопки у каждого упражнения: номера упражнений на странице находит распознавание текста (tesseract.js) в браузере, результат кэшируется */
 var TS='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',wp=null,Q=Promise.resolve(),busy={};
-css.textContent+='.ot-x{position:absolute;z-index:5;transform:translate(-100%,-15%);font:700 12px system-ui,sans-serif;padding:2px 7px;border-radius:9px;border:0;background:#16a34a;color:#fff;cursor:pointer;box-shadow:0 2px 6px #0004;white-space:nowrap}.ot-x.no{background:#9ca3af}.ot-w{position:absolute;right:6px;top:6px;z-index:5;font:12px system-ui;background:#fff9;border-radius:8px;padding:1px 6px;color:#333}';
+css.textContent+='.ot-x{position:absolute;z-index:5;transform:translate(-4px,-105%);font:700 12px system-ui,sans-serif;padding:2px 7px;border-radius:9px;border:0;background:#16a34a;color:#fff;cursor:pointer;box-shadow:0 2px 6px #0004;white-space:nowrap}.ot-x.no{background:#9ca3af}.ot-w{position:absolute;right:6px;top:6px;z-index:5;font:12px system-ui;background:#fff9;border-radius:8px;padding:1px 6px;color:#333}';
 function worker(){return wp||(wp=new Promise(function(ok,no){var s=document.createElement('script');s.src=TS;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).then(function(){return Tesseract.createWorker('eng')}))}
 function key(src){return 'ot-ocr2:'+src.replace(/^https?:\/\/[^\/]+/,'').replace(/\?.*$/,'')}
 function find(img){var k=key(img.src);try{var c=localStorage.getItem(k);if(c)return Promise.resolve(JSON.parse(c))}catch(e){}
