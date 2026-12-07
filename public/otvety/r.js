@@ -42,9 +42,9 @@ function hook(){document.querySelectorAll('div.reader').forEach(function(rd){var
   var z=bar.querySelector('.rd-zoom');z?bar.insertBefore(b,z):bar.appendChild(b);data()})}
 
 /* кнопки у каждого упражнения: номера упражнений на странице находит распознавание текста (tesseract.js) в браузере, результат кэшируется */
-var TS='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',wp=null,Q=Promise.resolve(),busy={};
+var TS=BASE+'/otvety/tess/tesseract.min.js',wp=null,Q=Promise.resolve(),busy={};
 css.textContent+='.ot-x{position:absolute;z-index:5;transform:translate(-4px,-105%);font:700 12px system-ui,sans-serif;padding:2px 7px;border-radius:9px;border:0;background:#16a34a;color:#fff;cursor:pointer;box-shadow:0 2px 6px #0004;white-space:nowrap}.ot-x.no{background:#9ca3af}.ot-w{position:absolute;right:6px;top:6px;z-index:5;font:12px system-ui;background:#fff9;border-radius:8px;padding:1px 6px;color:#333}';
-function worker(){return wp||(wp=new Promise(function(ok,no){var s=document.createElement('script');s.src=TS;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).then(function(){return Tesseract.createWorker('eng')}))}
+function worker(){return wp||(wp=new Promise(function(ok,no){var s=document.createElement('script');s.src=TS;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).then(function(){return Tesseract.createWorker('eng',1,{workerPath:BASE+'/otvety/tess/worker.min.js',corePath:BASE+'/otvety/tess/',langPath:BASE+'/otvety/tess/'})}))}
 function key(src){return 'ot-ocr2:'+src.replace(/^https?:\/\/[^\/]+/,'').replace(/\?.*$/,'')}
 function find(img){var k=key(img.src);try{var c=localStorage.getItem(k);if(c)return Promise.resolve(JSON.parse(c))}catch(e){}
   if(busy[k])return busy[k];
@@ -60,7 +60,7 @@ function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.
   pg.querySelectorAll('.ot-x,.ot-w').forEach(function(x){x.remove()});
   var go=function(){data().then(function(){var w=document.createElement('span');w.className='ot-w';w.textContent='ищу упражнения…';pg.appendChild(w);
     return find(img).then(function(L){w.remove();if(pg.dataset.ot!=img.src)return;L.forEach(function(o){var b=document.createElement('button');b.type='button';var x=D[o.n],has=x&&x.a&&x.a.length;b.className='ot-x'+(has?'':' no');b.textContent=has?'Ответ '+o.n:o.n+': нет';b.title=has?'Показать ответ к упражнению '+o.n:'К этому упражнению готового ответа нет';b.style.left=(o.x*100)+'%';b.style.top=(o.y*100)+'%';
-      b.onclick=function(e){e.stopPropagation();e.preventDefault();var rd=pg.closest('div.reader');if(rd)panel(rd,o.n)};b.onpointerdown=function(e){e.stopPropagation()};pg.appendChild(b)})},function(e){w.textContent='';console.error('ответы ocr',e)})})};
+      b.onclick=function(e){e.stopPropagation();e.preventDefault();var rd=pg.closest('div.reader');if(rd)panel(rd,o.n)};b.onpointerdown=function(e){e.stopPropagation()};pg.appendChild(b)})},function(e){w.textContent='';console.error('ответы ocr',e);try{navigator.sendBeacon(BASE+'/api/progress?u=diag&k=ocrerr',new Blob([JSON.stringify({t:Date.now(),e:String(e&&e.message||e).slice(0,500)})],{type:'text/plain'}))}catch(x){}})})};
   img.complete&&img.naturalWidth?go():img.addEventListener('load',go,{once:true})}
 function pages(){document.querySelectorAll('div.reader').forEach(function(rd){var t=rd.querySelector('.rd-title');if(!t||!isRu(rd,t))return;rd.querySelectorAll('.fp-half .fp-page').forEach(mark)})}
 
