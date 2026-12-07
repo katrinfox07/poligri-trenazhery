@@ -19,8 +19,8 @@ var css=document.createElement('style');css.textContent=
 document.head.appendChild(css);
 function E(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function tex(root){var L=[].slice.call(root.querySelectorAll('vim-math:not([data-k])'));L.forEach(function(m){m.setAttribute('data-k',m.textContent)});katex().then(function(){if(!window.katex)return;L.forEach(function(m){if(!m.isConnected)return;var t=m.getAttribute('data-k').replace(/\\guillemotright/g,'»').replace(/\\guillemotleft/g,'«').replace(/\\textemdash/g,'—');try{window.katex.render(t,m,{throwOnError:false,strict:false})}catch(e){}})})}
-function panel(rd){
-  var old=rd.querySelector('.ot-p');if(old){old.remove();return}
+function panel(rd,at){
+  var old=rd.querySelector('.ot-p');if(old){if(at){old.remove()}else{old.remove();return}}
   var p=document.createElement('div');p.className='ot-p';
   p.innerHTML='<div class="ot-h"><b>🔑 Ответы</b><button type="button" data-d="-1" aria-label="Предыдущее">‹</button><input type="number" inputmode="numeric" placeholder="№" aria-label="Номер упражнения"><button type="button" data-d="1" aria-label="Следующее">›</button><button type="button" data-x aria-label="Закрыть">✕</button></div><div class="ot-b"><p class="muted">Загружаю…</p></div>';
   rd.appendChild(p);
@@ -33,11 +33,34 @@ function panel(rd){
     body.innerHTML=h;body.scrollTop=0;tex(body)}
   p.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-x')){p.remove();return}if(b.dataset.d){var n=(+inp.value||D._min)+(+b.dataset.d);while(D&&n>=D._min&&n<=D._max&&!D[n])n+=+b.dataset.d;show(n)}};
   inp.onkeydown=function(e){if(e.key=='Enter')show(inp.value)};inp.onchange=function(){show(inp.value)};
-  data().then(function(){var n=0;try{n=+localStorage.getItem('ot-ru5')}catch(e){}show(n||D._min);inp.focus()}).catch(function(){body.innerHTML='<p>Не получилось загрузить ответы.</p>'});
+  data().then(function(){var n=at||0;if(!n)try{n=+localStorage.getItem('ot-ru5')}catch(e){}show(n||D._min);if(!at)inp.focus()}).catch(function(){body.innerHTML='<p>Не получилось загрузить ответы.</p>'});
 }
 function hook(){document.querySelectorAll('div.reader').forEach(function(rd){var bar=rd.querySelector('.rd-bar'),t=rd.querySelector('.rd-title');if(!bar||bar.querySelector('.ot-btn')||!t||!/русск/i.test(t.textContent))return;
   if(getComputedStyle(rd).position=='static')rd.style.position='relative';
   var b=document.createElement('button');b.type='button';b.className='btn small ot-btn';b.textContent='🔑 Ответы';b.onclick=function(){panel(rd)};
   var z=bar.querySelector('.rd-zoom');z?bar.insertBefore(b,z):bar.appendChild(b);data()})}
-new MutationObserver(hook).observe(document.body,{childList:true});hook();
+
+/* кнопки у каждого упражнения: номера упражнений на странице находит распознавание текста (tesseract.js) в браузере, результат кэшируется */
+var TS='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',wp=null,Q=Promise.resolve(),busy={};
+css.textContent+='.ot-x{position:absolute;z-index:5;transform:translate(-100%,-15%);font:700 12px system-ui,sans-serif;padding:2px 7px;border-radius:9px;border:0;background:#16a34a;color:#fff;cursor:pointer;box-shadow:0 2px 6px #0004;white-space:nowrap}.ot-x.no{background:#9ca3af}.ot-w{position:absolute;right:6px;top:6px;z-index:5;font:12px system-ui;background:#fff9;border-radius:8px;padding:1px 6px;color:#333}';
+function worker(){return wp||(wp=new Promise(function(ok,no){var s=document.createElement('script');s.src=TS;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).then(function(){return Tesseract.createWorker('eng')}))}
+function key(src){return 'ot-ocr2:'+src.replace(/^https?:\/\/[^\/]+/,'').replace(/\?.*$/,'')}
+function find(img){var k=key(img.src);try{var c=localStorage.getItem(k);if(c)return Promise.resolve(JSON.parse(c))}catch(e){}
+  if(busy[k])return busy[k];
+  return busy[k]=(Q=Q.then(function(){return worker()}).then(function(w){return w.recognize(img.src)}).then(function(r){
+    var W=img.naturalWidth||1,H=img.naturalHeight||1,out=[];
+    (r.data.words||[]).forEach(function(w){var t=(w.text||'').replace(/[,·]/g,'.').trim(),m=/^(\d{3})\.?$/.exec(t);if(!m)return;var n=+m[1],b=w.bbox;
+      if(!D||n<D._min||n>D._max||!D[n])return;if(b.x0>W*0.4||b.y0>H*0.94)return;
+      out.push({n:n,x:b.x0/W,y:b.y0/H})});
+    var seen={};out=out.filter(function(o){if(seen[o.n])return false;return seen[o.n]=1});
+    try{localStorage.setItem(k,JSON.stringify(out))}catch(e){}return out}));}
+function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.ot==img.src)return;pg.dataset.ot=img.src;
+  if(getComputedStyle(pg).position=='static')pg.style.position='relative';
+  pg.querySelectorAll('.ot-x,.ot-w').forEach(function(x){x.remove()});
+  var go=function(){data().then(function(){var w=document.createElement('span');w.className='ot-w';w.textContent='ищу упражнения…';pg.appendChild(w);
+    return find(img).then(function(L){w.remove();if(pg.dataset.ot!=img.src)return;L.forEach(function(o){var b=document.createElement('button');b.type='button';var x=D[o.n],has=x&&x.a&&x.a.length;b.className='ot-x'+(has?'':' no');b.textContent=has?'Ответ '+o.n:o.n+': нет';b.title=has?'Показать ответ к упражнению '+o.n:'К этому упражнению готового ответа нет';b.style.left=(o.x*100)+'%';b.style.top=(o.y*100)+'%';
+      b.onclick=function(e){e.stopPropagation();e.preventDefault();var rd=pg.closest('div.reader');if(rd)panel(rd,o.n)};b.onpointerdown=function(e){e.stopPropagation()};pg.appendChild(b)})},function(e){w.textContent='';console.error('ответы ocr',e)})})};
+  img.complete&&img.naturalWidth?go():img.addEventListener('load',go,{once:true})}
+function pages(){document.querySelectorAll('div.reader').forEach(function(rd){var t=rd.querySelector('.rd-title');if(!t||!/русск/i.test(t.textContent))return;rd.querySelectorAll('.fp-half .fp-page').forEach(mark)})}
+new MutationObserver(function(){hook();pages()}).observe(document.body,{childList:true,subtree:true});hook();pages();
 })();
