@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Условные знаки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* ПолиГри: прогресс хранится на сервере (ключ ?u=...), чтобы не терялся */
+(function(){try{var u=(new URLSearchParams(location.search).get('u')||'').replace(/[^a-z0-9_-]/gi,'');window.PG_U=u;if(!u)return;
+var x=new XMLHttpRequest();x.open('GET','/api/progress?u='+u+'&k=uznaki',false);x.send();
+if(x.status===200&&x.responseText){var s=JSON.parse(x.responseText),l=null;try{l=JSON.parse(localStorage.getItem('uznaki')||'null')}catch(e){}
+if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('uznaki',JSON.stringify(s));}}catch(e){}})();
+window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=uznaki',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
+</script>
+<style>
+/* Тренажёр «Условные знаки» для Гриши (по памятке, зачёт 08.12.2026). */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#111418);--card:light-dark(#ffffff,#1b2027);--ink:light-dark(#1d2228,#e8ecf1);--mut:light-dark(#5d6672,#9aa5b2);
+--ln:light-dark(#dfe3e8,#2d343d);--ac:light-dark(#2f7d4f,#6fd39a);--acb:light-dark(#e6f4ec,#17301f);
+--mem:light-dark(#fff5d9,#3a3118);--memi:light-dark(#8a5a00,#f3c460);
+--ok:light-dark(#2e7d32,#7fd483);--okb:light-dark(#e7f5e8,#1b3320);--no:light-dark(#c62828,#ff8a80);--nob:light-dark(#fdecea,#3d1d1b);
+--top:#1f4e3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+.top{background:var(--top);color:#fff;padding-top:22px;position:relative}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#fff 0 24px,#1d2228 24px 48px);opacity:.9}
+.hd{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(28px,5vw,42px)/1.05 "Russo One",system-ui,sans-serif;margin:0 0 6px;letter-spacing:.01em}
+.sub{margin:0;opacity:.8;font-size:15px}
+.prog{display:flex;gap:12px;align-items:center}
+.ring{width:64px;height:64px;flex:none}
+.pl{font-size:14px;line-height:1.35}.pl b{font-size:22px}
+.tabs{display:flex;gap:4px;margin-top:18px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:#fff;padding:10px 14px 12px;border-radius:12px 12px 0 0;font-weight:800;white-space:nowrap;opacity:.8}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ac);opacity:1}
+main{padding-block:22px 56px}
+section[hidden]{display:none}
+h2{font:400 24px/1.15 "Russo One",system-ui,sans-serif;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 16px;max-width:46em}
+.flag{display:block;width:100%;aspect-ratio:2/1;object-fit:contain;background:#e6e6e6;border-radius:12px;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.grp{display:inline-block;font-size:12.5px;font-weight:800;border-radius:10px;padding:1px 8px;color:#fff}.grp.l{background:#5aa63c}.grp.p{background:#d99a00}.grp.t{background:#3a83c8}
+.box{max-width:640px;margin:0 auto;background:var(--card);border:1.5px solid var(--ln);border-radius:20px;padding:20px}
+.fbig{max-width:280px;margin:6px auto 14px}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:8px}
+.qq{font:700 clamp(18px,3.2vw,22px)/1.35 "Nunito Sans",sans-serif;margin:0 0 14px;text-align:center}
+.nm{font:400 clamp(22px,4vw,28px)/1.15 "Russo One",sans-serif;text-align:center;margin:0 0 4px}
+.sh{text-align:center;font-weight:800;color:var(--ac);margin:0 0 12px;font-size:18px}
+.lbl{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:12px 0 2px}
+.lbl+p{margin:0}
+.mem{background:var(--mem);border-radius:14px;padding:12px 14px;margin-top:14px}
+.mem .lbl{color:var(--memi);margin-top:0}
+.mem p{margin:0;font-weight:600}
+.act{background:var(--acb);border-radius:14px;padding:10px 14px;margin-top:12px}
+.act .lbl{color:var(--ac);margin-top:0}
+.act p{margin:0;font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{border:1.5px solid var(--ln);background:var(--card);border-radius:12px;padding:10px 18px;font-weight:800;min-height:46px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.tap{display:block;width:100%;border:2px dashed var(--ln);background:transparent;border-radius:16px;padding:14px;font-weight:800;color:var(--mut)}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--ln);background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;font-size:16.5px;min-height:52px;line-height:1.35}
+.opts.fl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.fl .opt{padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.opts.fl .opt img{max-width:150px}
+.opt.right{background:var(--okb);border-color:var(--ok)}
+.opt.wrong{background:var(--nob);border-color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px}
+.fb.ok{background:var(--okb)}.fb.no{background:var(--nob)}
+.fb b.t{display:block;font-size:17px;margin-bottom:2px}
+.fb .mem{margin-top:8px}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--ln)}
+.dots i.f{background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.it{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.it h3{font-size:16px;margin:0 0 2px;line-height:1.25}
+.it .s{color:var(--ac);font-weight:800;font-size:14.5px;margin:0 0 6px}
+.it p{margin:0;font-size:14.5px}
+.it .mem{grid-column:1/-1;margin-top:0;padding:9px 12px;font-size:14.5px}
+.pair{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+.pair h3{margin:0 0 10px;font-size:17px}
+.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pr div{text-align:center;font-size:14.5px;font-weight:700}
+.pr img{max-width:120px;margin:0 auto 4px}
+.pr small{display:block;color:var(--ac);font-weight:800}
+.facts{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:12px 16px 12px 34px;margin:0 0 16px}
+.facts li{margin:3px 0}
+.big{font:400 46px/1 "Russo One",sans-serif;text-align:center;margin:8px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.seg button{border:1.5px solid var(--ln);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:800;font-size:14.5px}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+@media(max-width:480px){.it{grid-template-columns:78px minmax(0,1fr)}}
+/* телефон: всё в один экран */
+@media(max-width:600px){
+.opt.off{display:none!important}
+.top{padding-top:10px}.top:after{height:6px}
+.hd{flex-wrap:nowrap;gap:10px}h1{font-size:21px;margin:0}.sub{display:none}
+.ring{width:36px;height:36px}.prog{gap:6px}.pl{font-size:12px;line-height:1.2}.pl b{font-size:15px}
+.tabs{margin-top:8px;padding-bottom:6px}.tabs button{padding:7px 11px 9px;font-size:14px;border-radius:10px 10px 0 0}
+main{padding-block:10px 24px}main h2,main .lead{display:none}
+.box{padding:10px 12px;border-radius:14px}
+.qtop{margin-bottom:2px;font-size:13px}
+.fbig{max-width:min(190px,24vh * 1.33);margin:0 auto 8px}
+.qq{font-size:16.5px;margin:0 0 8px}
+.opts{gap:7px}.opt{padding:8px 12px;min-height:44px;font-size:15px;border-radius:12px}
+.opts.fl{gap:7px}.opts.fl .opt{padding:6px}.opts.fl .opt img{max-width:min(112px,13vh * 1.33)}
+.fb{margin-top:8px;padding:8px 12px;font-size:14.5px;line-height:1.4}.fb b.t{font-size:15.5px}
+.mem,.act{padding:8px 11px;margin-top:8px;font-size:14.5px;line-height:1.4;border-radius:12px}.fb .mem{margin-top:6px}
+.lbl{font-size:11.5px;margin:6px 0 1px}
+.nm{font-size:20px}.sh{font-size:15.5px;margin:0 0 4px}
+.flipped .fbig{max-width:96px;margin-bottom:6px}
+#back>p{font-size:14.5px;line-height:1.4}
+.ctl{margin-top:10px;gap:8px}.btn{min-height:42px;padding:8px 14px}
+.tap{padding:10px}
+.big{font-size:36px}
+.facts{font-size:14px;padding:8px 12px 8px 28px;margin-bottom:10px}
+}
+</style>
+</style>
+<body>
+<header class="top band"><div class="wrap">
+ <div class="hd">
+  <div><h1>Условные знаки</h1><p class="sub">26 знаков по памятке · зачёт 8 декабря</p></div>
+  <div class="prog"><svg class="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/><circle id="rg" cx="37" cy="37" r="31" fill="none" stroke="#6fd39a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 37 37)"/></svg>
+   <div class="pl"><b id="pn">0</b> из <span id="pt">26</span><br>знаков выучено</div></div>
+ </div>
+ <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main class="band"><div class="wrap" id="main"></div></main>
+<script>
+{
+/* картинки знаков: из памятки учителя (img/<id>.png) */
+const FL=id=>`<img class="flag" src="img/${id}.png" alt="условный знак">`;
+const GR={l:'Линейные',p:'Площадные',t:'Точечные'};
+const GW={l:'линейный',p:'площадной',t:'точечный'};
+const gb=k=>`<span class="grp ${k}">${GW[k]}</span>`;
+/* n — название, k — группа (l/p/t), d — как нарисован, mem — запоминалка, g — с чем легко спутать */
+const F=[
+{id:'reka',k:'l',g:'w',n:'Река',d:'Синяя извилистая линия. Стрелка показывает, куда течёт вода, рядом подписано название (Волга).',mem:'Река течёт, и стрелка «плывёт» вместе с водой вниз по течению.'},
+{id:'shosse',k:'l',g:'r',n:'Шоссе',d:'Широкая полоса: две чёрные линии по краям, внутри оранжевая заливка.',mem:'Шоссе самая широкая дорога, поэтому и знак толстый, как асфальт с двумя обочинами.'},
+{id:'zhd',k:'l',g:'r',n:'Железная дорога, станция',d:'Чёрная линия, на ней прямоугольник с чёрным квадратиком: это станция.',mem:'Линия это рельсы, а коробочка на ней это вокзал, где поезд останавливается.'},
+{id:'lep',k:'l',g:'r',n:'Линия электропередачи',d:'Тонкая чёрная линия с точками (опоры) и стрелочками.',mem:'Точки это столбы, а стрелочки это ток, который бежит по проводам от столба к столбу.'},
+{id:'obryv',k:'l',g:'h',n:'Обрыв',d:'Коричневая линия, у которой зубчики только с одной стороны.',mem:'Одна линия с бахромой: это край, с которого можно сорваться. Зубчики свисают вниз, туда, где пропасть.'},
+{id:'ovrag',k:'l',g:'h',n:'Овраг',d:'Коричневый вытянутый клин, сходится в острый конец, зубчики с обеих сторон.',mem:'Два обрыва смотрят друг на друга, а между ними канава: это овраг. Похож на раскрытый стручок.'},
+{id:'nasyp',k:'l',g:'h',n:'Насыпь',d:'Чёрная линия, которую пересекают частые короткие поперечные чёрточки.',mem:'Насыпь это высокий вал из земли, под дорогой. Чёрточки торчат в обе стороны, как склоны вала с двух сторон. Похоже на застёжку-молнию.'},
+{id:'kanal',k:'l',g:'w',n:'Канал',d:'Прямая синяя линия с мелкими чёрточками вдоль.',mem:'Река ровная, как по линейке? Значит, её выкопали люди: это канал.'},
+{id:'vodopad',k:'l',g:'w',n:'Водопад',d:'Синяя линия реки, поперёк неё короткая чёрточка.',mem:'Река «споткнулась» о ступеньку: чёрточка поперёк это уступ, с которого падает вода.'},
+{id:'gorizont',k:'l',g:'h',n:'Горизонтали',d:'Коричневые замкнутые кольца одно в другом, в середине точка и число 128: высота в метрах.',mem:'Как кольца на срезе пня: каждое кольцо на своей высоте. Точка с числом это вершина холма: 128 м.'},
+{id:'lisl',k:'p',g:'f',n:'Лиственный лес',d:'Зелёная заливка, значок дерева с круглой кроной и подпись «бер.» (берёза).',mem:'Крона круглая, как облачко, значит, листья. «бер.» = берёза. Зелёный фон = много деревьев, лес.'},
+{id:'hvoy',k:'p',g:'f',n:'Хвойный лес',d:'Зелёная заливка, значок ёлочки и подпись «ель».',mem:'Ёлочка значит хвоя. Подпись «ель» прямо подсказывает.'},
+{id:'kust',k:'p',g:'f',n:'Кустарники',d:'Зелёная заливка, кружочки с точками, разбросанные кучками.',mem:'Кусты маленькие и растут как попало, кучками. Ряды кружков были бы садом.'},
+{id:'lug',k:'p',g:'m',n:'Луг (луговая растительность)',d:'На белом фоне короткие чёрные чёрточки парами: «ıı».',mem:'Из земли торчат травинки, по две. Только трава, без воды.'},
+{id:'zabol',k:'p',g:'m',n:'Заболоченные луга',d:'Синие штрихи болота и между ними чёрные травинки «ıı», всё в рамке.',mem:'Луг + болото = заболоченный луг: трава растёт прямо из воды.'},
+{id:'sady',k:'p',g:'f',n:'Фруктовые сады',d:'Зелёная заливка, кружочки ровными рядами.',mem:'Яблони в саду сажают ровными рядами, как парты в классе. Кусты растут вразброс, а сад по линейке.'},
+{id:'ozero',k:'p',g:'w',n:'Озеро',d:'Голубое пятно, обведённое синей линией.',mem:'Вода стоит на месте, поэтому это пятно, а не линия, как у реки.'},
+{id:'boloto',k:'p',g:'m',n:'Болото',d:'Синие горизонтальные штрихи, травинок нет.',mem:'Вода лежит полосками, как лужи одна за другой. Есть травинки — заболоченный луг, нет травинок — болото.'},
+{id:'np',k:'p',g:'b',n:'Населённый пункт',d:'Оранжевые кварталы с чёрными квадратиками-домами.',mem:'Так город видно сверху с самолёта: кварталы, а в них дома.'},
+{id:'melnica',k:'t',g:'b',n:'Мельница',d:'Коричневый значок: столб, а наверху крест из крыльев.',mem:'Крылья ветряной мельницы крутятся от ветра.'},
+{id:'shkola',k:'t',g:'b',n:'Школа',d:'Чёрное низкое здание, посередине выступ вверх, как пьедестал.',mem:'Похоже на пьедестал почёта: в школе соревнуются за пятёрки. Трубы нет, креста нет.'},
+{id:'zavod',k:'t',g:'b',n:'Завод',d:'Квадрат, закрашенный наполовину по диагонали, сверху острая труба.',mem:'Над заводом торчит труба, из которой идёт дым.'},
+{id:'cerkov',k:'t',g:'b',n:'Церковь',d:'Маленький чёрный крестик с расширенными концами.',mem:'Крест, как на куполе церкви.'},
+{id:'derevo',k:'t',g:'f',n:'Отдельно стоящее дерево',d:'Значок дерева (крона наполовину чёрная) со стволом, без зелёного фона.',mem:'Одно дерево — один значок на белом. Если вокруг зелёное поле, это уже лес.'},
+{id:'klyuch',k:'t',g:'w',n:'Ключ, родник',d:'Синий кружок, от него вниз хвостик.',mem:'Вода бьёт из-под земли кружочком, а дальше вытекает ручейком.'},
+{id:'most',k:'t',g:'r',n:'Металлический мост',d:'Между двумя линиями решётка из треугольников.',mem:'Железные мосты собирают из треугольников-балок, как в конструкторе.'}
+];
+const PAIRS=[
+ ['Вода: линия, пятно или кружок',['reka','kanal','vodopad','ozero','klyuch']],
+ ['Рельеф: коричневое и зубчики',['obryv','ovrag','gorizont','nasyp']],
+ ['Дороги и линии',['shosse','zhd','lep','nasyp','most']],
+ ['Деревья: лес, кусты, сад или одно дерево',['lisl','hvoy','kust','sady','derevo']],
+ ['Трава и вода: луг или болото',['lug','zabol','boloto']],
+ ['Здания',['np','melnica','shkola','zavod','cerkov']]
+];
+const N=F.length;
+
+/* ---------- состояние ---------- */
+const KEY='uznaki';
+let st={sc:{},tab:'learn'};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.sc)st=Object.assign(st,v)}catch(e){}
+const save=()=>{st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};if(window.PG_SAVE)window.PG_SAVE(st)};
+const $=id=>document.getElementById(id);
+const sc=id=>st.sc[id]||0;
+const by=id=>F.find(f=>f.id===id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,last)=>{a=a.filter(x=>x!==last);const w=a.map(x=>4-sc(x.id)),t=w.reduce((s,v)=>s+v,0);let r=Math.random()*t;for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]};
+const dots=id=>`<span class="dots" title="${sc(id)} из 3">${[0,1,2].map(i=>`<i class="${i<sc(id)?'f':''}"></i>`).join('')}</span>`;
+function bump(id,ok){st.sc[id]=ok?Math.min(3,sc(id)+1):Math.max(0,sc(id)-1);save();prog()}
+function prog(){const n=F.filter(f=>sc(f.id)>=3).length;$('pn').textContent=n;$('pt').textContent=N;$('rg').setAttribute('stroke-dasharray',(2*Math.PI*31*n/N).toFixed(1)+' 999')}
+/* похожие знаки в варианты ответа в первую очередь: так тест учит различать */
+function opts(f,n){const sim=shuf(F.filter(x=>x!==f&&x.g===f.g)),rest=shuf(F.filter(x=>x!==f&&x.g!==f.g));return shuf([f,...sim.slice(0,2),...rest].slice(0,n))}
+const memBox=f=>`<div class="mem"><p class="lbl">💡 Запоминалка</p><p>${f.mem}</p></div>`;
+
+/* ---------- вкладки ---------- */
+const TABS=[['learn','Карточки'],['s2n','Знак → название'],['n2s','Название → знак'],['grp','Какая группа?'],['exam','Зачёт'],['all','Шпаргалка']];
+$('tabs').innerHTML=TABS.map(([id,t])=>`<button data-t="${id}" aria-selected="false">${t}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function go(t){st.tab=t;save();[...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ try{$('tabs').querySelector('[aria-selected=true]').scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
+ ({learn,s2n:()=>quiz('s2n'),n2s:()=>quiz('n2s'),grp:()=>quiz('grp'),exam,all})[t]();window.scrollTo(0,0)}
+
+/* карточки: знак → нажал → всё о нём */
+let deck=[],di=0;
+function learn(){
+ if(!deck.length||di>=deck.length){deck=shuf(F).sort((a,b)=>sc(a.id)-sc(b.id));di=0}
+ const f=deck[di];
+ $('main').innerHTML=`<h2>Карточки</h2><p class="lead">Посмотри на знак и скажи вслух, что он значит и в какой он группе. Потом нажми и проверь себя. Сначала идут знаки, которые ты знаешь хуже.</p>
+ <div class="box"><div class="qtop"><span>Карточка ${di+1} из ${deck.length}</span>${dots(f.id)}</div>
+ <div class="fbig">${FL(f.id)}</div><div id="back"><button class="tap" id="flip">Что это за знак? Нажми, чтобы проверить</button></div></div>`;
+ $('flip').onclick=()=>{document.querySelector('.box').classList.add('flipped');$('back').innerHTML=`<p class="nm">${f.n}</p><p class="sh">${gb(f.k)}</p><p class="lbl">Как нарисован</p><p>${f.d}</p>${memBox(f)}
+  <div class="ctl"><button class="btn" id="no">Ещё не запомнил</button><button class="btn ok" id="yes">Знал! ✓</button></div>`;
+  $('no').onclick=()=>{bump(f.id,false);deck.splice(Math.min(deck.length,di+4),0,f);di++;learn()};
+  $('yes').onclick=()=>{bump(f.id,true);di++;learn()}};
+}
+
+/* тесты: s2n — знак→название, n2s — название→знак, grp — знак→группа */
+let last=null,streak=0;
+const GRULE={l:'Линейные знаки показывают длинные узкие объекты: реки, дороги, обрывы. Их рисуют линией.',p:'Площадные знаки показывают то, что занимает площадь: лес, луг, озеро, город. Это закрашенное пятно, иногда со значками внутри.',t:'Точечные знаки показывают маленькие предметы, которые в масштабе карты не нарисовать: мельница, школа, родник. Это один значок на своём месте.'};
+function ask(kind,f,done){
+ let o,q,lab,right;
+ if(kind==='grp'){o=['l','p','t'];q=`<div class="fbig">${FL(f.id)}</div><p class="qq">К какой группе относится этот знак?</p>`;lab=x=>GR[x];right=x=>x===f.k}
+ else{o=opts(f,4);right=x=>x===f;
+  q=kind==='s2n'?`<div class="fbig">${FL(f.id)}</div><p class="qq">Что обозначает этот знак?</p>`:`<p class="qq">Где знак «${f.n}»?</p>`;
+  lab=x=>kind==='s2n'?x.n:FL(x.id)}
+ const fl=kind==='n2s';
+ return {html:q+`<div class="opts ${fl?'fl':''}">${o.map((x,i)=>`<button class="opt" data-i="${i}">${lab(x)}</button>`).join('')}</div><div id="fb"></div>`,
+ bind(){document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const x=o[+b.dataset.i],ok=right(x);
+  document.querySelector('.box').classList.add('flipped');
+  document.querySelectorAll('.opt').forEach(z=>{z.disabled=true;if(right(o[+z.dataset.i]))z.classList.add('right')});
+  if(!ok)b.classList.add('wrong');
+  document.querySelectorAll('.opt').forEach(z=>{if(z!==b&&!right(o[+z.dataset.i]))z.classList.add('off')});
+  const why=kind==='grp'?`<b>${f.n}</b>: ${gb(f.k)}. ${GRULE[f.k]}`:`Это <b>${f.n.toLowerCase()}</b>. ${f.d}${memBox(f)}`;
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b class="t">${ok?'Верно!':'Не совсем.'}</b>${ok&&kind!=='grp'?'':why}</div>`;
+  done(ok)})}}
+}
+function quiz(kind){
+ const f=pick(F,last);last=f;
+ const T={s2n:['Знак → название','Смотришь на знак, выбираешь, что он обозначает.'],n2s:['Название → знак','Читаешь название, находишь нужный знак.'],grp:['Какая группа?','Линейный, площадной или точечный?']}[kind];
+ const a=ask(kind,f,ok=>{bump(f.id,ok);streak=ok?streak+1:0;$('sk').textContent=streak?'🔥 Подряд: '+streak:'';
+  const n=document.createElement('div');n.className='ctl';n.innerHTML='<button class="btn pri" id="nx">Дальше →</button>';$('fb').appendChild(n);$('nx').onclick=()=>quiz(kind);$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest',behavior:'smooth'})});
+ $('main').innerHTML=`<h2>${T[0]}</h2><p class="lead">${T[1]} Похожие знаки стоят рядом, так что смотри внимательно.</p>
+ <div class="box"><div class="qtop"><span id="sk">${streak?'🔥 Подряд: '+streak:''}</span>${dots(f.id)}</div>${a.html}</div>`;a.bind();
+}
+
+/* зачёт: 26 вопросов, по одному на каждый знак */
+function exam(){
+ $('main').innerHTML=`<h2>Зачёт</h2><p class="lead">${N} вопросов, по одному на каждый знак, вперемешку: знак → название, название → знак и группа. Подсказки только после ответа.</p>
+ <div class="box" style="text-align:center"><p class="qq">Готов?</p><button class="btn pri" id="go">Начать зачёт 🗺️</button>${st.best!=null?`<p class="lbl" style="margin-top:14px">Лучший результат: ${st.best} из ${N}</p>`:''}</div>`;
+ $('go').onclick=()=>{const L=shuf(F).map(f=>[f,['s2n','s2n','n2s','n2s','grp'][Math.random()*5|0]]);let i=0,r=0,bad=[];
+  const step=()=>{
+   if(i>=L.length){if(st.best==null||r>st.best)st.best=r;save();
+    $('main').innerHTML=`<h2>Зачёт</h2><div class="box" style="text-align:center"><p class="big">${r} / ${N}</p><p class="qq">${r===N?'Идеально! Зачёт твой 🏆':r>=22?'Отлично! Осталось чуть-чуть.':r>=15?'Хорошо, но повтори ошибки.':'Повтори карточки и попробуй снова.'}</p>
+    ${bad.length?`<p class="lbl">Повтори эти знаки</p><div class="opts fl" style="margin-top:6px">${bad.map(f=>`<div class="opt" style="cursor:default">${FL(f.id)}<span>${f.n}</span></div>`).join('')}</div>`:''}
+    <div class="ctl"><button class="btn pri" id="ag">Ещё раз</button></div></div>`;$('ag').onclick=exam;return}
+   const [f,k]=L[i],a=ask(k,f,ok=>{if(ok)r++;else bad.push(f);bump(f.id,ok);
+    const n=document.createElement('div');n.className='ctl';n.innerHTML=`<button class="btn pri" id="nx">${i<N-1?'Дальше →':'Результат'}</button>`;$('fb').appendChild(n);$('nx').onclick=()=>{i++;step()};$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest',behavior:'smooth'})});
+   $('main').innerHTML=`<h2>Зачёт</h2><div class="box"><div class="qtop"><span>Вопрос ${i+1} из ${N}</span><span>Верно: ${r}</span></div>${a.html}</div>`;a.bind();window.scrollTo(0,0)};
+  step()};
+}
+
+/* шпаргалка: все знаки по группам и похожие рядом */
+let allMode='list';
+function all(){
+ $('main').innerHTML=`<h2>Шпаргалка</h2><p class="lead">Все знаки из памятки. «Похожие» показывают рядом знаки, которые легко перепутать.</p>
+ <ul class="facts"><li>${gb('l')} ${GRULE.l}</li><li>${gb('p')} ${GRULE.p}</li><li>${gb('t')} ${GRULE.t}</li></ul>
+ <div class="seg"><button data-m="list" aria-pressed="${allMode==='list'}">Все знаки</button><button data-m="pairs" aria-pressed="${allMode==='pairs'}">Похожие</button></div><div id="al"></div>`;
+ document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b){allMode=b.dataset.m;all()}};
+ $('al').innerHTML=allMode==='list'?['l','p','t'].map(k=>`<h3 style="margin:16px 0 8px">${GR[k]} знаки</h3><div class="grid">${F.filter(f=>f.k===k).map(f=>`<div class="it"><div>${FL(f.id)}</div><div><h3>${f.n} ${dots(f.id)}</h3><p>${f.d}</p></div><div class="mem">💡 ${f.mem}</div></div>`).join('')}</div>`).join('')
+ :PAIRS.map(([t,ids])=>`<div class="pair"><h3>${t}</h3><div class="pr">${ids.map(id=>{const f=by(id);return`<div>${FL(id)}${f.n}<small>${GW[f.k]}</small></div>`}).join('')}</div></div>`).join('');
+}
+
+prog();go(TABS.some(t=>t[0]===st.tab)?st.tab:'learn');
+}
+</script>
+</body>
+</html>
