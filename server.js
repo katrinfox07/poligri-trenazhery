@@ -94,6 +94,26 @@ http.createServer((req, res) => {
     }
     return res.end(JSON.stringify({ off: J[b] == null ? null : J[b] }));
   }
+  // где на странице стоят задания с аудио (считают браузеры; первый результат запоминается, force=1 переписывает)
+  if (u.pathname === '/api/apos') {
+    res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json');
+    const b = u.searchParams.get('b'), pg = +u.searchParams.get('p');
+    if (!/^[a-z0-9_-]{1,40}$/i.test(b || '') || !(pg >= 1 && pg <= 2000)) { res.statusCode = 400; return res.end('{}'); }
+    const file = path.join(DATA, 'audio', 'pos', b + '.json');
+    let J = {}; try { J = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', c => { body += c; if (body.length > 4000) req.destroy(); });
+      req.on('end', () => {
+        let P; try { P = JSON.parse(body); } catch { res.statusCode = 400; return res.end('{}'); }
+        const ok2 = P && typeof P === 'object' && Object.entries(P).every(([k, v]) => /^\d{1,4}$/.test(k) && Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number' && x >= 0 && x <= 1));
+        if (ok2 && (J[pg] == null || u.searchParams.get('force') === '1')) { J[pg] = P; fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(J)); }
+        res.end(JSON.stringify({ pos: J[pg] || null }));
+      });
+      return;
+    }
+    return res.end(JSON.stringify({ pos: J[pg] || null }));
+  }
   // аудио к учебникам: файлы лежат на томе /data/audio/<набор>/<файл>.mp3, отдаются с Range (перемотка) и CORS
   if (u.pathname.startsWith('/audio-data/')) {
     const m = /^\/audio-data\/([a-z0-9_-]{1,20})\/([0-9]{1,4})\.mp3$/.exec(u.pathname);
