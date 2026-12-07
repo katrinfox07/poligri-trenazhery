@@ -62,5 +62,11 @@ function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.
       b.onclick=function(e){e.stopPropagation();e.preventDefault();var rd=pg.closest('div.reader');if(rd)panel(rd,o.n)};b.onpointerdown=function(e){e.stopPropagation()};pg.appendChild(b)})},function(e){w.textContent='';console.error('ответы ocr',e)})})};
   img.complete&&img.naturalWidth?go():img.addEventListener('load',go,{once:true})}
 function pages(){document.querySelectorAll('div.reader').forEach(function(rd){var t=rd.querySelector('.rd-title');if(!t||!/русск/i.test(t.textContent))return;rd.querySelectorAll('.fp-half .fp-page').forEach(mark)})}
-new MutationObserver(function(){hook();pages()}).observe(document.body,{childList:true,subtree:true});hook();pages();
+
+/* временная диагностика: что за читалка открыта (без содержимого страниц) */
+function beacon(k,o){try{navigator.sendBeacon(BASE+'/api/progress?u=diag&k='+k,new Blob([JSON.stringify(o)],{type:'text/plain'}))}catch(e){}}
+beacon('r',{t:Date.now(),href:location.href,ua:navigator.userAgent});
+var dsent=0;function skel(el,d){if(d>7)return'';var c=el.children,s='<'+el.tagName.toLowerCase()+(el.className&&typeof el.className=='string'?'.'+el.className.trim().replace(/\s+/g,'.'):'')+(el.tagName=='IMG'?' src='+String(el.src).slice(0,80):'')+(el.tagName=='B'||el.tagName=='H2'||el.tagName=='H3'?' "'+el.textContent.slice(0,60)+'"':'')+'>';for(var i=0;i<c.length&&i<6;i++)s+=skel(c[i],d+1);return s+'</>'}
+function dg(){if(dsent>=2)return;var r=document.querySelector('div.reader,[role=dialog],[class*=reader],[class*=Reader]');if(!r)return;var imgs=r.querySelectorAll('img,canvas');if(!imgs.length)return;dsent++;beacon('reader'+dsent,{t:Date.now(),sk:skel(r,0).slice(0,6000),n:imgs.length})}
+new MutationObserver(function(){hook();pages();dg()}).observe(document.body,{childList:true,subtree:true});hook();pages();
 })();

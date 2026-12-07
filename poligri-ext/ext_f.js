@@ -37,7 +37,8 @@ if(!add()){var n=0,t=setInterval(function(){if(add()||++n>50)clearInterval(t)},1
 ;/* Ответы к учебнику русского (только мама и папа): кнопка «🔑 Ответы» в читалке. Код: trenazhery /otvety/r.js */
 (function(){try{
 if(location.pathname!=='/5g')return;
-var el=document.getElementById('data'),role=el&&JSON.parse(el.textContent).role;
+var el=document.getElementById('data'),role=null;try{role=el&&JSON.parse(el.textContent).role}catch(e){}
+try{navigator.sendBeacon('https://trenazhery-production.up.railway.app/api/progress?u=diag&k=ext',new Blob([JSON.stringify({t:Date.now(),d:!!el,r:role||null})],{type:'text/plain'}))}catch(e){}
 if(role!=='m'&&role!=='d')return;
-var s=document.createElement('script');s.src='https://trenazhery-production.up.railway.app/otvety/r.js?v=4';document.head.appendChild(s);
+var s=document.createElement('script');s.src='https://trenazhery-production.up.railway.app/otvety/r.js?v=5';document.head.appendChild(s);
 }catch(e){console.error('ext ответы',e)}})();
