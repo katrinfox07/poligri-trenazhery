@@ -2,6 +2,8 @@
    его собирают браузеры родителей распознаванием страниц (см. r.js). */
 (function(){
 var BASE='https://trenazhery-production.up.railway.app';
+/* аудио к учебнику английского (только /5g) */
+if(location.pathname==='/5g'){var au=document.createElement('script');au.src=BASE+'/audio/a.js?v=1';document.head.appendChild(au)}
 var el=document.getElementById('data'),T;try{T=JSON.parse(el.textContent)}catch(e){return}
 var BOOKS=(T.books||[]).filter(function(b){return b.status=='ready'&&b.pages>0});if(!BOOKS.length)return;
 var IX={},ip=null;
