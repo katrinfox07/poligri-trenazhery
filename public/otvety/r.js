@@ -44,17 +44,29 @@ function hook(){document.querySelectorAll('div.reader').forEach(function(rd){var
 /* кнопки у каждого упражнения: номера упражнений на странице находит распознавание текста (tesseract.js) в браузере, результат кэшируется */
 var TS=BASE+'/otvety/tess/tesseract.min.js',wp=null,Q=Promise.resolve(),busy={};
 css.textContent+='.ot-x{position:absolute;z-index:5;transform:translate(-4px,-105%);font:700 12px system-ui,sans-serif;padding:2px 7px;border-radius:9px;border:0;background:#16a34a;color:#fff;cursor:pointer;box-shadow:0 2px 6px #0004;white-space:nowrap}.ot-x.no{background:#9ca3af}.ot-w{position:absolute;right:6px;top:6px;z-index:5;font:12px system-ui;background:#fff9;border-radius:8px;padding:1px 6px;color:#333}';
-function worker(){return wp||(wp=new Promise(function(ok,no){var s=document.createElement('script');s.src=TS;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).then(function(){return Tesseract.createWorker('eng',1,{workerPath:BASE+'/otvety/tess/worker.min.js',corePath:BASE+'/otvety/tess/',langPath:BASE+'/otvety/tess/'})}))}
+function worker(){return wp||(wp=new Promise(function(ok,no){var s=document.createElement('script');s.src=TS;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).then(function(){return Tesseract.createWorker('eng',1,{workerBlobURL:true,workerPath:BASE+'/otvety/tess/worker.min.js',corePath:BASE+'/otvety/tess/',langPath:BASE+'/otvety/tess/'})}))}
 function key(src){return 'ot-ocr2:'+src.replace(/^https?:\/\/[^\/]+/,'').replace(/\?.*$/,'')}
-function find(img){var k=key(img.src);try{var c=localStorage.getItem(k);if(c)return Promise.resolve(JSON.parse(c))}catch(e){}
+function bookOf(src){var m=/\/b\/([^\/]+)\/(\d+)\.jpg/.exec(src||'');return m?{b:m[1],p:+m[2]}:null}
+/* все номера вида «353.» в начале строки: [[номер, x, y]] в долях страницы; результат уходит в общий указатель упражнений */
+function ocr(src,N){var k='ot-ocr3:'+src.replace(/^https?:\/\/[^\/]+/,'').replace(/\?.*$/,'');try{var c=localStorage.getItem(k);if(c)return Promise.resolve(JSON.parse(c))}catch(e){}
   if(busy[k])return busy[k];
-  return busy[k]=(Q=Q.then(function(){return worker()}).then(function(w){return w.recognize(img.src)}).then(function(r){
-    var W=img.naturalWidth||1,H=img.naturalHeight||1,out=[];
-    (r.data.words||[]).forEach(function(w){var t=(w.text||'').replace(/[,·]/g,'.').trim(),m=/^(\d{3})\.?$/.exec(t);if(!m)return;var n=+m[1],b=w.bbox;
-      if(!D||n<D._min||n>D._max||!D[n])return;if(b.x0>W*0.4||b.y0>H*0.94)return;
-      out.push({n:n,x:b.x0/W,y:b.y0/H})});
-    var seen={};out=out.filter(function(o){if(seen[o.n])return false;return seen[o.n]=1});
-    try{localStorage.setItem(k,JSON.stringify(out))}catch(e){}return out}));}
+  return busy[k]=(Q=Q.then(function(){return worker()}).then(function(w){return new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im)};im.onerror=no;im.src=src}).then(function(im){return w.recognize(im).then(function(r){return[r,im]})})}).then(function(x){
+    var r=x[0],W=x[1].naturalWidth||1,H=x[1].naturalHeight||1,out=[];
+    (r.data.lines||[]).forEach(function(l){var w=(l.words||[])[0];if(!w)return;var m=/^(\d{1,4})[.,]$/.exec((w.text||'').trim());if(!m)return;if(w.bbox.y0>H*0.95)return;out.push([+m[1],w.bbox.x0/W,w.bbox.y0/H])});
+    try{localStorage.setItem(k,JSON.stringify(out))}catch(e){}
+    var bp=bookOf(src);if(bp)try{fetch(BASE+'/api/idx?b='+bp.b+'&p='+bp.p+(N?'&n='+N:''),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(out)})}catch(e){}
+    return out}));}
+function find(img){return ocr(img.src).then(function(L){var seen={};return L.filter(function(e){var n=e[0];if(!D||n<D._min||n>D._max||!D[n]||seen[n])return false;return seen[n]=1}).map(function(e){return{n:e[0],x:e[1],y:e[2]}})})}
+/* фоновый сбор указателя: пока мама или папа на странице класса, распознаём ещё не разобранные страницы учебников */
+var SKIP=/литерат|истор|географ|биолог|англ|english|spotlight|окружающ|музык|изо|технолог/i;
+function indexer(){var el=document.getElementById('data');if(!el)return;var t;try{t=JSON.parse(el.textContent)}catch(e){return}
+  var B=(t.books||[]).filter(function(b){return b.status=='ready'&&b.pages>0&&!SKIP.test(b.title||'')});if(!B.length)return;
+  Promise.all(B.map(function(b){return fetch(BASE+'/idx/'+b.id,{cache:'no-cache'}).then(function(r){return r.json()}).catch(function(){return{}})})).then(function(J){
+    var todo=[];B.forEach(function(b,i){var have=(J[i]&&J[i].p)||{};for(var n=1;n<=b.pages;n++)if(!have[n])todo.push([b,n])});
+    var total=todo.length;if(!total)return;var done=0;
+    function step(){if(!todo.length)return;var x=todo.shift();ocr('/b/'+x[0].id+'/'+x[1]+'.jpg',x[0].pages).then(function(){done++;window.otIdx={done:done,total:total}},function(){}).then(function(){setTimeout(step,300)})}
+    setTimeout(step,4000)})}
+if(/^\/(5g|8g)$/.test(location.pathname))indexer();
 function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.ot==img.src)return;pg.dataset.ot=img.src;
   if(getComputedStyle(pg).position=='static')pg.style.position='relative';
   pg.querySelectorAll('.ot-x,.ot-w').forEach(function(x){x.remove()});

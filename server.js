@@ -43,6 +43,35 @@ http.createServer((req, res) => {
     });
     return;
   }
+  // указатель упражнений в учебниках: номер упражнения -> страница (наполняют браузеры родителей распознаванием страниц)
+  const okb = x => /^[a-z0-9_-]{1,40}$/i.test(x || '');
+  if (u.pathname === '/api/idx' && req.method === 'POST') {
+    const b = u.searchParams.get('b'), pg = +u.searchParams.get('p'), n = +u.searchParams.get('n');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    if (!okb(b) || !(pg >= 1 && pg <= 2000)) { res.statusCode = 400; return res.end('bad'); }
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
+    req.on('end', () => {
+      let L; try { L = JSON.parse(body); } catch { res.statusCode = 400; return res.end('bad json'); }
+      if (!Array.isArray(L)) { res.statusCode = 400; return res.end('bad'); }
+      L = L.filter(e => Array.isArray(e) && e.length === 3 && e.every(v => typeof v === 'number' && isFinite(v))).slice(0, 80).map(e => [Math.round(e[0]), Math.round(e[1] * 1000) / 1000, Math.round(e[2] * 1000) / 1000]);
+      const file = path.join(DATA, 'idx', b + '.json');
+      let J = {}; try { J = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+      J.p = J.p || {}; J.p[pg] = L; if (n >= 1 && n <= 2000) J.n = n;
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file + '.tmp', JSON.stringify(J)); fs.renameSync(file + '.tmp', file);
+      res.end('ok');
+    });
+    return;
+  }
+  if (u.pathname.startsWith('/idx/')) {
+    const b = u.pathname.slice(5);
+    res.setHeader('Access-Control-Allow-Origin', 'https://poligri.up.railway.app');
+    res.setHeader('Cache-Control', 'no-cache'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    if (!okb(b)) { res.statusCode = 404; return res.end('{}'); }
+    fs.readFile(path.join(DATA, 'idx', b + '.json'), (e, x) => res.end(e ? '{}' : x));
+    return;
+  }
   if (u.pathname.startsWith('/otvety-data/')) {
     const f = u.pathname.slice(13);
     res.setHeader('Access-Control-Allow-Origin', 'https://poligri.up.railway.app');
