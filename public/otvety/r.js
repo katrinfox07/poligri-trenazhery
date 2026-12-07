@@ -64,7 +64,9 @@ function indexer(){var el=document.getElementById('data');if(!el)return;var t;tr
   Promise.all(B.map(function(b){return fetch(BASE+'/idx/'+b.id,{cache:'no-cache'}).then(function(r){return r.json()}).catch(function(){return{}})})).then(function(J){
     var todo=[];B.forEach(function(b,i){var have=(J[i]&&J[i].p)||{};for(var n=1;n<=b.pages;n++)if(!have[n])todo.push([b,n])});
     var total=todo.length;if(!total)return;var done=0;
-    function step(){if(!todo.length)return;var x=todo.shift();ocr('/b/'+x[0].id+'/'+x[1]+'.jpg',x[0].pages).then(function(){done++;window.otIdx={done:done,total:total}},function(){}).then(function(){setTimeout(step,300)})}
+    var chip=document.createElement('div');chip.style.cssText='position:fixed;left:10px;bottom:10px;z-index:9999;font:12px system-ui,sans-serif;background:#16a34a;color:#fff;border-radius:10px;padding:4px 10px;box-shadow:0 2px 8px #0003;opacity:.9';document.body.appendChild(chip);
+    function show(){chip.textContent=todo.length?'Собираю указатель упражнений: '+done+' из '+total+' стр. Не закрывайте страницу':'Указатель упражнений готов ✓';if(!todo.length)setTimeout(function(){chip.remove()},5000)}show();
+    function step(){if(!todo.length){show();return}var x=todo.shift();ocr('/b/'+x[0].id+'/'+x[1]+'.jpg',x[0].pages).then(function(){done++},function(){done++}).then(function(){show();setTimeout(step,300)})}
     setTimeout(step,4000)})}
 if(/^\/(5g|8g)$/.test(location.pathname))indexer();
 function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.ot==img.src)return;pg.dataset.ot=img.src;
