@@ -68,7 +68,7 @@ function indexer(){var el=document.getElementById('data');if(!el)return;var t;tr
     function show(){chip.textContent=todo.length?'Собираю указатель упражнений: '+done+' из '+total+' стр. Не закрывайте страницу':'Указатель упражнений готов ✓';if(!todo.length)setTimeout(function(){chip.remove()},5000)}show();
     function step(){if(!todo.length){show();return}var x=todo.shift();ocr('/b/'+x[0].id+'/'+x[1]+'.jpg',x[0].pages).then(function(){done++},function(){done++}).then(function(){show();setTimeout(step,300)})}
     setTimeout(step,4000)})}
-if(/^\/(5g|8g)$/.test(location.pathname))indexer();
+indexer();
 function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.ot==img.src)return;pg.dataset.ot=img.src;
   if(getComputedStyle(pg).position=='static')pg.style.position='relative';
   pg.querySelectorAll('.ot-x,.ot-w').forEach(function(x){x.remove()});

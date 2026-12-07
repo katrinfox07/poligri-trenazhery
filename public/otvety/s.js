@@ -4,6 +4,7 @@
 var BASE='https://trenazhery-production.up.railway.app';
 /* аудио к учебнику английского (только /5g) */
 if(location.pathname==='/5g'){var au=document.createElement('script');au.src=BASE+'/audio/a.js?v=1';document.head.appendChild(au)}
+try{var R0=document.getElementById('data'),r0='';try{r0=JSON.parse(R0.textContent).role||''}catch(e){}(new Image).src=BASE+'/otvety/ping/'+(r0||'none')+location.pathname.replace(/\//g,'_')}catch(e){}
 var el=document.getElementById('data'),T;try{T=JSON.parse(el.textContent)}catch(e){return}
 var BOOKS=(T.books||[]).filter(function(b){return b.status=='ready'&&b.pages>0});if(!BOOKS.length)return;
 var IX={},ip=null;

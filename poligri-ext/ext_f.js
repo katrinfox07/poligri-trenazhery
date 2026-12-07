@@ -36,8 +36,8 @@ if(!add()){var n=0,t=setInterval(function(){if(add()||++n>50)clearInterval(t)},1
 }catch(e){console.error('ext тренажёры',e)}})();
 ;/* Учебники: поиск упражнения по номеру (всем) и ответы к русскому (только мама и папа). Код: trenazhery /otvety/s.js и r.js */
 (function(){try{
-if(!/^\/(5g|8g)$/.test(location.pathname))return;
-var el=document.getElementById('data'),role=null;try{role=el&&JSON.parse(el.textContent).role}catch(e){}
-var add=function(f){var s=document.createElement('script');s.src='https://trenazhery-production.up.railway.app/otvety/'+f;document.head.appendChild(s)};
-add('s.js');if(role==='m'||role==='d')add('r.js');
+var go=function(){try{var el=document.getElementById('data'),role=null;try{role=el&&JSON.parse(el.textContent).role}catch(e){}
+var B='https://trenazhery-production.up.railway.app/otvety/',add=function(f){var s=document.createElement('script');s.src=B+f;document.head.appendChild(s)};
+add('s.js');if(role==='m'||role==='d')add('r.js')}catch(e){console.error('ext учебники',e)}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 }catch(e){console.error('ext учебники',e)}})();
