@@ -59,7 +59,7 @@ http.createServer((req, res) => {
   fs.readFile(f, (e, b) => {
     if (e) { res.statusCode = 404; return res.end('not found'); }
     res.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream');
-    res.setHeader('Cache-Control', f.endsWith('.html') ? 'no-cache' : 'public, max-age=86400');
+    res.setHeader('Cache-Control', f.endsWith('.html') || p.startsWith('/otvety/') ? 'no-cache' : 'public, max-age=86400');
     res.end(b);
   });
 }).listen(process.env.PORT || 8080, () => console.log('trenazhery up'));
