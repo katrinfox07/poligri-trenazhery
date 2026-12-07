@@ -62,4 +62,8 @@ http.createServer((req, res) => {
     res.setHeader('Cache-Control', f.endsWith('.html') || p.startsWith('/otvety/') ? 'no-cache' : 'public, max-age=86400');
     res.end(b);
   });
-}).listen(process.env.PORT || 8080, () => console.log('trenazhery up'));
+}).listen(process.env.PORT || 8080, () => {
+  console.log('trenazhery up');
+  // временно: показать в логах диагностику читалки ответов
+  try { const d = path.join(DATA, 'progress'); fs.readdirSync(d).filter(f => f.startsWith('diag__')).forEach(f => console.log('DIAG', f, fs.readFileSync(path.join(d, f), 'utf8').slice(0, 6000))); } catch (e) { console.log('DIAG none', e.message); }
+});
