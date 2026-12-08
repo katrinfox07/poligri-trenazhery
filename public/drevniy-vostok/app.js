@@ -45,7 +45,7 @@ function mapHTML(o){o=o||{};
   cells+=`<path class="${cls}" data-la="${la}" data-lo="${lo}" d="${pth(cellPts(la,lo))}Z"/>`});
  let names='';
  (o.names||[]).forEach(([la,lo,txt])=>{const [x,y]=P(la+10,lo+10);const ln=txt.split('\n');names+=`<text class="cn" x="${x.toFixed(0)}" y="${(y-(ln.length-1)*8).toFixed(0)}" text-anchor="middle">${ln.map((t,i)=>`<tspan x="${x.toFixed(0)}" dy="${i?16:0}">${t}</tspan>`).join('')}</text>`});
- return `<div class="map ${o.hit?'':'nohit'}" ${o.id?`id="${o.id}"`:''}><img src="img/karta.png" alt="Контурная карта Евразии из проверочной" width="638" height="462"><svg viewBox="0 0 638 462">
+ return `<div class="map ${o.hit?'':'nohit'}" ${o.id?`id="${o.id}"`:''}><img src="img/karta.png" alt="Контурная карта Евразии" width="638" height="462"><svg viewBox="0 0 638 462">
  <defs><pattern id="hy" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(63,125,37,.18)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#3f7d25" stroke-width="2.5"/></pattern>
  <clipPath id="fr"><rect x="6" y="6" width="623" height="449"/></clipPath><pattern id="ha" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(154,106,31,.12)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9a6a1f" stroke-width="1.5"/></pattern></defs>
  <g clip-path="url(#fr)">${cells}${g}</g>${lab}${names}</svg></div>`}
@@ -58,14 +58,14 @@ const APIC=['w_zikkurat','w_konfuc','w_bessm','w_purpur','w_shahmaty','w_konnica
 const apic=x=>{const id=ASAME[x.id]||x.id;return APIC.includes(id)?`<img class="pic" src="img/a/${id}.jpg?v=2" alt="" style="margin-bottom:10px">`:''};
 const legH=x=>{let t=LEG[x.id]||x.x;[...new Set([...x.x.matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]))].forEach(w=>{t=t.replace(new RegExp('(^|[^А-Яа-яЁё])('+w+')(?![А-Яа-яЁё])','g'),'$1<b>$2</b>')});return t};
 function art(x){
- if(x.k==='z')return `<div class="art">${apic(x)}<div class="hint">Задания 7–8: земляк из Новосибирска</div><div class="big">${x.t}</div><div class="hint">${x.y}</div></div>`;
+ if(x.k==='z')return `<div class="art">${apic(x)}<div class="hint">Земляк из Новосибирска</div><div class="big">${x.t}</div><div class="hint">${x.y}</div></div>`;
  if(x.k==='p')return `<div class="art"><img class="pic" src="${x.img}" alt="${x.t}"></div>`;
- if(x.k==='l')return `<div class="art"><div class="quote">${legH(x)}</div><div class="hint">Отрывок из легенды (задание 2)</div></div>`;
- if(x.k==='w')return `<div class="art">${apic(x)}<div class="hint">Слово из задания 3</div><div class="word">${cap(x.t)}</div>${fx(x)}</div>`;
- if(x.k==='e')return `<div class="art">${apic(x)}<div class="hint">Событие из задания 4</div><div class="big">${x.t}</div>${fx(x)}</div>`;
- if(x.k==='n')return `<div class="art">${apic(x)||'<div class="ico" aria-hidden="true">🌾</div>'}<div class="big">Природа → занятия</div><div class="hint">Задание 6: как природа повлияла на занятия жителей</div></div>`;
+ if(x.k==='l')return `<div class="art"><div class="quote">${legH(x)}</div><div class="hint">Отрывок из легенды</div></div>`;
+ if(x.k==='w')return `<div class="art">${apic(x)}<div class="hint">Понятие</div><div class="word">${cap(x.t)}</div>${fx(x)}</div>`;
+ if(x.k==='e')return `<div class="art">${apic(x)}<div class="hint">Событие</div><div class="big">${x.t}</div>${fx(x)}</div>`;
+ if(x.k==='n')return `<div class="art">${apic(x)||'<div class="ico" aria-hidden="true">🌾</div>'}<div class="big">Природа → занятия</div><div class="hint">Как природа повлияла на занятия жителей</div></div>`;
  if(x.k==='m')return `<div class="art" style="width:100%">${mapHTML({mark:showCells(x.c),names:[[...C[x.c].cell,cs(x.c)]]})}<div class="legend"><span>Зелёная штриховка — главная клетка</span>${C[x.c].ok.length?'<span>Жёлтая — тоже засчитают</span>':''}</div></div>`}
-function body(x){if(x.k==='z')return `<div class="word" style="font-size:clamp(24px,4vw,32px)">${x.t}</div><span class="tag">Новосибирск</span><p class="lbl" style="margin-top:12px">Задание 7: кто это</p><div class="def">${x.t} (${x.y}) — ${x.s}.</div><p class="lbl" style="margin-top:12px">Задание 8: чем известен (напиши 2–3 факта)</p><ol class="facts">${x.fa.map(f=>`<li>${f}</li>`).join('')}</ol><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`;const c=C[x.c];
+function body(x){if(x.k==='z')return `<div class="word" style="font-size:clamp(24px,4vw,32px)">${x.t}</div><span class="tag">Новосибирск</span><p class="lbl" style="margin-top:12px">Кто это</p><div class="def">${x.t} (${x.y}) — ${x.s}.</div><p class="lbl" style="margin-top:12px">Чем известен (2–3 факта)</p><ol class="facts">${x.fa.map(f=>`<li>${f}</li>`).join('')}</ol><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`;const c=C[x.c];
  const head=x.k==='w'||x.k==='e'?`<p class="lbl">Тема</p><div class="big">${x.c==='rim'?'Ни одна тема: это Древний Рим':cap(cname(x.c))}</div>${tag(x.c)}`:`<div class="word" style="font-size:clamp(24px,4vw,32px)">${x.k==='n'||x.k==='m'?cname(x.c):cap(x.t)}</div>${tag(x.c)}`;
  const mem=t=>`<div class="mem"><p class="lbl">Запоминалка</p><p>${t}</p></div>`;
  if(x.k==='p'||x.k==='l')return head+`<div class="def">${x.d}</div>`+mem(x.m);
@@ -85,16 +85,16 @@ const optLabel=(c,t)=>t?`${LET[t.indexOf(c)]}) ${cname(c)}`:cap(cname(c));
 /* q: {x, part, html, opts:[{h,ok}], small, map} */
 function makeQ(id){
  const [qid,part]=id.split('|'),x=byId(qid);
- if(x.k==='z'){if(part==='2'){const o=shuf([{h:shuf(x.fa)[0],ok:true},...shuf(x.nf).slice(0,3).map(h=>({h,ok:false}))]);return {x,top:'Задание 8: земляк',html:`Какой факт про <b>${x.ta}</b> верный?`,small:1,opts:o}}
-  const o=shuf([{h:x.s,ok:true},...x.ns.map(h=>({h,ok:false}))]);return {x,top:'Задание 7–8: земляк',html:`Чем известен наш земляк <b>${x.t}</b>?`,small:1,opts:o}}
- if(x.k==='m')return {x,map:1,html:`<b>${cap(cname(x.c))}</b>: нажми на клетку, которую надо заштриховать.`,top:'Задание 5: карта'};
- if(x.k==='n'){const o=shuf([x.c,...NEAR[x.c]]);return {x,top:'Задание 6: природа',html:`Как природа повлияла на занятия жителей? <b>${cname(x.c)}</b>`,small:1,opts:o.map(c=>({h:C[c].ns,ok:c===x.c}))}}
- if(part==='2'&&x.k==='w'){const o=shuf([x,...shuf(I.filter(z=>z.k==='w'&&z!==x)).slice(0,3)]);return {x,top:'Задание 3: объясни слово',html:`Что значит «${x.t}»?`,small:1,opts:o.map(z=>({h:cap(first(z.d)),ok:z===x}))}}
- if(part==='2'&&x.k==='e'){const others=shuf(I.filter(z=>z.k==='e'&&z.c!==x.c)).slice(0,3).map(z=>shuf(z.fa)[0]);const o=shuf([{h:shuf(x.fa)[0],ok:true},...others.map(h=>({h,ok:false}))]);return {x,top:'Задание 4: факты',html:`Какой факт подходит к событию «${x.t}»?`,small:1,opts:o}}
+ if(x.k==='z'){if(part==='2'){const o=shuf([{h:shuf(x.fa)[0],ok:true},...shuf(x.nf).slice(0,3).map(h=>({h,ok:false}))]);return {x,top:'Земляк',html:`Какой факт про <b>${x.ta}</b> верный?`,small:1,opts:o}}
+  const o=shuf([{h:x.s,ok:true},...x.ns.map(h=>({h,ok:false}))]);return {x,top:'Земляк',html:`Чем известен наш земляк <b>${x.t}</b>?`,small:1,opts:o}}
+ if(x.k==='m')return {x,map:1,html:`<b>${cap(cname(x.c))}</b>: нажми на клетку, которую надо заштриховать.`,top:'Карта'};
+ if(x.k==='n'){const o=shuf([x.c,...NEAR[x.c]]);return {x,top:'Природа',html:`Как природа повлияла на занятия жителей? <b>${cname(x.c)}</b>`,small:1,opts:o.map(c=>({h:C[c].ns,ok:c===x.c}))}}
+ if(part==='2'&&x.k==='w'){const o=shuf([x,...shuf(I.filter(z=>z.k==='w'&&z!==x)).slice(0,3)]);return {x,top:'Объясни слово',html:`Что значит «${x.t}»?`,small:1,opts:o.map(z=>({h:cap(first(z.d)),ok:z===x}))}}
+ if(part==='2'&&x.k==='e'){const others=shuf(I.filter(z=>z.k==='e'&&z.c!==x.c)).slice(0,3).map(z=>shuf(z.fa)[0]);const o=shuf([{h:shuf(x.fa)[0],ok:true},...others.map(h=>({h,ok:false}))]);return {x,top:'Факты',html:`Какой факт подходит к событию «${x.t}»?`,small:1,opts:o}}
  const vt=x.v!=null&&V[x.v].t.includes(x.c)?V[x.v].t:null,o=cOpts(x);
  const pr={p:'К какой теме относится эта иллюстрация?',l:'К какой теме относится легенда?',w:`К какой теме относится слово «${x.t}»?`,e:`К какой теме относится событие: «${x.t}»?`}[x.k];
  const pre=x.k==='p'?`<img class="pic" src="${x.img}" alt="" style="max-height:260px;margin-bottom:12px">`:x.k==='l'?`<div class="quote" style="margin-bottom:12px">${legH(x)}</div>`:'';
- return {x,top:{p:'Задание 1: иллюстрация',l:'Задание 2: легенда',w:'Задание 3: слово',e:'Задание 4: событие'}[x.k],html:pre+pr,opts:o.map(c=>({h:optLabel(c,vt),ok:c===x.c}))};
+ return {x,top:{p:'Картинка',l:'Легенда',w:'Слово',e:'Событие'}[x.k],html:pre+pr,opts:o.map(c=>({h:optLabel(c,vt),ok:c===x.c}))};
 }
 /* рисует вопрос в el; done(ok) вызывается после ответа */
 function renderQ(el,q,extraTop,done){
@@ -120,7 +120,7 @@ const explain=x=>{if(x.k==='z')return `<div class="def">${x.t} — ${x.s}.</div>
  return `<div class="def">${x.t}: ${x.d} <b>(${cs(x.c)})</b></div><div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`};
 
 /* ---------- вкладки ---------- */
-function tab(t){if(t!=='learn'&&t!=='rz'&&!st.done.FIN)t='learn';st.tab=t;save();
+function tab(t){if(t==='rz')t='learn';if(t!=='learn'&&t!=='rz'&&!st.done.FIN)t='learn';st.tab=t;save();
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
  ['learn','rz','quiz','exam','map','cards'].forEach(s=>$(s).hidden=s!==t);if(t==='rz')rzr();
  if(t==='learn'&&!L&&!lresume())lmenu();if(t==='quiz'&&!qz)nq();if(t==='exam'&&!EX)estart(0);if(t==='map')mstart();if(t==='cards')cards()}
@@ -136,7 +136,7 @@ const qlist=it=>shuf(it.flatMap(id=>{const x=byId(id);return x.k==='w'&&x.c!=='r
 function lmenu(){L=null;locks();
  const nx=nextL(),all=[...LS,FIN],started=Object.keys(st.done).length>0;
  $('lz').innerHTML=`<div class="qbox" style="max-width:none;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
-  <div><b style="font:700 22px Lora,serif">${nx?(started?'Продолжаем обучение':'Начнём обучение'):'Обучение пройдено!'}</b><p class="hint" style="margin:4px 0 0">${nx?'Дальше: '+nx.t:'Теперь открыты все вкладки: «Проверь себя», пробная проверочная, карта и шпаргалка.'}</p></div>
+  <div><b style="font:700 22px Lora,serif">${nx?(started?'Продолжаем обучение':'Начнём обучение'):'Обучение пройдено!'}</b><p class="hint" style="margin:4px 0 0">${nx?'Дальше: '+nx.t:'Теперь открыты все вкладки: «Проверь себя», большой тест, карта и шпаргалка.'}</p></div>
   <button class="btn pri" id="go" style="font-size:18px;padding:12px 26px">${nx?(started?'Продолжить →':'Начать →'):'Тренироваться →'}</button></div>
  <div class="lessons">${all.map((l,i)=>{const ok=st.done[l.id],cur=l===nx;
   return `<div class="les ${ok?'ok':''} ${cur?'nx':''}" style="${!ok&&!cur?'opacity:.55':''}"><span class="n">${ok?'✓':l===FIN?'★':i+1}</span><span><b>${l.t}${l.c&&C[l.c].star?' <span class="star">★</span>':''}</b><small>${ok?'пройдено':cur?'следующий шаг':'откроется позже'}</small></span></div>`}).join('')}</div>`;
@@ -163,7 +163,7 @@ function lshow(){const {l}=L,n=L.it.length;lsave();
    const tk=++LT;$('lnx').onclick=lshow;if(ok&&!q.map)setTimeout(()=>{if(tk===LT&&$('lnx'))lshow()},900)});
   return}
  if(!L.q.length){st.done[l.id]=1;L=null;lsave();locks();const nx=nextL(),fin=l===FIN;
-  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${fin?'Обучение пройдено!':'Урок пройден!'}</div>${fin?'<p>Теперь открыты все вкладки. Попробуй пробную проверочную!</p>':'<p>Молодец! Следующий урок открылся.</p>'}<div class="ctl" style="justify-content:center">${nx?`<button class="btn pri" id="ln" style="font-size:18px;padding:12px 26px">Дальше: ${nx.t} →</button>`:`<button class="btn pri" id="lq">Пробная проверочная →</button>`}</div></div>`;
+  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${fin?'Обучение пройдено!':'Урок пройден!'}</div>${fin?'<p>Теперь открыты все вкладки. Попробуй большой тест!</p>':'<p>Молодец! Следующий урок открылся.</p>'}<div class="ctl" style="justify-content:center">${nx?`<button class="btn pri" id="ln" style="font-size:18px;padding:12px 26px">Дальше: ${nx.t} →</button>`:`<button class="btn pri" id="lq">Большой тест →</button>`}</div></div>`;
   if(nx)$('ln').onclick=()=>lstart(nx);else $('lq').onclick=()=>tab('exam');top();return}
  const id=L.q[0],q=makeQ(id),done=L.tot-L.q.length;
  $('lz').innerHTML=headBar(l===FIN?l.t:l.t+': повторяем весь урок',`Осталось: ${L.q.length}`,100*done/L.tot)+`<div class="qbox" style="max-width:none" id="lqb"></div>`;
@@ -199,7 +199,7 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
  h+=`<div class="task"><h3>2. Легенда</h3><p class="plain">Прочитай отрывок из легенды и определи, к какой теме он относится.</p>${topics}<div class="quote">${legH(lg)}</div>${letters('leg',E.a2,E.c2,L4(lg.c))}
  ${E.c2?`<p class="res">${E.a2===L4(lg.c)?'Верно!':'Неверно.'} Ответ: ${L4(lg.c)}.</p><div class="mem"><p class="lbl">Подсказка</p><p>${lg.m}</p></div>`:`<div class="ctl"><button class="btn pri" id="ec2" ${E.a2?'':'disabled'}>Проверить</button></div>`}</div>`;
  /* выбор темы */
- h+=`<div class="task"><h3>Выбери одну тему для заданий 3–6</h3>${topicsS}<p class="hint">Выбирай Египет или Китай ★: ты учил задания 3–6 только по ним. Хотя бы одна из этих стран есть в каждом варианте.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
+ h+=`<div class="task"><h3>Выбери одну страну для следующих частей</h3>${topicsS}<p class="hint">Выбирай страну, про которую знаешь больше всего.</p>${letters('topic',E.topic?L4(E.topic):null,0,'')}</div>`;
  if(E.topic){const c=E.topic,tl=`<p class="hint">Выбранная тема: ${L4(c)}) ${cname(c)}</p>`;
   /* 3 */
   const wx=E.w&&byId(E.w);
@@ -238,7 +238,7 @@ function erender(){const E=EX,vr=V[E.v],T=vr.t,L4=c=>LET[T.indexOf(c)];
   h+=`</div>`;
   const fin=E.c1&&E.c2&&E.wm&&E.ec&&E.map&&E.nat&&E.zc;
   if(fin){const pts=[r1===4,E.a2===L4(lg.c),wx.c===c&&E.wm===byId(vr.words.find(id=>byId(id).c===c)).id,ex.c===c&&E.ef.every(i=>E.efopts[i].ok),inCells(c,E.map[0],E.map[1]),E.nat===c,true,E.zf.every(i=>E.zfopts[i].ok)].filter(Boolean).length;
-   h+=`<div class="qbox" style="max-width:none;text-align:center"><div class="word" style="color:${pts>=7?'var(--ok)':'var(--wm)'}">${pts} из 8 заданий</div><p>${pts===8?'Отлично, всё верно!':'Посмотри ошибки выше и попробуй ещё раз или другой вариант.'}</p><div class="ctl" style="justify-content:center"><button class="btn pri" id="eag">Решить этот вариант заново</button></div></div>`}
+   h+=`<div class="qbox" style="max-width:none;text-align:center"><div class="word" style="color:${pts>=7?'var(--ok)':'var(--wm)'}">${pts} из 8 частей</div><p>${pts===8?'Отлично, всё верно!':'Посмотри ошибки выше и попробуй ещё раз или другой тест.'}</p><div class="ctl" style="justify-content:center"><button class="btn pri" id="eag">Пройти этот тест заново</button></div></div>`}
  }
  $('ez').innerHTML=h;
  const z=$('ez');
@@ -465,7 +465,7 @@ const byCiv=k=>ORDER.flatMap(c=>I.filter(x=>x.k===k&&x.c===c)).concat(I.filter(x
 
 const KM=[
 {t:'Картинки',s:'как по картинке понять, какая это страна',steps(){
- const S=[{h:'Как узнавать страну по картинке',b:`<p class="plain">В задании 1 даны четыре картинки, и надо понять, к какой стране каждая относится. Ищи <b>подсказки</b>:</p><ul class="facts"><li><b>одежда и причёски</b>: платок фараона, завитая борода, шапочка императора;</li><li><b>боги</b>: с головами зверей, с множеством рук, крылатые быки;</li><li><b>письмо</b>: иероглифы-картинки, клинышки, буквы, иероглифы столбиком;</li><li><b>из чего сделано</b>: глина, синие изразцы, стекло, бронза, золото.</li></ul><p class="plain">Учимся на похожих картинках из музеев, а не на тех, что в проверочной: так научишься узнавать любую.</p>`}];
+ const S=[{h:'Как узнавать страну по картинке',b:`<p class="plain">Как по картинке понять, к какой стране она относится? Ищи <b>подсказки</b>:</p><ul class="facts"><li><b>одежда и причёски</b>: платок фараона, завитая борода, шапочка императора;</li><li><b>боги</b>: с головами зверей, с множеством рук, крылатые быки;</li><li><b>письмо</b>: иероглифы-картинки, клинышки, буквы, иероглифы столбиком;</li><li><b>из чего сделано</b>: глина, синие изразцы, стекло, бронза, золото.</li></ul><p class="plain">Учимся на фотографиях настоящих музейных предметов: так научишься узнавать любые.</p>`}];
  KG.forEach(([g,...cs0])=>{cs0.forEach(c=>S.push({h:`${g}: ${cname(c)}`,b:civCard(c)}));
   S.push({h:`${g}: проверка`,b:`<p class="plain">Сейчас покажу эти же картинки вперемешку. Вспоминай подсказки.</p>`});
   mix(cs0.flatMap(c=>KC[c].im.map(i=>[i,c]))).forEach(([i,c])=>S.push(imgQ(i[0],i[1],c)))});
@@ -477,21 +477,21 @@ const KM=[
  mix(ORDER).forEach(c=>S.push(imgQ(KC[c].te[0],KC[c].te[1],c)));
  return S}},
 {t:'Тексты',s:'как по тексту узнать, о какой стране речь',steps(){
- const S=[{h:'Как узнавать страну по тексту',b:`<p class="plain">В задании 2 дан отрывок из легенды. Ищи в нём <b>имена богов, царей и героев, названия городов и рек</b>. Одного такого слова хватает, чтобы узнать страну.</p>
+ const S=[{h:'Как узнавать страну по тексту',b:`<p class="plain">Как по отрывку из легенды или летописи понять, о какой стране речь? Ищи в нём <b>имена богов, царей и героев, названия городов и рек</b>. Одного такого слова хватает, чтобы узнать страну.</p>
  <table class="rzt">${[...ORDER,'rim'].map(c=>`<tr><th>${c==='rim'?'Ловушка':cs(c)}</th><td>${KSIG[c]}</td></tr>`).join('')}</table>`}];
- ['l_osiris','l_marduk','l_vishnu'].forEach(id=>{S.push({h:'Легенда из проверочной',b:lv(byId(id))});S.push({mq:id})});
+ ['l_osiris','l_marduk','l_vishnu'].forEach(id=>{S.push({h:'Легенда',b:lv(byId(id))});S.push({mq:id})});
  S.push({h:'Тренируемся на других текстах',b:'<p class="plain">Дальше — короткие отрывки обо всех странах. Найди слово-подсказку.</p>'});
  mix(KT).forEach(([t,c,why])=>S.push(cq('Тексты',`<div class="quote" style="margin-bottom:12px">${t}</div>О какой цивилизации этот текст?`,c,`<p class="plain">${why}</p>`)));
  return S}},
 {t:'Понятия',s:'что значит каждое слово и почему оно из этой страны',steps(){
- const S=[{h:'Как понять, к какой стране относится слово',b:`<p class="plain">В задании 3 надо выбрать слово, которое относится к теме, и <b>объяснить его</b>. Не зубри — пойми, <b>что это</b>:</p><ul class="facts"><li><b>бог</b>? Вспомни, где ему молились (Осирис — Египет, Иштар — Вавилон);</li><li><b>постройка</b>? Из чего и где строили (зиккурат из глины — Междуречье);</li><li><b>учение или религия</b>? Кто его придумал (Конфуций — Китай, Заратуштра — Персия);</li><li><b>изобретение или товар</b>? Кто им торговал (пурпур, алфавит — финикийцы-мореходы);</li><li>слово из <b>Рима</b> (термы) — ловушка, к Востоку не относится.</li></ul>
+ const S=[{h:'Как понять, к какой стране относится слово',b:`<p class="plain">Мало знать, к какой стране относится слово, надо уметь <b>объяснить его</b>. Не зубри — пойми, <b>что это</b>:</p><ul class="facts"><li><b>бог</b>? Вспомни, где ему молились (Осирис — Египет, Иштар — Вавилон);</li><li><b>постройка</b>? Из чего и где строили (зиккурат из глины — Междуречье);</li><li><b>учение или религия</b>? Кто его придумал (Конфуций — Китай, Заратуштра — Персия);</li><li><b>изобретение или товар</b>? Кто им торговал (пурпур, алфавит — финикийцы-мореходы);</li><li>слово из <b>Рима</b> (термы) — ловушка, к Востоку не относится.</li></ul>
  <p class="plain">Сначала каждое слово по странам, потом смешанная проверка.</p>`}];
  byCiv('w').forEach(x=>{S.push({h:'Понятие',b:lv(x)});S.push({mq:x.id})});
- S.push({h:'Объясни слово',b:'<p class="plain">Теперь проверим, помнишь ли ты, <b>что значит</b> каждое слово. Это и надо будет написать в проверочной.</p>'});
+ S.push({h:'Объясни слово',b:'<p class="plain">Теперь проверим, помнишь ли ты, <b>что значит</b> каждое слово. Объяснить слово своими словами — это самое важное.</p>'});
  mix(byCiv('w').filter(x=>x.c!=='rim')).forEach(x=>S.push({mq:x.id+'|2'}));
  return S}},
 {t:'События',s:'где что случилось, и рассказ о трёх событиях',steps(){
- const S=[{h:'Как понять, к какой стране событие',b:`<p class="plain">В задании 4 надо выбрать событие своей темы и рассказать о нём <b>два факта</b>. Ищи в названии события подсказку: <b>имя</b> (Тутмос — фараон, Хаммурапи — царь Вавилона, Кир — царь Персии), <b>место</b> (Персеполь, Урук) или <b>что сделали</b> (пирамида — Египет, стена — Китай, пурпур — Финикия).</p>`}];
+ const S=[{h:'Как понять, к какой стране событие',b:`<p class="plain">Про событие надо понимать, в какой стране оно было, и уметь рассказать о нём <b>два факта</b>. Ищи в названии события подсказку: <b>имя</b> (Тутмос — фараон, Хаммурапи — царь Вавилона, Кир — царь Персии), <b>место</b> (Персеполь, Урук) или <b>что сделали</b> (пирамида — Египет, стена — Китай, пурпур — Финикия).</p>`}];
  byCiv('e').forEach(x=>{S.push({h:'Событие',b:lv(x)});S.push({mq:x.id})});
  S.push({h:'Учимся рассказывать',b:`<p class="plain">Теперь три события, о которых нужно уметь рассказать: <b>проповедь Сиддхартхи Гаутамы</b>, <b>походы фараона Тутмоса III</b> и <b>издание законов царя Хаммурапи</b>. Для каждого — два факта-образца, выбор верных фактов и рассказ своими словами.</p>`});
  KE.forEach(e=>{const x=byId(e.id);
@@ -504,15 +504,15 @@ const KM=[
 {t:'Карта',s:'где находятся все девять стран',steps(){
  const g={};ORDER.forEach(c=>{const k=C[c].cell.join(',');(g[k]=g[k]||[]).push(cs(c))});
  const S=[{h:'Как читать контурную карту',b:`${mapHTML({mark:ORDER.map(c=>[...C[c].cell,'show']),names:Object.entries(g).map(([k,v])=>[...k.split(',').map(Number),v.join('\n')])})}
- <p class="plain" style="margin-top:12px">В задании 5 надо заштриховать <b>одну клетку</b> между линиями. Ориентиры: <b>Средиземное море</b> слева, под ним Африка; <b>Персидский залив</b> посередине, в него впадают Тигр и Евфрат; полуостров-треугольник <b>Индостан</b>; справа <b>Китай</b> с реками Хуанхэ и Янцзы.</p>
+ <p class="plain" style="margin-top:12px">На контурной карте страну отмечают, штрихуя <b>одну клетку</b> между линиями. Ориентиры: <b>Средиземное море</b> слева, под ним Африка; <b>Персидский залив</b> посередине, в него впадают Тигр и Евфрат; полуостров-треугольник <b>Индостан</b>; справа <b>Китай</b> с реками Хуанхэ и Янцзы.</p>
  <div class="mem"><p class="lbl">Главное</p><p>Все страны лежат в одной полоске — между параллелями 20° и 40° с. ш. Столбики слева направо: 1-й — Египет, Финикия, Палестина; 2-й — Шумер, Вавилония, Ассирия, Персия; 3-й — Индия; 4-й пустой (горы); 5-й — Китай.</p></div>`}];
  ORDER.forEach(c=>S.push({h:'Где находится',b:lv(byId('m_'+c))}));
  [['Нил','eg'],['Тигр и Евфрат, юг (у Персидского залива), город Ур','sh'],['Тигр, север Междуречья, город Ниневия','as'],['Евфрат, город Вавилон','vv'],['Восточный берег Средиземного моря, горы с кедрами','fn'],['Иордан, город Иерусалим','pl'],['Плоскогорье к востоку от Междуречья (сейчас Иран)','ps'],['Инд и Ганг','in'],['Хуанхэ и Янцзы','kt']].forEach(([r,c])=>S.push(cq('Карта: реки и места',`Где жили люди этой цивилизации: <b>${r}</b>?`,c,`<p class="plain">${cap(cname(c))}: ${C[c].w}.</p>`)));
- S.push({h:'Найди на карте',b:'<p class="plain">Теперь сам штрихуй клетки — как на проверочной.</p>'});
+ S.push({h:'Найди на карте',b:'<p class="plain">Теперь сам штрихуй клетки на контурной карте.</p>'});
  mix(ORDER).forEach(c=>S.push({mq:'m_'+c}));
  return S}},
 {t:'Природа и занятия',s:'Индия, Египет, Вавилония: почему жили именно так',steps(){
- const S=[{h:'Как отвечать на задание 6',b:`<p class="plain">Вопрос: <b>как природно-климатические условия повлияли на занятия жителей?</b> Отвечай цепочкой:</p><div class="def">какая природа (реки, климат, горы, чего нет) → <b>поэтому</b> чем занимались</div><p class="plain">Например: «Дождей мало, но река разливается и оставляет ил → <b>поэтому</b> занимались земледелием и рыли каналы».</p>`}];
+ const S=[{h:'Как отвечать на вопрос о природе',b:`<p class="plain">Вопрос: <b>как природно-климатические условия повлияли на занятия жителей?</b> Отвечай цепочкой:</p><div class="def">какая природа (реки, климат, горы, чего нет) → <b>поэтому</b> чем занимались</div><p class="plain">Например: «Дождей мало, но река разливается и оставляет ил → <b>поэтому</b> занимались земледелием и рыли каналы».</p>`}];
  ['eg','in','vv'].forEach(c=>{const k=KN[c];S.push({h:cname(c)+': природа → занятия',b:lv(byId('n_'+c))});
   k.q.forEach(([q,a,no])=>S.push(tq('Природа: '+cs(c),q,a,no,`<div class="def">${k.a}</div>`)));
   S.push({h:cname(c)+': готовый ответ',b:`<p class="plain">Вот так можно написать ответ. Заметь: сначала природа, потом «поэтому» и занятия.</p><div class="def">${k.a}</div>`});
@@ -523,7 +523,7 @@ const KM=[
 {t:'Покрышкин',s:'земляк: его вклад в историю города, страны и мира',steps(){
  const z=byId('z_pokr');
  const S=[{h:'Александр Иванович Покрышкин (1913–1985)',b:`<figure style="margin:0 auto 12px;max-width:280px"><img class="pic" src="${W('dv_pokr')}" alt="Покрышкин" onerror="this.style.display='none'"></figure>
- <p class="plain">Задание 7–8: назвать земляка и рассказать, <b>каков его вклад</b> в развитие региона, страны или мира.</p>${KP.a.map(t=>`<div class="def">${t}</div>`).join('')}<div class="mem"><p class="lbl">Запоминалка</p><p>${z.m}</p></div>`}];
+ <p class="plain">Наш земляк. Надо уметь рассказать, <b>каков его вклад</b> в развитие нашего города, страны и мира.</p>${KP.a.map(t=>`<div class="def">${t}</div>`).join('')}<div class="mem"><p class="lbl">Запоминалка</p><p>${z.m}</p></div>`}];
  KP.q.forEach(([q,a,no])=>S.push(tq('Покрышкин',q,a,no,`${KP.a.map(t=>`<p class="plain">${t}</p>`).join('')}`)));
  S.push({mq:'z_pokr'},{mq:'z_pokr|2'});
  S.push({h:'Готовый ответ',b:`<div class="def">${KP.ans}</div>`});
@@ -550,8 +550,8 @@ function kresume(){const c=st.kc;if(!c||!KM[c.m])return false;K={m:c.m,i:c.i,x:c
 function kshow(){const S=kSteps(K.m),n=S.length+K.x.length;ksave();
  if(K.i>=n){st.kd=st.kd||{};st.kd[K.m]=1;const m=K.m;K=null;ksave();
   if(kNext()<0){st.done.FIN=1;save()}locks();const nx=kNext();
-  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${nx<0?'Обучение пройдено!':'Раздел «'+KM[m].t+'» пройден!'}</div><p>${nx<0?'Теперь открыты все вкладки. Попробуй пробную проверочную!':'Молодец! Следующий раздел: '+KM[nx].t+'.'}</p>
-   <div class="ctl" style="justify-content:center">${nx<0?'<button class="btn pri" id="kq">Пробная проверочная →</button>':'<button class="btn pri" id="kn" style="font-size:18px;padding:12px 26px">Дальше →</button>'}<button class="btn" id="km">К списку разделов</button></div></div>`;
+  $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${nx<0?'Обучение пройдено!':'Раздел «'+KM[m].t+'» пройден!'}</div><p>${nx<0?'Теперь открыты все вкладки. Попробуй большой тест!':'Молодец! Следующий раздел: '+KM[nx].t+'.'}</p>
+   <div class="ctl" style="justify-content:center">${nx<0?'<button class="btn pri" id="kq">Большой тест →</button>':'<button class="btn pri" id="kn" style="font-size:18px;padding:12px 26px">Дальше →</button>'}<button class="btn" id="km">К списку разделов</button></div></div>`;
   if($('kq'))$('kq').onclick=()=>tab('exam');if($('kn'))$('kn').onclick=()=>kstart(nx);$('km').onclick=kmenu;top();return}
  const idx=K.i<S.length?K.i:K.x[K.i-S.length],s=S[idx],rep=K.i>=S.length;
  const head=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${K.m+1}. ${KM[K.m].t}</b><span>${rep?'Исправляем ошибки':`Шаг ${K.i+1} из ${S.length}`} · <a href="#" id="kmn">все разделы</a></span></div><div class="bar"><i style="width:${100*K.i/n}%"></i></div>`;
@@ -566,7 +566,7 @@ function kshow(){const S=kSteps(K.m),n=S.length+K.x.length;ksave();
  if(s.q){const q=Object.assign({},s.q,{opts:shuf(s.q.opts)});renderQ(el,q,'',(ok,fb)=>{if(!ok)wrong();
    $(fb).insertAdjacentHTML('beforeend',`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Вопрос вернётся в конце раздела.'}</p>${ok?'':s.ex||''}`);nextBtn(fb,ok)});return}
  if(s.multi){const o=shuf([...s.multi.y.map(h=>({h,ok:true})),...s.multi.n.map(h=>({h,ok:false}))]);
-  el.innerHTML=`<div class="qtop"><span>Задание 4: факты</span><span>можно выбрать несколько</span></div><div class="qq">${s.multi.h}</div><div class="opts">${o.map((x,i)=>`<button class="opt sm" data-i="${i}" aria-pressed="false">${x.h}</button>`).join('')}</div><div class="ctl"><button class="btn pri" id="kch">Проверить</button></div><div class="fb" id="kfb"></div>`;
+  el.innerHTML=`<div class="qtop"><span>Факты</span><span>можно выбрать несколько</span></div><div class="qq">${s.multi.h}</div><div class="opts">${o.map((x,i)=>`<button class="opt sm" data-i="${i}" aria-pressed="false">${x.h}</button>`).join('')}</div><div class="ctl"><button class="btn pri" id="kch">Проверить</button></div><div class="fb" id="kfb"></div>`;
   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.d)return;const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);b.classList.toggle('sel',p)});
   $('kch').onclick=()=>{let ok=true;el.querySelectorAll('.opt').forEach((b,i)=>{b.dataset.d=1;const p=b.getAttribute('aria-pressed')==='true';b.classList.remove('sel');if(o[i].ok)b.classList.add('y');else if(p)b.classList.add('n');if(p!==o[i].ok)ok=false});$('kch').remove();if(!ok)wrong();
    $('kfb').innerHTML=`<p class="msg ${ok?'y':'n'}">${ok?'Верно! Все факты найдены.':'Не совсем. Зелёные — верные факты, красные — неверные.'}</p>${ok?'':s.ex}`;nextBtn('kfb',false)};return}
