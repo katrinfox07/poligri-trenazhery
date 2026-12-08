@@ -160,7 +160,7 @@ function lshow(){const {l}=L,n=L.it.length;lsave();
   $('lz').innerHTML=headBar(l.t,`Шаг ${L.i+1} из ${n}: проверка`,100*(L.i+.5)/n)+`<div class="qbox" style="max-width:none" id="lqb"></div>`;
   renderQ($('lqb'),q,'',(ok,fb)=>{bump(q.x.id,ok);L.aq.shift();if(!ok)L.aq.push(id);lsave();
    $(fb).insertAdjacentHTML('beforeend',`${q.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай ещё раз и ответь снова.'}</p>`}${ok||q.map?'':(q.x.k==='p'||q.x.k==='l'?`<div class="lv" style="padding:14px">${art(q.x)}<div>${explain(q.x)}</div></div>`:explain(q.x))}<div class="ctl"><button class="btn pri" id="lnx">Дальше</button></div>`);
-   const tk=++LT;$('lnx').onclick=lshow;if(ok&&!q.map)setTimeout(()=>{if(tk===LT&&$('lnx'))lshow()},900)});
+   const tk=++LT;$('lnx').onclick=lshow;});
   return}
  if(!L.q.length){st.done[l.id]=1;L=null;lsave();locks();const nx=nextL(),fin=l===FIN;
   $('lz').innerHTML=`<div class="qbox" style="text-align:center;max-width:none"><div class="word" style="color:var(--ok)">${fin?'Обучение пройдено!':'Урок пройден!'}</div>${fin?'<p>Теперь открыты все вкладки. Попробуй большой тест!</p>':'<p>Молодец! Следующий урок открылся.</p>'}<div class="ctl" style="justify-content:center">${nx?`<button class="btn pri" id="ln" style="font-size:18px;padding:12px 26px">Дальше: ${nx.t} →</button>`:`<button class="btn pri" id="lq">Большой тест →</button>`}</div></div>`;
@@ -169,7 +169,7 @@ function lshow(){const {l}=L,n=L.it.length;lsave();
  $('lz').innerHTML=headBar(l===FIN?l.t:l.t+': повторяем весь урок',`Осталось: ${L.q.length}`,100*done/L.tot)+`<div class="qbox" style="max-width:none" id="lqb"></div>`;
  renderQ($('lqb'),q,'',(ok,fb)=>{bump(q.x.id,ok);L.q.shift();if(ok)L.ok++;else L.q.push(id);lsave();
   $(fb).insertAdjacentHTML('beforeend',`${q.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай ещё раз, этот вопрос вернётся в конце.'}</p>`}${ok||q.map?'':(q.x.k==='p'||q.x.k==='l'?`<div class="lv" style="padding:14px">${art(q.x)}<div>${explain(q.x)}</div></div>`:explain(q.x))}<div class="ctl"><button class="btn pri" id="lnx">Дальше</button></div>`);
-  const tk=++LT;$('lnx').onclick=lshow;if(ok&&!q.map)setTimeout(()=>{if(tk===LT&&$('lnx'))lshow()},900)});
+  const tk=++LT;$('lnx').onclick=lshow;});
 }
 
 /* ---------- проверь себя ---------- */
@@ -586,21 +586,21 @@ function kshow(){const S=kSteps(K.m),n=S.length+K.x.length;ksave();
   if($('kq'))$('kq').onclick=()=>tab('exam');if($('kn'))$('kn').onclick=()=>kstart(nx);$('km').onclick=kmenu;top();return}
  const idx=K.i<S.length?K.i:K.x[K.i-S.length],s=S[idx],rep=K.i>=S.length;
  const head=`<div class="ltop"><b style="color:var(--ink);font-size:18px">${K.m+1}. ${KM[K.m].t}</b><span>${rep?'Исправляем ошибки':`Шаг ${K.i+1} из ${S.length}`} · <a href="#" id="kmn">все разделы</a></span></div><div class="bar"><i style="width:${100*K.i/n}%"></i></div>`;
- const nextBtn=(fb,auto)=>{$(fb).insertAdjacentHTML('beforeend','<div class="ctl"><button class="btn pri" id="knx">Дальше →</button></div>');const tk=++LT;$('knx').onclick=()=>{K.i++;kshow()};if(auto)setTimeout(()=>{if(tk===LT&&$('knx')){K.i++;kshow()}},900)};
+ const nextBtn=(fb,auto)=>{$(fb).insertAdjacentHTML('beforeend','<div class="ctl"><button class="btn pri" id="knx">Дальше →</button></div>');const tk=++LT;$('knx').onclick=()=>{K.i++;kshow()};};
  const wrong=()=>K.x.push(idx);
  const bindMenu=()=>{$('kmn').onclick=e=>{e.preventDefault();ksave();kmenu()}};
  if(s.b!=null){$('lz').innerHTML=head+`<div class="qbox" style="max-width:none"><h3 style="margin-top:0">${s.h}</h3>${s.b}<div class="ctl">${K.i?'<button class="btn" id="kpv">← Назад</button>':''}<button class="btn pri" id="knx">Понятно, дальше →</button></div></div>`;
   bindMenu();$('knx').onclick=()=>{K.i++;kshow();top()};if($('kpv'))$('kpv').onclick=()=>{K.i--;kshow();top()};return}
  $('lz').innerHTML=head+'<div class="qbox" style="max-width:none" id="kqb"></div>';bindMenu();const el=$('kqb');
  if(s.mq){const q=makeQ(s.mq);renderQ(el,q,'',(ok,fb)=>{bump(q.x.id,ok);if(!ok)wrong();
-   $(fb).insertAdjacentHTML('beforeend',`${q.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай объяснение — этот вопрос вернётся в конце раздела.'}</p>`}${ok||q.map?'':explain(q.x)}`);nextBtn(fb,ok&&!q.map)});return}
+   $(fb).insertAdjacentHTML('beforeend',`${q.map?'':`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Прочитай объяснение — этот вопрос вернётся в конце раздела.'}</p>`}${q.map?'':explain(q.x)}`);nextBtn(fb,false)});return}
  if(s.q){const q=Object.assign({},s.q,{opts:shuf(s.q.opts)});renderQ(el,q,'',(ok,fb)=>{if(!ok)wrong();
-   $(fb).insertAdjacentHTML('beforeend',`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Вопрос вернётся в конце раздела.'}</p>${ok?'':s.ex||''}`);nextBtn(fb,ok)});return}
+   $(fb).insertAdjacentHTML('beforeend',`<p class="msg ${ok?'y':'n'}">${ok?'Верно!':'Ошибка. Вопрос вернётся в конце раздела.'}</p>${s.ex||''}`);nextBtn(fb,false)});return}
  if(s.multi){const o=shuf([...s.multi.y.map(h=>({h,ok:true})),...s.multi.n.map(h=>({h,ok:false}))]);
   el.innerHTML=`<div class="qtop"><span>Факты</span><span>можно выбрать несколько</span></div><div class="qq">${s.multi.h}</div><div class="opts">${o.map((x,i)=>`<button class="opt sm" data-i="${i}" aria-pressed="false">${x.h}</button>`).join('')}</div><div class="ctl"><button class="btn pri" id="kch">Проверить</button></div><div class="fb" id="kfb"></div>`;
   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.d)return;const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);b.classList.toggle('sel',p)});
   $('kch').onclick=()=>{let ok=true;el.querySelectorAll('.opt').forEach((b,i)=>{b.dataset.d=1;const p=b.getAttribute('aria-pressed')==='true';b.classList.remove('sel');if(o[i].ok)b.classList.add('y');else if(p)b.classList.add('n');if(p!==o[i].ok)ok=false});$('kch').remove();if(!ok)wrong();
-   $('kfb').innerHTML=`<p class="msg ${ok?'y':'n'}">${ok?'Верно! Все факты найдены.':'Не совсем. Зелёные — верные факты, красные — неверные.'}</p>${ok?'':s.ex}`;nextBtn('kfb',false)};return}
+   $('kfb').innerHTML=`<p class="msg ${ok?'y':'n'}">${ok?'Верно! Все факты найдены.':'Не совсем. Зелёные — верные факты, красные — неверные.'}</p>${s.ex}`;nextBtn('kfb',false)};return}
  if(s.write){const sv=(st.kw||{})[K.m+':'+idx]||'';
   el.innerHTML=`<div class="qtop"><span>Пишем ответ</span><span>потом сравни с образцом</span></div><div class="qq">${s.write.h}</div><textarea id="kta" rows="6" style="width:100%;font:16px/1.5 'Nunito Sans',sans-serif;border:1.5px solid var(--ln);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)" placeholder="Пиши здесь…">${sv.replace(/</g,'&lt;')}</textarea><div class="ctl"><button class="btn pri" id="kcmp">Сравнить с образцом</button></div><div class="fb" id="kfb"></div>`;
   $('kcmp').onclick=()=>{st.kw=st.kw||{};st.kw[K.m+':'+idx]=$('kta').value;save();$('kcmp').remove();
