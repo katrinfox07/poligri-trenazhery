@@ -420,8 +420,10 @@ const KS=[
 ['ps','Кони и быки на колоннах','Кони и быки из камня. Две головы смотрят в разные стороны.',['dv_s08a','Бык из дворца в Персеполе'],['dv_s08b','Колонна с быками из Персеполя']],
 ['fn','Стеклянный сосуд с волнами','Стеклянная бутылочка с полосками-волнами, как море.',['dv_s09a','Стеклянная амфора с волнами'],['dv_s09b','Стеклянный флакон с полосками']],
 ['eg','Папирус с Анубисом и мумией','Люди боком, бог с головой собаки-шакала, мумия, буквы-картинки.',['dv_s10a','Папирус Ани: Анубис'],['dv_s10b','«Книга мёртвых»: Анубис у мумии']],
-['kt','Китайские изобретения: всё показывает на юг','Китайцы придумали компас: ложку из магнитного камня, которая показывает на юг. А ещё повозку с человечком, который всегда указывает рукой на юг.',['dv_s11a','Повозка с человечком-«компасом»'],['dv_s11b','Такая же повозка в музее']],
+['kt','Компас-ложка','Ложка из магнитного камня на гладкой пластине. Покрутишь — ручка всегда показывает на юг. Компас придумали в Китае.',['dv_s11c','Древний китайский компас-ложка'],['dv_s11a','Ещё одно китайское изобретение: повозка, человечек на ней всегда показывает на юг']],
 ['vv','Царь перед богом на камне','Чёрный камень: царь стоит перед богом, ниже письмо-клинышки.',['dv_s12a','Царь перед богом Шамашем (табличка)'],['dv_s12b','Вавилонский камень с картинками']]];
+const CIV={eg:['🐫','#c08a1e'],sh:['🏺','#8a5a3b'],vv:['🦁','#2b5fb8'],as:['🏹','#7a4b2a'],fn:['⛵','#7b3fa0'],pl:['📜','#2f7a4f'],ps:['🐎','#b8452b'],in:['🐘','#d06a12'],kt:['🐉','#c0262d']};
+const civBadge=c=>`<span class="civ" style="background:${CIV[c][1]}">${CIV[c][0]} ${cname(c).toUpperCase()}</span>`;
 const KX=[['dv_sh1','Шумерская статуэтка','sh'],['dv_in3','Трёхликий бог','in'],['dv_as2','Охота на львов','as'],['dv_eg1','Маска фараона','eg'],['dv_ps3','Колонна с быками','ps'],['dv_eg2','Папирус с Анубисом','eg'],['dv_vv3','Царь перед богиней на камне','vv']];
 const KG=[['Междуречье','sh','vv','as'],['У Средиземного моря','eg','fn','pl'],['Дальше на восток','ps','in','kt']];
 
@@ -493,7 +495,7 @@ const tq=(top,html,a,no,ex)=>({q:{top,html,small:1,opts:[{h:a,ok:true},...no.map
 const lv=x=>`<div class="lv" style="padding:0;border:0">${art(x)}<div>${body(x)}</div></div>`;
 const civCard=c=>{const k=KC[c];return `<div class="cues">${k.cues.map(q=>`<div class="cue"><img src="${W(q[1])}" alt="${q[2]}" loading="lazy" onerror="this.style.visibility='hidden'"><small>${q[2]}</small><b>👀 ${q[0]}</b></div>`).join('')}</div>
  <div class="mem" style="font-size:18px"><p class="lbl">Запоминалка</p><p>${k.mem}</p></div>`};
-const imgQ=(id,cap0,c)=>cq('Картинки',`<img class="pic" src="${W(id)}" alt="" style="max-height:300px;margin-bottom:12px">К какой цивилизации относится эта картинка?`,c,`<p class="plain"><b>${cap0}</b> — ${cname(c)}.</p><div class="mem"><p class="lbl">Запоминалка</p><p>${KC[c].mem}</p></div>`);
+const imgQ=(id,cap0,c)=>cq('Картинки',`<img class="pic" src="${W(id)}" alt="" style="max-height:300px;margin-bottom:12px">К какой цивилизации относится эта картинка?`,c,`<p class="plain">${civBadge(c)}</p><p class="plain"><b>${cap0}</b></p><div class="mem"><p class="lbl">Запоминалка</p><p>${KC[c].mem}</p></div>`);
 const mix=a=>a.map((x,i)=>[x,(i*7+3)%a.length]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);/* одинаковый «перемешанный» порядок при каждом открытии */
 const byCiv=k=>ORDER.flatMap(c=>I.filter(x=>x.k===k&&x.c===c)).concat(I.filter(x=>x.k===k&&x.c==='rim'));
 
@@ -501,7 +503,7 @@ const KM=[
 {t:'Картинки',s:'как по картинке понять, какая это страна',steps(){
  const S=[{h:'Как узнать страну по картинке',b:`<p class="plain" style="font-size:18px">Сейчас будет 12 видов картинок. У каждой есть <b>примета</b> — по ней сразу понятно, какая это страна.</p><p class="plain" style="font-size:18px">Смотри на картинки и читай подсказку с 👀.</p>`}];
  [KS.slice(0,4),KS.slice(4,8),KS.slice(8)].forEach(grp=>{
-  grp.forEach(([c,h,t,a,b])=>S.push({h:h,b:`<div class="pgrid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${fig(a[0],a[1])}${fig(b[0],b[1])}</div><div class="mem" style="font-size:18px"><p class="lbl">Это ${cname(c)}</p><p>👀 ${t}</p></div>`}));
+  grp.forEach(([c,h,t,a,b])=>S.push({h:civBadge(c)+'<span style="display:block;margin-top:10px">'+h+'</span>',b:`<div class="pgrid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${fig(a[0],a[1])}${fig(b[0],b[1])}</div><div class="mem" style="font-size:18px"><p class="lbl">Примета</p><p>👀 ${t}</p></div>`}));
   S.push({h:'Проверка',b:'<p class="plain" style="font-size:18px">Теперь эти картинки вперемешку. Вспоминай приметы!</p>'});
   mix(grp.flatMap(([c,h,t,a,b])=>[[a,c],[b,c]])).forEach(([i,c])=>S.push(imgQ(i[0],i[1],c)))});
  S.push({h:'Не перепутай!',b:`<ul class="facts" style="font-size:18px"><li><b>Лев на картинке?</b> Царь с кудрявой бородой бьёт льва на камне — <b>Ассирия</b>. Юноша голыми руками рвёт пасть льву — <b>Палестина</b> (Самсон из Библии).</li>
