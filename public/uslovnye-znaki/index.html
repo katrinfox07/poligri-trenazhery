@@ -14,7 +14,7 @@ if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('uznaki',JSON.s
 window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=uznaki',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
 </script>
 <style>
-/* Тренажёр «Условные знаки» для Гриши (по памятке, зачёт 08.12.2026). */
+/* Тренажёр «Условные знаки». */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f7f9,#111418);--card:light-dark(#ffffff,#1b2027);--ink:light-dark(#1d2228,#e8ecf1);--mut:light-dark(#5d6672,#9aa5b2);
 --ln:light-dark(#dfe3e8,#2d343d);--ac:light-dark(#2f7d4f,#6fd39a);--acb:light-dark(#e6f4ec,#17301f);
@@ -127,7 +127,7 @@ main{padding-block:10px 24px}main h2,main .lead{display:none}
 <body>
 <header class="top band"><div class="wrap">
  <div class="hd">
-  <div><h1>Условные знаки</h1><p class="sub">26 знаков по памятке · зачёт 8 декабря</p></div>
+  <div><h1>Условные знаки</h1><p class="sub">26 условных знаков</p></div>
   <div class="prog"><svg class="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/><circle id="rg" cx="37" cy="37" r="31" fill="none" stroke="#6fd39a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 37 37)"/></svg>
    <div class="pl"><b id="pn">0</b> из <span id="pt">26</span><br>знаков выучено</div></div>
  </div>
@@ -136,7 +136,7 @@ main{padding-block:10px 24px}main h2,main .lead{display:none}
 <main class="band"><div class="wrap" id="main"></div></main>
 <script>
 {
-/* картинки знаков: из памятки учителя (img/<id>.png) */
+/* картинки знаков (img/<id>.png) */
 const FL=id=>`<img class="flag" src="img/${id}.png" alt="условный знак">`;
 const GR={l:'Линейные',p:'Площадные',t:'Точечные'};
 const GW={l:'линейный',p:'площадной',t:'точечный'};
@@ -198,7 +198,7 @@ function opts(f,n){const sim=shuf(F.filter(x=>x!==f&&x.g===f.g)),rest=shuf(F.fil
 const memBox=f=>`<div class="mem"><p class="lbl">💡 На что похоже</p><p>${f.mem}</p></div>`;
 
 /* ---------- вкладки ---------- */
-const TABS=[['learn','Карточки'],['s2n','Знак → название'],['n2s','Название → знак'],['grp','Какая группа?'],['exam','Зачёт'],['all','Шпаргалка']];
+const TABS=[['learn','Карточки'],['s2n','Знак → название'],['n2s','Название → знак'],['grp','Какая группа?'],['exam','Большой тест'],['all','Шпаргалка']];
 $('tabs').innerHTML=TABS.map(([id,t])=>`<button data-t="${id}" aria-selected="false">${t}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 function go(t){st.tab=t;save();[...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
@@ -249,26 +249,26 @@ function quiz(kind){
  <div class="box"><div class="qtop"><span id="sk">${streak?'🔥 Подряд: '+streak:''}</span>${dots(f.id)}</div>${a.html}</div>`;a.bind();
 }
 
-/* зачёт: 26 вопросов, по одному на каждый знак */
+/* большой тест: 26 вопросов, по одному на каждый знак */
 function exam(){
- $('main').innerHTML=`<h2>Зачёт</h2><p class="lead">${N} вопросов, по одному на каждый знак, вперемешку: знак → название, название → знак и группа. Подсказки только после ответа.</p>
- <div class="box" style="text-align:center"><p class="qq">Готов?</p><button class="btn pri" id="go">Начать зачёт 🗺️</button>${st.best!=null?`<p class="lbl" style="margin-top:14px">Лучший результат: ${st.best} из ${N}</p>`:''}</div>`;
+ $('main').innerHTML=`<h2>Большой тест</h2><p class="lead">${N} вопросов, по одному на каждый знак, вперемешку: знак → название, название → знак и группа. Подсказки только после ответа.</p>
+ <div class="box" style="text-align:center"><p class="qq">Готов?</p><button class="btn pri" id="go">Начать тест 🗺️</button>${st.best!=null?`<p class="lbl" style="margin-top:14px">Лучший результат: ${st.best} из ${N}</p>`:''}</div>`;
  $('go').onclick=()=>{const L=shuf(F).map(f=>[f,['s2n','s2n','n2s','n2s','grp'][Math.random()*5|0]]);let i=0,r=0,bad=[];
   const step=()=>{
    if(i>=L.length){if(st.best==null||r>st.best)st.best=r;save();
-    $('main').innerHTML=`<h2>Зачёт</h2><div class="box" style="text-align:center"><p class="big">${r} / ${N}</p><p class="qq">${r===N?'Идеально! Зачёт твой 🏆':r>=22?'Отлично! Осталось чуть-чуть.':r>=15?'Хорошо, но повтори ошибки.':'Повтори карточки и попробуй снова.'}</p>
+    $('main').innerHTML=`<h2>Большой тест</h2><div class="box" style="text-align:center"><p class="big">${r} / ${N}</p><p class="qq">${r===N?'Идеально! Все знаки твои 🏆':r>=22?'Отлично! Осталось чуть-чуть.':r>=15?'Хорошо, но повтори ошибки.':'Повтори карточки и попробуй снова.'}</p>
     ${bad.length?`<p class="lbl">Повтори эти знаки</p><div class="opts fl" style="margin-top:6px">${bad.map(f=>`<div class="opt" style="cursor:default">${FL(f.id)}<span>${f.n}</span></div>`).join('')}</div>`:''}
     <div class="ctl"><button class="btn pri" id="ag">Ещё раз</button></div></div>`;$('ag').onclick=exam;return}
    const [f,k]=L[i],a=ask(k,f,ok=>{if(ok)r++;else bad.push(f);bump(f.id,ok);
     const n=document.createElement('div');n.className='ctl';n.innerHTML=`<button class="btn pri" id="nx">${i<N-1?'Дальше →':'Результат'}</button>`;$('fb').appendChild(n);$('nx').onclick=()=>{i++;step()};$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest',behavior:'smooth'})});
-   $('main').innerHTML=`<h2>Зачёт</h2><div class="box"><div class="qtop"><span>Вопрос ${i+1} из ${N}</span><span>Верно: ${r}</span></div>${a.html}</div>`;a.bind();window.scrollTo(0,0)};
+   $('main').innerHTML=`<h2>Большой тест</h2><div class="box"><div class="qtop"><span>Вопрос ${i+1} из ${N}</span><span>Верно: ${r}</span></div>${a.html}</div>`;a.bind();window.scrollTo(0,0)};
   step()};
 }
 
 /* шпаргалка: все знаки по группам и похожие рядом */
 let allMode='list';
 function all(){
- $('main').innerHTML=`<h2>Шпаргалка</h2><p class="lead">Все знаки из памятки. «Похожие» показывают рядом знаки, которые легко перепутать.</p>
+ $('main').innerHTML=`<h2>Шпаргалка</h2><p class="lead">Все знаки. «Похожие» показывают рядом знаки, которые легко перепутать.</p>
  <ul class="facts"><li>${gb('l')} ${GRULE.l}</li><li>${gb('p')} ${GRULE.p}</li><li>${gb('t')} ${GRULE.t}</li></ul>
  <div class="seg"><button data-m="list" aria-pressed="${allMode==='list'}">Все знаки</button><button data-m="pairs" aria-pressed="${allMode==='pairs'}">Похожие</button></div><div id="al"></div>`;
  document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b){allMode=b.dataset.m;all()}};
