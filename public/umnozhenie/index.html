@@ -102,6 +102,19 @@ h2{font:400 24px/1.15 "Russo One",system-ui,sans-serif;margin:0 0 4px}
 .res{text-align:center}
 .res .big{font:400 46px/1 "Russo One",sans-serif;margin:8px 0}
 .res ul{text-align:left;display:inline-block;margin:8px 0}
+.stage{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px}
+.stage.done{border-color:var(--ok);background:var(--okb)}
+.stage .ic{font-size:38px;line-height:1;text-align:center}
+.stage h3{margin:0 0 2px;font:400 20px "Russo One",sans-serif}
+.stage p{margin:0 0 6px}
+.stage .rw{display:inline-block;background:var(--mem);color:var(--memi);font-weight:800;border-radius:10px;padding:3px 10px;margin-right:8px}
+.stage .ok{color:var(--ok);font-weight:800}
+.pbar{height:10px;background:var(--ln);border-radius:5px;overflow:hidden;margin:6px 0}
+.pbar i{display:block;height:100%;background:var(--ok)}
+.toast{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.toast div{background:var(--card);border-radius:22px;padding:26px;text-align:center;max-width:420px;animation:pop .4s}
+.toast .big{font:400 30px/1.2 "Russo One",sans-serif;margin:10px 0}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .tip{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:14px}
 .tip h3{margin:0 0 4px;font:400 20px "Russo One",sans-serif;color:var(--ac)}
@@ -126,7 +139,7 @@ main{padding-block:10px 24px}main h2,main .lead{display:none}
       <div class="pl"><b id="pn">0</b> из 36<br>освоено</div></div>
   </div>
   <nav class="tabs" role="tablist">
-    <button data-t="map" aria-selected="true">Карта</button><button data-t="train">Тренировка</button><button data-t="race">Гонка</button><button data-t="blitz">Блиц</button><button data-t="tips">Подсказки</button>
+    <button data-t="map" aria-selected="true">Карта</button><button data-t="train">Тренировка</button><button data-t="race">Гонка</button><button data-t="blitz">Блиц</button><button data-t="ch">Челлендж 🏆</button><button data-t="tips">Подсказки</button>
   </nav>
 </div></header>
 <main class="band"><div class="wrap">
@@ -156,6 +169,11 @@ main{padding-block:10px 24px}main h2,main .lead{display:none}
   <div id="bz"></div>
 </section>
 
+<section id="s-ch" hidden>
+  <h2>Челлендж</h2><p class="lead">Три этапа. За каждый — деньги в ПолиГри Банк.</p>
+  <div id="ch"></div>
+</section>
+
 <section id="s-tips" hidden>
   <h2>Подсказки</h2><p class="lead">Хитрости, как быстро вспомнить ответ.</p>
   <div class="tips" id="tips"></div>
@@ -179,8 +197,18 @@ function rec(a,b,ok,ms,kind){
   if(ok){f.ms=f.ms?Math.round(f.ms*.6+ms*.4):ms;if(ms<lim)f.l=Math.min(5,f.l+1);else if(f.l<2)f.l++;else if(ms>lim*2.5)f.l=Math.max(0,f.l-1)}
   else{f.w++;f.l=Math.max(0,f.l-2)}
   if(ok){const t=today();st.d[t]=(st.d[t]||0)+1}
-  save();
+  save();chCheck();
 }
+/* ---------- челлендж ---------- */
+const RW=[100,150,250],EXQ=6000;
+const CH=()=>st.ch||(st.ch={x:[]});
+const dstr=d=>{const [y,m,dd]=d.split('-');return dd+'.'+String(m).padStart(2,'0')+'.'+y};
+function award(i,title){
+  const c=CH(),k='s'+(i+1);if(c[k])return;c[k]=today();save();
+  const t=el('div','toast',`<div><div style="font-size:60px">🏆</div><div class="big">${title}</div><p>Этап ${i+1} челленджа пройден!<br>Награда: <b>${RW[i]} ₽</b> в ПолиГри Банк.</p><p style="color:var(--mut);font-size:14px">Покажи маме — она зачислит.</p><button class="btn pri">Ура!</button></div>`);
+  t.querySelector('button').onclick=()=>t.remove();document.body.append(t);
+}
+function chCheck(){head();if(mastered()>=36)award(0,'Вся карта зелёная!')}
 function mastered(){return FACTS.filter(([a,b])=>(st.f[fk(a,b)]||{}).l>=4).length}
 function streak(){let n=0;const d=new Date();for(let i=0;i<400;i++){const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(st.d[k])n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
 function head(){const m=mastered();$('#pn').textContent=m;$('#rg').setAttribute('stroke-dasharray',(m/36*100)+' 100')}
@@ -335,6 +363,7 @@ function rcRun(){
     const win=!rd||rd>t,ob=st.rec.best,nb=!ob||t<ob;
     if(nb){st.rec.best=Math.round(t);st.rec.ghost=marks}
     if(R.id!=='gh'&&(!st.rec[R.id]||t<st.rec[R.id]))st.rec[R.id]=Math.round(t);save();head();
+    if(win&&R.id==='b3')setTimeout(()=>award(1,'Турбо побеждён!'),900);
     setTimeout(()=>{$('#rc').innerHTML=`<div class="box res"><div style="font-size:44px">${win?'🏆':'🥈'}</div><div>${win?'Победа! Ты первым пересёк финиш!':`${R.n} оказался быстрее`}</div><div class="big">${fmt(t)}</div>
     <p>${nb?'Новый личный рекорд! Теперь можно гоняться со своим призраком.':'Твой рекорд: '+fmt(ob)}</p><p style="color:var(--mut);font-size:14px">В среднем ${(t/TOT/1000).toFixed(1)} с на пример</p>
     <div class="ctl"><button class="btn pri" id="rca">Ещё заезд</button><button class="btn" id="rcb">Другой соперник</button></div></div>`;$('#rca').onclick=rcRun;$('#rcb').onclick=rcStart},500);
@@ -364,12 +393,45 @@ function bzRun(){
     $('#bza').onclick=bzRun}
 }
 
+function chDraw(){
+  keyH=null;const c=CH(),m=mastered(),xd=[...new Set(c.x||[])],w=$('#ch');
+  const tot=RW.reduce((a,b)=>a+b,0),got=RW.reduce((a,r,i)=>a+(c['s'+(i+1)]?r:0),0);
+  const stg=(i,ic,h,p,body)=>{const d=c['s'+(i+1)];return `<div class="stage${d?' done':''}"><div class="ic">${d?'✅':ic}</div><div><h3>${h}</h3><p>${p}</p>${body}<div><span class="rw">${RW[i]} ₽</span>${d?`<span class="ok">пройдено ${dstr(d)}</span>`:''}</div></div></div>`};
+  w.innerHTML=`<div class="stats"><div class="stat"><b>${got} / ${tot} ₽</b>заработано в челлендже</div></div>`+
+  stg(0,'🟩','Зелёная карта','Сделай все 36 клеток на карте зелёными: отвечай быстро и без ошибок.',`<div class="pbar"><i style="width:${m/36*100}%"></i></div><p style="font-size:14px;color:var(--mut)">Зелёных: ${m} из 36</p>`)+
+  stg(1,'🏎️','Обгони Турбо','Выиграй гонку у Чемпиона Турбо (вкладка «Гонка»).',st.rec.b3?`<p style="font-size:14px;color:var(--mut)">Твоё лучшее время против Турбо: ${fmt(st.rec.b3)}, Турбо едет за ${fmt(2500*24)}</p>`:'')+
+  stg(2,'🎓','Экзамен мастера','Все 36 примеров подряд, без единой ошибки, на каждый не больше 6 секунд. Сдать надо два раза в разные дни — чтобы точно запомнилось надолго.',
+    `<p style="font-size:14px;color:var(--mut)">Сдано: ${xd.length} из 2${xd.length?' ('+xd.map(dstr).join(', ')+')':''}${xd.includes(today())&&!c.s3?'. Сегодня уже сдан — приходи завтра!':''}</p>`+
+    (c.s3?'':c.s1?(xd.includes(today())?'':'<button class="btn pri" id="exgo">Начать экзамен</button>'):'<p style="font-size:14px;font-weight:800">🔒 Откроется, когда карта станет зелёной</p>'));
+  const b=$('#exgo');if(b)b.onclick=exRun;
+}
+function exRun(){
+  const w=$('#ch'),qs=FACTS.slice().sort(()=>Math.random()-.5);let i=0,timer=0,dead=false;
+  stopRun=()=>{dead=true;clearInterval(timer)};
+  w.innerHTML=`<div class="box"><div class="qtop"><span id="exn"></span><span>без ошибок!</span></div><div class="bar"><i id="exb" style="transition:none;background:var(--ok)"></i></div><div class="q"></div><div class="fbk"></div>${padHTML()}</div>`;
+  const box=w.querySelector('.box');wirePad(box);
+  const fail=msg=>{dead=true;clearInterval(timer);keyH=null;setTimeout(()=>{w.innerHTML=`<div class="box res"><div style="font-size:44px">😬</div><div class="big" style="font-size:30px">Не сдан</div><p>${msg}</p><p>Решено подряд: <b>${i}</b> из 36</p><div class="mem" style="text-align:left"><b class="h">Подсказка</b><p>${trick(qs[i][0],qs[i][1])}</p></div><div class="ctl"><button class="btn pri" id="exa">Попробовать снова</button><button class="btn" id="exm">Потренироваться</button></div></div>`;$('#exa').onclick=exRun;$('#exm').onclick=()=>tab('train')},900)};
+  const next=()=>{
+    if(dead)return;
+    if(i>=36){dead=true;keyH=null;const c=CH();c.x=c.x||[];if(!c.x.includes(today()))c.x.push(today());save();const n=new Set(c.x).size;
+      w.innerHTML=`<div class="box res"><div style="font-size:50px">🎓</div><div class="big" style="font-size:30px">Экзамен сдан!</div><p>${n>=2?'Второй раз — таблица умножения выучена!':'Отлично! Осталось сдать ещё раз в другой день.'}</p><div class="ctl"><button class="btn pri" id="exb2">К челленджу</button></div></div>`;
+      $('#exb2').onclick=chDraw;if(n>=2)award(2,'Мастер таблицы умножения!');return}
+    $('#exn').textContent=`Пример ${i+1} из 36`;
+    const q=mkQ(qs[i],false),t0=performance.now();
+    clearInterval(timer);timer=setInterval(()=>{const l=Math.max(0,EXQ-(performance.now()-t0));$('#exb').style.width=(l/EXQ*100)+'%';if(l<=0){keyH=null;const fb=box.querySelector('.fbk');fb.className='fbk no';fb.textContent=`Время вышло: ${q.a} × ${q.b} = ${q.a*q.b}`;fail('Не успел за 6 секунд.')}},50);
+    ask(box,q,(ok,ms)=>{clearInterval(timer);rec(q.a,q.b,ok,ms,q.kind);
+      if(ok&&ms<=EXQ){i++;setTimeout(next,200)}
+      else{const fb=box.querySelector('.fbk');fb.className='fbk no';fb.textContent=`${q.a} × ${q.b} = ${q.a*q.b}`;fail(ok?'Не успел за 6 секунд.':'Ошибка — экзамен надо начать заново.')}});
+  };
+  next();
+}
+
 /* ---------- вкладки ---------- */
 function tab(t){
   keyH=null;stopRun();stopRun=()=>{};
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+t);
-  if(t==='map')drawMap();if(t==='train')trStart();if(t==='race')rcStart();if(t==='blitz')bzStart();if(t==='tips')tips();
+  if(t==='map')drawMap();if(t==='train')trStart();if(t==='race')rcStart();if(t==='blitz')bzStart();if(t==='tips')tips();if(t==='ch')chDraw();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 tab('map');
