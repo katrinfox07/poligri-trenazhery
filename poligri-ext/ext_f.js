@@ -2,7 +2,7 @@
 (function(){try{
 if(location.pathname!=='/5g')return;
 var BASE='https://trenazhery-production.up.railway.app';
-var LIST=[{id:'uslovnye-znaki',title:'Условные знаки',sub:'География: 26 условных знаков по памятке (зачёт 8 декабря): карточки, тесты, группы, зачёт',url:BASE+'/uslovnye-znaki/?u=grisha'},{id:'drevniy-vostok',title:'Древний Восток',sub:'История, проверочная по Древнему Востоку: картинки, легенды, слова, события, карта',url:BASE+'/drevniy-vostok/?u=grisha'},{id:'afiny-sparta',title:'Афины и Спарта',sub:'История, §26–27: понятия, даты, запоминалки',url:BASE+'/afiny-sparta/?u=grisha'},{id:'kart-flagi',title:'Флаги картинга',sub:'Картинг: 14 сигнальных флагов, запоминалки, тесты «флаг → значение» и «значение → флаг»',url:BASE+'/kart-flagi/?u=grisha'}];
+var LIST=[{id:'uslovnye-znaki',title:'Условные знаки',sub:'География: 26 условных знаков: карточки, тесты, группы, большой тест',url:BASE+'/uslovnye-znaki/?u=grisha'},{id:'drevniy-vostok',title:'Древний Восток',sub:'История: картинки, тексты, понятия, события, карта, природа, земляк',url:BASE+'/drevniy-vostok/?u=grisha'},{id:'afiny-sparta',title:'Афины и Спарта',sub:'История, §26–27: понятия, даты, запоминалки',url:BASE+'/afiny-sparta/?u=grisha'},{id:'kart-flagi',title:'Флаги картинга',sub:'Картинг: 14 сигнальных флагов, запоминалки, тесты «флаг → значение» и «значение → флаг»',url:BASE+'/kart-flagi/?u=grisha'}];
 var ID='тренажёры';
 function show(btn,bar){
   [].forEach.call(bar.children,function(b){b.setAttribute('aria-selected',b===btn)});
