@@ -137,6 +137,17 @@ http.createServer((req, res) => {
     });
     return;
   }
+  // картинки из интернета (Викисклад) для тренажёров: список public/<тренажёр>/web.json, файлы в /data/webimg/<id>
+  if (u.pathname.startsWith('/webimg/')) {
+    const m = /^\/webimg\/([a-z0-9_-]{1,32})$/.exec(u.pathname);
+    if (!m) { res.statusCode = 404; return res.end(); }
+    let ix = {}; try { ix = JSON.parse(fs.readFileSync(path.join(DATA, 'webimg', 'index.json'), 'utf8')); } catch {}
+    const e = ix[m[1]];
+    return fs.readFile(path.join(DATA, 'webimg', m[1]), (err, b) => {
+      if (err || !e) { res.statusCode = 404; return res.end(); }
+      res.setHeader('Content-Type', e.mime || 'image/jpeg'); res.setHeader('Cache-Control', 'public, max-age=86400'); res.end(b);
+    });
+  }
   let p = decodeURIComponent(u.pathname);
   if (p === '/') { res.writeHead(302, { Location: '/afiny-sparta/' }); return res.end(); }
   if (p.endsWith('/')) p += 'index.html';
@@ -151,7 +162,7 @@ http.createServer((req, res) => {
   });
 }).listen(process.env.PORT || 8080, () => {
   console.log('trenazhery up');
-  setTimeout(fetchAudio, 3000);
+  setTimeout(() => fetchAudio().catch(e => console.log('audio err ' + e.message)).then(fetchWebImg).catch(e => console.log('webimg err ' + e.message)), 3000);
 });
 
 // разовая докачка аудио к учебникам: список в public/audio/<набор>.json (src + t[].f), качаем только отсутствующие файлы
@@ -179,5 +190,45 @@ async function fetchAudio() {
     }
     let free = '?'; try { const st = fs.statfsSync(DATA); free = Math.round(st.bavail * st.bsize / 1e6); } catch {}
     console.log('audio ' + name + ': have ' + have + ', downloaded ' + got + ', total ' + Math.round(bytes / 1e6) + ' MB, free ' + free + ' MB' + (fail.length ? ', failed: ' + fail.join('; ') : ''));
+  }
+}
+
+// картинки с Викисклада: web.json = [{id, f: точное имя файла или '', q: поисковый запрос}]; качаем, если файла нет или поменялось описание
+async function fetchWebImg() {
+  const dir = path.join(DATA, 'webimg'); fs.mkdirSync(dir, { recursive: true });
+  const ixf = path.join(dir, 'index.json');
+  let ix = {}; try { ix = JSON.parse(fs.readFileSync(ixf, 'utf8')); } catch {}
+  const UA = { 'User-Agent': 'PoligriTrenazhery/1.0 (family study site; node fetch)' };
+  const api = 'https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=800&';
+  const info = pages => Object.values(pages || {}).filter(p => p.imageinfo && p.imageinfo[0] && /^image\//.test(p.imageinfo[0].mime)).sort((a, b) => (a.index || 0) - (b.index || 0));
+  for (const set of fs.readdirSync(ROOT)) {
+    let L; try { L = JSON.parse(fs.readFileSync(path.join(ROOT, set, 'web.json'), 'utf8')); } catch { continue; }
+    let got = 0, have = 0; const fail = [];
+    for (const it of L) {
+      if (!ok(it.id)) continue;
+      const sig = (it.f || '') + '|' + (it.q || '');
+      if (ix[it.id] && ix[it.id].sig === sig && fs.existsSync(path.join(dir, it.id))) { have++; continue; }
+      try {
+        let cand = [];
+        if (it.f) { const r = await fetch(api + 'titles=' + encodeURIComponent('File:' + it.f), { headers: UA }); cand = info((await r.json()).query?.pages); }
+        let alts = [];
+        if (!cand.length && it.q) {
+          const r = await fetch(api + 'generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=' + encodeURIComponent(it.q + ' filetype:bitmap'), { headers: UA });
+          cand = info((await r.json()).query?.pages); alts = cand.slice(1, 5).map(p => p.title.replace(/^File:/, ''));
+        }
+        if (!cand.length) throw new Error('nothing found');
+        const ii = cand[0].imageinfo[0], url = ii.thumburl || ii.url;
+        const r = await fetch(url, { headers: UA });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const b = Buffer.from(await r.arrayBuffer());
+        if (b.length < 2000) throw new Error('short ' + b.length);
+        fs.writeFileSync(path.join(dir, it.id), b);
+        ix[it.id] = { sig, title: cand[0].title, mime: r.headers.get('content-type') || 'image/jpeg', src: ii.descriptionurl || '' };
+        fs.writeFileSync(ixf, JSON.stringify(ix));
+        got++; console.log('webimg ' + it.id + ' = ' + cand[0].title + ' (' + Math.round(b.length / 1024) + ' KB)' + (alts.length ? ' | other: ' + alts.join(' ; ') : ''));
+        await new Promise(z => setTimeout(z, 400));
+      } catch (e) { fail.push(it.id + ' ' + e.message); }
+    }
+    console.log('webimg ' + set + ': have ' + have + ', downloaded ' + got + (fail.length ? ', failed: ' + fail.join('; ') : ''));
   }
 }
