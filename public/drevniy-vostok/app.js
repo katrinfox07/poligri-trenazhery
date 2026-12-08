@@ -487,8 +487,7 @@ const KP={a:['<b>Для Новосибирска:</b> наш земляк, ро�
 const civOpts=c=>c==='rim'?['rim','eg','vv','kt']:[c,...NEAR[c]];
 const cq=(top,html,c,ex)=>({q:{top,html,opts:civOpts(c).map(z=>({h:cap(cname(z)),ok:z===c}))},ex});
 const tq=(top,html,a,no,ex)=>({q:{top,html,small:1,opts:[{h:a,ok:true},...no.map(h=>({h,ok:false}))]},ex});
-const noPic=h=>h.replace(/<img class="pic" src="img\/a\/[^>]*>/g,'');
-const lv=x=>`<div class="lv" style="padding:0;border:0">${noPic(art(x))}<div>${body(x)}</div></div>`;
+const lv=x=>`<div class="lv" style="padding:0;border:0">${art(x)}<div>${body(x)}</div></div>`;
 const civCard=c=>{const k=KC[c];return `<div class="cues">${k.cues.map(q=>`<div class="cue"><img src="${W(q[1])}" alt="${q[2]}" loading="lazy" onerror="this.style.visibility='hidden'"><small>${q[2]}</small><b>👀 ${q[0]}</b></div>`).join('')}</div>
  <div class="mem" style="font-size:18px"><p class="lbl">Запоминалка</p><p>${k.mem}</p></div>`};
 const imgQ=(id,cap0,c,hint)=>cq('Картинки',`<img class="pic" src="${W(id)}" alt="" style="max-height:300px;margin-bottom:12px">К какой цивилизации относится эта картинка?`,c,`<p class="plain">${civBadge(c)}</p><p class="plain"><b>${cap0}</b></p><div class="mem"><p class="lbl">Примета на этой картинке</p><p>👀 ${hint}</p></div>`);
@@ -527,7 +526,7 @@ const KM=[
  byCiv('e').forEach(x=>{S.push({h:'Событие',b:lv(x)});S.push({mq:x.id})});
  S.push({h:'Учимся рассказывать',b:`<p class="plain">Теперь три события, о которых нужно уметь рассказать: <b>проповедь Сиддхартхи Гаутамы</b>, <b>походы фараона Тутмоса III</b> и <b>издание законов царя Хаммурапи</b>. Для каждого — два факта-образца, выбор верных фактов и рассказ своими словами.</p>`});
  KE.forEach(e=>{const x=byId(e.id);
-  S.push({h:x.t+' — '+cname(e.c),b:`<p class="lbl">Факт 1</p><div class="def">${e.a[0]}</div><p class="lbl">Факт 2</p><div class="def">${e.a[1]}</div>${x.m?`<div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`:''}`});
+  S.push({h:x.t+' — '+cname(e.c),b:`${apic(x)}<p class="lbl">Факт 1</p><div class="def">${e.a[0]}</div><p class="lbl">Факт 2</p><div class="def">${e.a[1]}</div>${x.m?`<div class="mem"><p class="lbl">Запоминалка</p><p>${x.m}</p></div>`:''}`});
   S.push({multi:{h:`Отметь <b>все верные</b> факты о событии «${x.t}»`,y:e.y,n:e.n},ex:`<ol class="facts">${e.a.map(f=>`<li>${f}</li>`).join('')}</ol>`});
   S.push({write:{h:`Расскажи о событии «${x.t}»: напиши два факта своими словами`,a:e.a}})});
  S.push({h:'Повторяем факты',b:'<p class="plain">Последняя проверка: какой факт подходит к событию.</p>'});
