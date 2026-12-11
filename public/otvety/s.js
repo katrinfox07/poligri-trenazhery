@@ -2,6 +2,8 @@
    его собирают браузеры родителей распознаванием страниц (см. r.js). */
 (function(){
 var BASE='https://trenazhery-production.up.railway.app';
+/* читалка: свои тексты вместо школьных и оглавление из закладок PDF */
+(function(){var k=document.createElement('script');k.src=BASE+'/otvety/k.js?v=1';document.head.appendChild(k)})();
 /* аудио к учебнику английского (только /5g) */
 if(location.pathname==='/5g'){var au=document.createElement('script');au.src=BASE+'/audio/a.js?v=1';document.head.appendChild(au)}
 try{var R0=document.getElementById('data'),r0='';try{r0=JSON.parse(R0.textContent).role||''}catch(e){}(new Image).src=BASE+'/otvety/ping/'+(r0||'none')+location.pathname.replace(/\//g,'_')}catch(e){}
