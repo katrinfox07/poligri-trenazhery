@@ -162,6 +162,7 @@ http.createServer((req, res) => {
   });
 }).listen(process.env.PORT || 8080, () => {
   console.log('trenazhery up');
+  setTimeout(() => require('./gdz.js').fetchGdz(DATA).catch(e => console.log('gdz err ' + e.message)), 5000);
   setTimeout(() => fetchAudio().catch(e => console.log('audio err ' + e.message)).then(fetchWebImg).catch(e => console.log('webimg err ' + e.message)), 3000);
 });
 
