@@ -79,7 +79,7 @@ function tick(){if(!D)return;var r=rd();if(!r)return;bar(r);
       posFor(id,n,L).then(function(P){if(pg.dataset.au!=id+'/'+n||!P)return;var G={};
         L.forEach(function(t){var q=P[t.f];if(!q)return;var k=q[0].toFixed(2)+','+q[1].toFixed(2);(G[k]=G[k]||{q:q,t:[]}).t.push(t)});
         Object.keys(G).forEach(function(k){var g=G[k],b=document.createElement('div');b.className='au-at';b.style.left=(g.q[0]*100)+'%';b.style.top=(g.q[1]*100)+'%';b.style.transform='translate(calc(-100% - 4px),-50%)';
-          g.t.forEach(function(t){var c=row.querySelector('[data-f="'+t.f+'"]');if(c){c.classList.add('sm');c.dataset.l=/[a-e]$/.test(t.ex)?t.ex.slice(-1):'';b.appendChild(c)}});pg.appendChild(b);var pr=pg.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.left<pr.left+2)b.style.transform='translate('+(-(br.right-br.left)-4+(pr.left+2-br.left))+'px,-50%)'});
+          g.t.forEach(function(t){var c=row.querySelector('[data-f="'+t.f+'"]');if(c){c.classList.add('sm');c.dataset.l=/^Song/.test(t.ex)?'Песня':t.ex;b.appendChild(c)}});pg.appendChild(b);var pr=pg.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.left<pr.left+2)b.style.transform='translate('+(-(br.right-br.left)-4+(pr.left+2-br.left))+'px,-50%)'});
         if(!row.children.length)row.remove();paint()})},function(){})})}
 /* кнопка «🎧 Аудио» в читалке: список всех записей */
 function bar(r){var b=r.querySelector('.rd-bar');if(!b||b.querySelector('.au-b'))return;var im=r.querySelector('.fp-page img'),m=im&&(/\/b\/([^\/]+)\//.exec(im.src||'')||(im.dataset.pp&&/^([^\/]+)\//.exec(im.dataset.pp)));if(!m||!IDS[m[1]])return;var id=m[1];
