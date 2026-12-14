@@ -17,29 +17,64 @@ var css=document.createElement('style');css.textContent=
 '.en-t{border-top:1px solid #8882;padding:12px 0}.en-n{color:#9b59b6;font-size:19px;font-weight:600}.en-q{margin:4px 0 8px}'+
 '.en-a{background:#dbeefa;color:#14324a;border-radius:14px;padding:10px 14px}.en-a .r{color:#0ea5e9;font-size:12px;font-weight:700;letter-spacing:.06em;margin-bottom:4px}.en-a p{margin:.25em 0}.en-a.g .l{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}'+
 '.en-k{position:absolute;z-index:6;right:6px;bottom:6px;font:600 13px/1 system-ui,sans-serif;padding:7px 11px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:#9b59b6e6;box-shadow:0 1px 4px #0005}'+
+'.en-q1{position:absolute;z-index:6;transform:translate(0,calc(-100% - 3px));font:700 12px/1 system-ui,sans-serif;padding:4px 7px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:#9b59b6e6;box-shadow:0 1px 4px #0005;white-space:nowrap}'+
 '.en-s .r{opacity:.6;font-size:12px;font-weight:700;letter-spacing:.06em;margin:10px 0 2px}.en-s p{margin:.3em 0}.en-t.hl{background:#fef9c3;margin:0 -14px;padding:12px 14px}';
 document.head.appendChild(css);
 function E(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function rd(){return document.querySelector('div.reader')}
 function shown(r){var L=[];r.querySelectorAll('.fp-page img').forEach(function(im){var m=/\/b\/([^\/]+)\/(\d+)\.jpg/.exec(im.src||'')||(im.dataset.pp&&/^([^\/]+)\/(\d+)$/.exec(im.dataset.pp));if(m&&IDS[m[1]])L.push({id:m[1],n:+m[2],im:im})});return L}
-function task(n,x){var h='<div class="en-t" data-n="'+E(n)+'"><div class="en-n">'+(/^\d/.test(n)?'№ ':'')+E(n)+'</div>'+(x.q?'<div class="en-q">'+E(x.q)+'</div>':'');
+function task(n,x,p){var h='<div class="en-t" data-p="'+p+'" data-n="'+E(n)+'"><div class="en-n">'+(/^\d/.test(n)?'№ ':'')+E(n)+'</div>'+(x.q?'<div class="en-q">'+E(x.q)+'</div>':'');
   h+='<div class="en-a'+(x.g?' g':'')+'"><div class="r">ОТВЕТ</div><div class="l">'+x.a.map(function(s){return'<p>'+E(s).replace(/\n/g,'<br>')+'</p>'}).join('')+'</div></div>';
   if(x.s&&x.s.length)h+='<div class="en-s"><div class="r">ПОЧЕМУ ТАК</div>'+x.s.map(function(s){return'<p>'+E(s).replace(/\n/g,'<br>')+'</p>'}).join('')+'</div>';
   return h+'</div>'}
+/* где на странице стоят номера заданий (цветные квадратики, как у аудио в audio/a.js): распознаём один раз, храним на сервере /api/apos?b=<книга>-en1 */
+var TS=BASE+'/otvety/tess/tesseract.min.js',wp=null;
+function worker(){return wp||(wp=new Promise(function(ok,no){var s=document.createElement('script');s.src=TS;s.onload=ok;s.onerror=no;document.head.appendChild(s)}).then(function(){return Tesseract.createWorker('eng',1,{workerBlobURL:true,workerPath:BASE+'/otvety/tess/worker.min.js',corePath:BASE+'/otvety/tess/',langPath:BASE+'/otvety/tess/'})}))}
+var wq=Promise.resolve();/* распознавания по очереди, у каждого свои настройки */
+function rec(src,par){var p=wq.then(function(){return worker()}).then(function(w){return w.setParameters(par).then(function(){return w.recognize(src)})});wq=p.catch(function(){});return p}
+function img(id,n){return new Promise(function(ok,no){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=no;im.src='/b/'+id+'/'+n+'.jpg'})}
+function boxes(im){var W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,700/W),w=Math.round(W*s),h=Math.round(H*s),c=document.createElement('canvas');c.width=w;c.height=h;var y=c.getContext('2d');y.drawImage(im,0,0,w,h);var a=y.getImageData(0,0,w,h).data,M=new Uint8Array(w*h),i;
+  for(i=0;i<w*h;i++){var r=a[i*4],g=a[i*4+1],bl=a[i*4+2],mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);M[i]=(mx-mn>60&&mx>100)?1:0}
+  var seen=new Uint8Array(w*h),R=[],st=[];
+  for(i=0;i<w*h;i++){if(!M[i]||seen[i])continue;var x0=w,x1=0,y0=h,y1=0,n=0;st.push(i);seen[i]=1;
+    while(st.length){var j=st.pop(),px=j%w,py=(j/w)|0;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+      if(px>0&&!seen[j-1]&&M[j-1]){seen[j-1]=1;st.push(j-1)}if(px<w-1&&!seen[j+1]&&M[j+1]){seen[j+1]=1;st.push(j+1)}if(j>=w&&!seen[j-w]&&M[j-w]){seen[j-w]=1;st.push(j-w)}if(j+w<w*h&&!seen[j+w]&&M[j+w]){seen[j+w]=1;st.push(j+w)}}
+    var bw=x1-x0+1,bh=y1-y0+1,f=n/(bw*bh);if(bw>=w*.018&&bw<=w*.05&&bh/bw>.75&&bh/bw<1.35&&f>.5&&f<.97)R.push({x0:x0/s,y0:y0/s,x1:(x1+1)/s,y1:(y1+1)/s,f:f})}
+  return R}
+function digit(im,b){var pw=Math.round(b.x1-b.x0),ph=Math.round(b.y1-b.y0),sc=Math.max(1,60/ph),cw=Math.round(pw*sc),ch=Math.round(ph*sc),c=document.createElement('canvas');c.width=cw+40;c.height=ch+40;var y=c.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,c.width,c.height);y.drawImage(im,b.x0,b.y0,pw,ph,20,20,cw,ch);
+  var d=y.getImageData(20,20,cw,ch),a=d.data;for(var i=0;i<a.length;i+=4){var mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]),v=(mx-mn>60)?255:(mx>170?0:255);a[i]=a[i+1]=a[i+2]=v}y.putImageData(d,20,20);
+  return rec(c,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'10'}).then(function(r){var t=(r.data.text||'').trim();return/^\d{1,2}$/.test(t)?+t:null})}
+
+var POS={};
+function posFor(id,n,NS){var k=id+'/'+n;if(POS[k])return POS[k];
+  return POS[k]=fetch(BASE+'/api/apos?b='+id+'-en1&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,NS)}).catch(function(){return locate(id,n,NS)}).catch(function(){return null})}
+function locate(id,n,NS){return img(id,n).then(function(im){var W=im.naturalWidth,H=im.naturalHeight,B=boxes(im);
+  B.forEach(function(b){b.c=(b.x0/W<.5?0:1)});B.sort(function(a,b){return a.c-b.c||a.y0-b.y0});
+  return Promise.all(B.map(function(b){return digit(im,b).then(function(v){b.d=v})})).then(function(){var P={},S=NS.slice().sort(function(a,b){return a-b}),at={};
+    function put(N,b){at[N]=B.indexOf(b);P[N]=[+(b.x0/W).toFixed(4),+(b.y0/H).toFixed(4)]}
+    if(B.length===S.length&&B.every(function(b,i){return b.d==null||b.d===S[i]}))S.forEach(function(N,i){put(N,B[i])});
+    else{S.forEach(function(N){var C=B.filter(function(b){return b.d===N});if(!C.length)return;var i0=at[N-1];var best=C.filter(function(b){return i0==null||B.indexOf(b)>i0})[0]||C[0];put(N,best)});
+      /* не распознанные номера: нераспознанный квадратик между соседними номерами */
+      S.forEach(function(N){if(P[N])return;var lo=-1,hi=B.length;S.forEach(function(M){if(at[M]==null)return;if(M<N&&at[M]>lo)lo=at[M];if(M>N&&at[M]<hi)hi=at[M]});
+        var used={};Object.keys(at).forEach(function(M){used[at[M]]=1});for(var i=lo+1;i<hi;i++)if(!used[i]&&B[i].d==null){put(N,B[i]);break}})}
+    fetch(BASE+'/api/apos?b='+id+'-en1&p='+n,{method:'POST',body:JSON.stringify(P)});return P})})}
 var P=null,pkey='';
-function fill(force,want){if(!P||!P.isConnected)return;var r=rd();if(!r)return;var L=shown(r);if(!L.length)return;
+function fill(force,want,wn){if(!P||!P.isConnected)return;var r=rd();if(!r)return;var L=shown(r);if(!L.length)return;
   Promise.all([data()].concat(L.map(function(x){return off(x.id)}))).then(function(){var ps=L.map(function(x){return x.n-OFF[x.id]}),k=ps.join(',');if(k===pkey&&!force)return;pkey=k;
     var b=P.querySelector('.en-b'),h='';ps.forEach(function(p){var S=D[p];h+='<div class="en-pg" data-p="'+p+'">Стр. '+p+'</div>';if(!S){h+='<p style="opacity:.7">На этой странице заданий с ответами нет.</p>';return}
-      Object.keys(S).forEach(function(n){h+=task(n,S[n])})});b.innerHTML=h;b.scrollTop=0;var w=want!=null&&b.querySelector('.en-pg[data-p="'+want+'"]');if(w)w.scrollIntoView({block:'start'});
+      Object.keys(S).forEach(function(n){h+=task(n,S[n],p)})});b.innerHTML=h;b.scrollTop=0;if(want!=null)focus(want,wn);
   }).catch(function(){P.querySelector('.en-b').innerHTML='<p>Не получилось загрузить ответы.</p>'})}
-function panel(r,p){if(P&&P.isConnected){if(p==null){P.remove();P=null;return}var x=P.querySelector('.en-pg[data-p="'+p+'"]');if(x){x.scrollIntoView({block:'start'});return}P.remove()}P=document.createElement('div');P.className='en-p';
+function focus(p,n){if(!P)return false;P.querySelectorAll('.en-t.hl').forEach(function(e){e.classList.remove('hl')});var x=n!=null?P.querySelector('.en-t[data-p="'+p+'"][data-n="'+n+'"]'):P.querySelector('.en-pg[data-p="'+p+'"]');if(!x)return false;if(n!=null)x.classList.add('hl');x.scrollIntoView({block:'start'});return true}
+function panel(r,p,n){if(P&&P.isConnected){if(p==null){P.remove();P=null;return}if(focus(p,n))return;P.remove()}P=document.createElement('div');P.className='en-p';
   P.innerHTML='<div class="en-h"><b>🔑 Ответы и перевод заданий</b><button type="button" data-x aria-label="Закрыть">✕</button></div><div class="en-b"><p style="opacity:.7">Загружаю…</p></div>';
-  if(getComputedStyle(r).position=='static')r.style.position='relative';r.appendChild(P);P.querySelector('[data-x]').onclick=function(){P.remove();P=null};pkey='';fill(true,p)}
+  if(getComputedStyle(r).position=='static')r.style.position='relative';r.appendChild(P);P.querySelector('[data-x]').onclick=function(){P.remove();P=null};pkey='';fill(true,p,n)}
 function tick(){var r=rd();if(!r){P=null;return}var L=shown(r);if(!L.length)return;
   var bar=r.querySelector('.rd-bar');if(bar&&!bar.querySelector('.en-btn')){var b=document.createElement('button');b.type='button';b.className='btn small en-btn';b.textContent='🔑 Ответы';b.title='Ответы и перевод заданий (видят только родители)';b.onclick=function(e){e.stopPropagation();panel(r)};var z=bar.querySelector('.rd-zoom');z?bar.insertBefore(b,z):bar.appendChild(b);data()}
-  data().then(function(){L.forEach(function(x){var pg=x.im.parentNode,k=x.id+'/'+x.n;if(pg.dataset.en===k)return;pg.dataset.en=k;var o=pg.querySelector('.en-k');if(o)o.remove();
+  data().then(function(){L.forEach(function(x){var pg=x.im.parentNode,k=x.id+'/'+x.n;if(pg.dataset.en===k)return;pg.dataset.en=k;pg.querySelectorAll('.en-k,.en-q1').forEach(function(o){o.remove()});
     off(x.id).then(function(of){if(pg.dataset.en!==k)return;var p=x.n-of;if(!D[p])return;if(getComputedStyle(pg).position=='static')pg.style.position='relative';
-      var c=document.createElement('button');c.type='button';c.className='en-k';c.textContent='🔑 Ответы стр. '+p;c.onclick=function(e){e.stopPropagation();panel(r,p)};pg.appendChild(c)},function(){})})},function(){});
+      var c=document.createElement('button');c.type='button';c.className='en-k';c.textContent='🔑 Ответы стр. '+p;c.onclick=function(e){e.stopPropagation();panel(r,p)};pg.appendChild(c);
+      var NS=Object.keys(D[p]).filter(function(k){return/^\d+$/.test(k)}).map(Number);if(!NS.length)return;
+      posFor(x.id,x.n,NS).then(function(Q){if(pg.dataset.en!==k||!Q)return;Object.keys(Q).forEach(function(N){var q=Q[N],b=document.createElement('button');b.type='button';b.className='en-q1';b.textContent='🔑 Ответ '+N;b.style.left=(q[0]*100)+'%';b.style.top=(q[1]*100)+'%';b.onclick=function(e){e.stopPropagation();panel(r,p,N)};pg.appendChild(b)})})},function(){})})},function(){});
   fill(false)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});tick();
 })();
