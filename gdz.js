@@ -24,8 +24,8 @@ function parse(html) {
 // gdz.top: контрольные задания Spotlight 5 (Ваулина, 2023). Берём «Решение 1» (ответ + перевод, цветом выделен верный вариант), иначе «Решение 3».
 // Формат: { "<печатная стр.>": { "<номер, напр. D (21-30)>": { h: очищенный HTML решения } }, _src, _v, _at }
 const KRS = [{ f: 'kr5-8d36830598900fdb', base: 'https://gdz.top', list: '/5-klass/english/vaulina-kontrolnye-zadaniya/', first: ['07', '08', '09'], v: 1, pref: [1, 3] },
-  // рабочая тетрадь Spotlight 5: Кей выбрала «Решение 4» (короткий ответ с переводом в скобках)
-  { f: 'rt5-32abee797118c0e9', base: 'https://gdz.top', list: '/5-klass/english/vaulina-spotlight-rabochaja-tetrad/', first: [], v: 1, pref: [4, 1, 3] }];
+  // рабочая тетрадь Spotlight 5: Кей выбрала «Решение 1» (ответ с переводом под каждой строкой)
+  { f: 'rt5-32abee797118c0e9', base: 'https://gdz.top', list: '/5-klass/english/vaulina-spotlight-rabochaja-tetrad/', first: [], v: 2, pref: [1, 4, 3] }];
 const KEEP = /^(p|strong|em|b|i|u|br|div|span|table|thead|tbody|tr|td|th|ul|ol|li|sup|sub)$/i;
 function clean(h) {
   h = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|iframe|noscript|svg|img)\b[\s\S]*?(<\/\1>|\/?>)/gi, '');
@@ -59,6 +59,7 @@ async function fetchKr1(DATA, S) {
   const file = path.join(DATA, 'otvety', S.f + '.json');
   let out = {}; try { out = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
   if (out._v === S.v && out._at) return;
+  if (out._v !== S.v) out = {};
   const get = async u => { const r = await fetch(S.base + u, { headers: { 'User-Agent': 'Mozilla/5.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); };
   const idx = await get(S.list);
   let ids = [...new Set([...idx.matchAll(new RegExp(S.list.replace(/\//g, '\\/') + '([0-9][0-9a-z-]*)', 'g'))].map(m => m[1]))];

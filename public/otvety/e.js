@@ -1,7 +1,7 @@
 /* ПолиГри: ответы к учебнику английского 5 класса (Spotlight 5) в читалке на /5g — только мама и папа (грузится из r.js).
    Данные собирает сервер trenazhery (gdz.js) в /otvety-data/en5-465124e8aaa5f78e: { печатная стр.: { номер: {q,a,g,s} } }.
    Контрольные задания (Ваулина, 2023): /otvety-data/kr5-8d36830598900fdb { стр.: { «D (21-30)»: {h: HTML решения с gdz.top} } }.
-   Рабочая тетрадь (2023): /otvety-data/rt5-32abee797118c0e9 — так же, «Решение 4» с gdz.top.
+   Рабочая тетрадь (2023): /otvety-data/rt5-32abee797118c0e9 — так же, «Решение 1» с gdz.top.
    Сдвиг «стр. PDF − печатная» в /api/aoff: для учебника его считает audio/a.js, для контрольных — этот файл (calib). */
 (function(){
 if(location.pathname!=='/5g'||window.__pgEn)return;window.__pgEn=1;
