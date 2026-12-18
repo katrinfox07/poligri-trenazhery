@@ -60,13 +60,15 @@ function plaus(im,B){var W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,700/W
     var dk=0,t=0;for(yy=y0;yy<y1;yy++)for(x=x1+Math.round(bw*.2);x<Math.min(w,x1+bw*6);x++){var q=px(x,yy);t++;if(Math.max(q[0],q[1],q[2])<110)dk++}
     return t>0&&dk/t>.03})}
 /* сдвиг страниц для контрольных: печатные номера внизу страниц (как в audio/a.js) */
-function printed(w,id,n){return img(id,n).then(function(im){var W=im.naturalWidth,H=im.naturalHeight,h=Math.round(H*.07),c=document.createElement('canvas');c.width=W;c.height=h;c.getContext('2d').drawImage(im,0,H-h,W,h,0,0,W,h);
-  return rec(c,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'3'}).then(function(r){var L=(r.data.words||[]).map(function(x){return x.text}).filter(function(s){return/^\d{1,3}$/.test(s)}).map(Number).filter(function(v){return v>=2&&v<=n+20});return L})})}
-function calib(id){var b=IDS[id],np=+b.pages||150,P=[24,30,40,52,66,80,92].filter(function(n){return n<=np});
-  return worker().then(function(w){var votes={},i=0;function next(){if(i>=P.length)return null;var n=P[i++];return printed(w,id,n).then(function(L){L.forEach(function(v){var o=n-v;if(o>=-6&&o<=20)votes[o]=(votes[o]||0)+1});var best=null;Object.keys(votes).forEach(function(o){if(best==null||votes[o]>votes[best])best=o});if(best!=null&&votes[best]>=3)return +best;return next()},function(){return next()})}
-    return next().then(function(o){if(o==null)throw'no';OFF[id]=o;fetch(BASE+'/api/aoff?b='+id+'&off='+o,{method:'POST'});console.log('audio: page offset',o);return o})})}
-
-/* где на странице стоят номера заданий: распознаём страницу один раз, результат храним на сервере (/api/apos) */
+/* Страницы PDF-книг рисует по одной EXT_E; лишние страницы не заказываем: номер страницы читаем с уже открытых в читалке. */
+function printedIm(im,n){var W=im.naturalWidth,H=im.naturalHeight,h=Math.round(H*.07),c=document.createElement('canvas');c.width=W;c.height=h;c.getContext('2d').drawImage(im,0,H-h,W,h,0,0,W,h);
+  return rec(c,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'3'}).then(function(r){return(r.data.words||[]).map(function(x){return x.text}).filter(function(s){return/^\d{1,3}$/.test(s)}).map(Number).filter(function(v){return v>=1&&v<=n+20})})}
+var VOTES={};
+function calib(id){var r=rd(),L=r?shown(r).filter(function(x){return x.id===id&&x.im.complete&&x.im.naturalWidth>0&&!VOTES[id+'/'+x.n]}):[];
+  if(!L.length)return Promise.reject('wait');
+  return L.reduce(function(p,x){return p.then(function(){return printedIm(x.im,x.n).then(function(V){var v=VOTES[id]=VOTES[id]||{};VOTES[id+'/'+x.n]=1;V.forEach(function(q){var o=x.n-q;if(o>=-6&&o<=20)v[o]=(v[o]||0)+1})},function(){})})},Promise.resolve()).then(function(){
+    var v=VOTES[id]||{},best=null;Object.keys(v).forEach(function(o){if(best==null||v[o]>v[best])best=o});if(best==null||v[best]<2)throw'wait';
+    var o=+best;OFF[id]=o;fetch(BASE+'/api/aoff?b='+id+'&off='+o,{method:'POST'});return o})}
 var POS={};
 function posFor(id,n,L){var k=id+'/'+n;if(POS[k])return POS[k];
   return POS[k]=fetch(BASE+'/api/apos?b='+id+'-v3&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,L)}).catch(function(){return locate(id,n,L)})}
@@ -89,7 +91,7 @@ function fill(force,want,wn){if(!P||!P.isConnected)return;var r=rd();if(!r)retur
   var st=IDS[L[0].id].s;Promise.all([data(st)].concat(L.map(function(x){return off(x.id)}))).then(function(){var D=DS[st];var ps=L.map(function(x){return x.n-OFF[x.id]}),k=ps.join(',');if(k===pkey&&!force)return;pkey=k;
     var b=P.querySelector('.en-b'),h='';ps.forEach(function(p){var S=D[p];h+='<div class="en-pg" data-p="'+p+'">Стр. '+p+'</div>';if(!S){h+='<p style="opacity:.7">На этой странице заданий с ответами нет.</p>';return}
       Object.keys(S).forEach(function(n){h+=task(n,S[n],p)})});b.innerHTML=h;b.scrollTop=0;if(want!=null)focus(want,wn);
-  }).catch(function(){P.querySelector('.en-b').innerHTML='<p>Не получилось загрузить ответы.</p>'})}
+  }).catch(function(e){if(P)P.querySelector('.en-b').innerHTML=e==='wait'?'<p style="opacity:.7">Сверяю номера страниц… (дождитесь, пока страница загрузится)</p>':'<p>Не получилось загрузить ответы.</p>'})}
 function focus(p,n){if(!P)return false;P.querySelectorAll('.en-t.hl').forEach(function(e){e.classList.remove('hl')});var x=n!=null?P.querySelector('.en-t[data-p="'+p+'"][data-n="'+n+'"]'):P.querySelector('.en-pg[data-p="'+p+'"]');if(!x)return false;if(n!=null)x.classList.add('hl');x.scrollIntoView({block:'start'});return true}
 function panel(r,p,n){if(P&&P.isConnected){if(p==null){P.remove();P=null;return}if(focus(p,n))return;P.remove()}P=document.createElement('div');P.className='en-p';
   P.innerHTML='<div class="en-h"><b>🔑 Ответы и перевод заданий</b><button type="button" data-x aria-label="Закрыть">✕</button></div><div class="en-b"><p style="opacity:.7">Загружаю…</p></div>';

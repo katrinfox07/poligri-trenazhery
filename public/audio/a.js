@@ -5,7 +5,7 @@
 if(location.pathname!=='/5g'||window.__pgAudio)return;window.__pgAudio=1;
 var BASE='https://trenazhery-production.up.railway.app',SET='sp5';
 var el=document.getElementById('data'),T;try{T=JSON.parse(el.textContent)}catch(e){return}
-var BK=(T.books||[]).filter(function(b){return /англ|english|spotlight/i.test(b.title||'')&&!/тетрад|workbook/i.test(b.title||'')});if(!BK.length)return;
+var BK=(T.books||[]).filter(function(b){return /англ|english|spotlight/i.test(b.title||'')&&!/тетрад|workbook|контрол/i.test(b.title||'')});if(!BK.length)return;
 var IDS={};BK.forEach(function(b){IDS[String(b.id)]=b});
 var D=null,BYP={},OFF={},offp={};
 fetch(BASE+'/audio/'+SET+'.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(J){D=J;J.t.forEach(function(t){(BYP[t.p]=BYP[t.p]||[]).push(t)});tick()}).catch(function(e){console.error('audio list',e)});
