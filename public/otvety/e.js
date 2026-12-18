@@ -7,7 +7,10 @@
 if(location.pathname!=='/5g'||window.__pgEn)return;window.__pgEn=1;
 var BASE='https://trenazhery-production.up.railway.app',SRC={en5:BASE+'/otvety-data/en5-465124e8aaa5f78e',rt5:BASE+'/otvety-data/rt5-32abee797118c0e9',kr5:BASE+'/otvety-data/kr5-8d36830598900fdb'};
 var el=document.getElementById('data'),T;try{T=JSON.parse(el.textContent)}catch(e){return}
-var IDS={};(T.books||[]).forEach(function(b){var t=b.title||'';if(/контрол|test ?booklet/i.test(t)&&!/рус|матем|истор|литер|биол|геогр|алгебр|геом/i.test(t))IDS[String(b.id)]={b:b,s:'kr5',pages:b.pages};else if(/англ|english|spotlight/i.test(t))IDS[String(b.id)]={b:b,s:/тетрад|workbook/i.test(t)?'rt5':'en5',pages:b.pages}});if(!Object.keys(IDS).length)return;
+function kind(t){t=t||'';if(/контрол|test ?booklet/i.test(t)&&!/рус|матем|истор|литер|биол|геогр|алгебр|геом/i.test(t))return'kr5';if(/англ|english|spotlight/i.test(t))return/тетрад|workbook/i.test(t)?'rt5':'en5';return null}
+/* книги из #data (копии Kassa) + загруженные PDF (их нет в #data: узнаём по заголовку открытой читалки) */
+var IDS={};(T.books||[]).forEach(function(b){var k=kind(b.title);if(k)IDS[String(b.id)]={b:b,s:k,pages:b.pages}});
+function learn(r){var t=r.querySelector('.rd-title'),k=t&&kind(t.textContent);if(!k)return;r.querySelectorAll('.fp-page img').forEach(function(im){var m=/\/b\/([^\/]+)\/(\d+)\.jpg/.exec(im.src||'')||(im.dataset.pp&&/^([^\/]+)\/(\d+)$/.exec(im.dataset.pp));if(m&&!IDS[m[1]])IDS[m[1]]={s:k}})}
 var DS={},dps={},OFF={},offp={},GUESS={},CAL={};
 function ofs(id){return OFF[id]!=null?OFF[id]:0}
 function data(st){return dps[st]||(dps[st]=fetch(SRC[st],{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){DS[st]=j;return j}).catch(function(e){delete dps[st];throw e}))}
@@ -98,7 +101,7 @@ function panel(r,p,n){if(P&&P.isConnected){if(p==null){P.remove();P=null;return}
   P.innerHTML='<div class="en-h"><b>🔑 Ответы</b><label style="font-size:14px;opacity:.8">стр. <input class="en-pi" type="number" inputmode="numeric" style="width:64px;font:inherit;padding:5px 7px;border-radius:9px;border:1px solid #8886;background:transparent;color:inherit"></label><button type="button" data-x aria-label="Закрыть">✕</button></div><div class="en-b"><p style="opacity:.7">Загружаю…</p></div>';
   if(getComputedStyle(r).position=='static')r.style.position='relative';r.appendChild(P);P.querySelector('[data-x]').onclick=function(){P.remove();P=null};P.querySelector('.en-pi').onchange=function(){var v=+this.value,L=shown(r);if(!v||!L.length)return;setOff(L[0].id,L[0].n-v)};pkey='';fill(true,p,n)}
 function setOff(id,o){OFF[id]=o;delete GUESS[id];offp[id]=Promise.resolve(o);fetch(BASE+'/api/aoff?b='+id+'&off='+o+'&force=1',{method:'POST'});pkey='';fill(true);document.querySelectorAll('[data-en]').forEach(function(pg){pg.dataset.en=''});tick()}
-function tick(){var r=rd();if(!r){P=null;return}var L=shown(r);if(!L.length)return;
+function tick(){var r=rd();if(!r){P=null;return}learn(r);var L=shown(r);if(!L.length)return;
   L.forEach(function(x){var id=x.id;if(!GUESS[id]||CAL[id])return;CAL[id]=1;calib(id).then(function(o){if(GUESS[id])setOff(id,o)},function(){}).then(function(){CAL[id]=0})});
   var bar=r.querySelector('.rd-bar');if(bar&&!bar.querySelector('.en-btn')){var b=document.createElement('button');b.type='button';b.className='btn small en-btn';b.textContent='🔑 Ответы';b.title='Ответы и перевод заданий (видят только родители)';b.onclick=function(e){e.stopPropagation();panel(r)};var z=bar.querySelector('.rd-zoom');z?bar.insertBefore(b,z):bar.appendChild(b)}
   data(IDS[L[0].id].s).then(function(){L.forEach(function(x){var D=DS[IDS[x.id].s];var pg=x.im.parentNode,k=x.id+'/'+x.n;if(pg.dataset.en===k)return;pg.dataset.en=k;pg.querySelectorAll('.en-k,.en-q1').forEach(function(o){o.remove()});
