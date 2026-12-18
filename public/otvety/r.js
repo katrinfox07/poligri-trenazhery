@@ -79,7 +79,7 @@ function mark(pg){var img=pg.querySelector('img');if(!img||!img.src||pg.dataset.
 function pages(){document.querySelectorAll('div.reader').forEach(function(rd){var t=rd.querySelector('.rd-title');if(!t||!isRu(rd,t))return;rd.querySelectorAll('.fp-half .fp-page').forEach(mark)})}
 
 /* ответы к английскому 5 класса (только /5g) */
-if(location.pathname==='/5g'){var en=document.createElement('script');en.src=BASE+'/otvety/e.js?v=4';document.head.appendChild(en)}
+if(location.pathname==='/5g'){var en=document.createElement('script');en.src=BASE+'/otvety/e.js?v=5';document.head.appendChild(en)}
 
 new MutationObserver(function(){hook();pages()}).observe(document.body,{childList:true,subtree:true});hook();pages();
 })();

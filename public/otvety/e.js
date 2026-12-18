@@ -85,6 +85,7 @@ function tick(){var r=rd();if(!r){P=null;return}var L=shown(r);if(!L.length)retu
     off(x.id).then(function(of){if(pg.dataset.en!==k)return;var p=x.n-of;if(!D[p])return;if(getComputedStyle(pg).position=='static')pg.style.position='relative';
       var c=document.createElement('button');c.type='button';c.className='en-k';c.textContent='🔑 Ответы стр. '+p;c.onclick=function(e){e.stopPropagation();panel(r,p)};pg.appendChild(c);
       var NS=Object.keys(D[p]).filter(function(k){return/^\d+$/.test(k)}).map(Number);if(!NS.length)return;
+      if(!window.__enChips)return;/* Кей 2026-12-18: плашки «Ответ N» на странице убрать */
       posFor(x.id,x.n,NS).then(function(Q){if(pg.dataset.en!==k||!Q)return;Object.keys(Q).forEach(function(N){var q=Q[N],b=document.createElement('button');b.type='button';b.className='en-q1';b.textContent='🔑 Ответ '+N;b.style.left=(q[0]*100)+'%';b.style.top=(q[1]*100)+'%';b.onclick=function(e){e.stopPropagation();panel(r,p,N)};pg.appendChild(b)})})},function(){})})},function(){});
   fill(false)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});tick();
