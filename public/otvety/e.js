@@ -71,7 +71,7 @@ var VOTES={};
 function calib(id){var r=rd(),L=r?shown(r).filter(function(x){return x.id===id&&x.im.complete&&x.im.naturalWidth>0&&!VOTES[id+'/'+x.n]}):[];
   if(!L.length)return Promise.reject('wait');
   return L.reduce(function(p,x){return p.then(function(){return printedIm(x.im,x.n).then(function(V){var v=VOTES[id]=VOTES[id]||{};VOTES[id+'/'+x.n]=1;V.forEach(function(q){var o=x.n-q;if(o>=-6&&o<=20)v[o]=(v[o]||0)+1})},function(){})})},Promise.resolve()).then(function(){
-    var v=VOTES[id]||{},best=null;Object.keys(v).forEach(function(o){if(best==null||v[o]>v[best])best=o});if(best==null||v[best]<2)throw'wait';
+    var v=VOTES[id]||{},best=null;Object.keys(v).forEach(function(o){if(best==null||v[o]>v[best])best=o});var tot=0;Object.keys(v).forEach(function(o){tot+=v[o]});if(best==null||v[best]*2<=tot)throw'wait';
     var o=+best;OFF[id]=o;fetch(BASE+'/api/aoff?b='+id+'&off='+o,{method:'POST'});return o})}
 var POS={};
 function posFor(id,n,L){var k=id+'/'+n;if(POS[k])return POS[k];
