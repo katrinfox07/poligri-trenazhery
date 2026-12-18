@@ -45,10 +45,21 @@ function digit(im,b){var pw=Math.round(b.x1-b.x0),ph=Math.round(b.y1-b.y0),sc=Ma
   var d=y.getImageData(20,20,cw,ch),a=d.data;for(var i=0;i<a.length;i+=4){var mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]),v=(mx-mn>60)?255:(mx>170?0:255);a[i]=a[i+1]=a[i+2]=v}y.putImageData(d,20,20);
   return rec(c,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'10'}).then(function(r){var t=(r.data.text||'').trim();return/^\d{1,2}$/.test(t)?+t:null})}
 
+/* отсеиваем украшения (цветные цифры на картинках): у номера задания квадратик залит одним цветом, внутри белая цифра, а справа сразу идёт чёрный текст задания */
+function plaus(im,B){var W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,700/W),w=Math.round(W*s),h=Math.round(H*s),c=document.createElement('canvas');c.width=w;c.height=h;var y=c.getContext('2d');y.drawImage(im,0,0,w,h);var a=y.getImageData(0,0,w,h).data;
+  function px(x,yy){var i=(yy*w+x)*4;return[a[i],a[i+1],a[i+2]]}
+  return B.filter(function(b){var x0=Math.round(b.x0*s),x1=Math.round(b.x1*s),y0=Math.round(b.y0*s),y1=Math.round(b.y1*s),bw=x1-x0,n=0,wh=0,hs=[];
+    for(var yy=y0;yy<y1;yy++)for(var x=x0;x<x1;x++){var p=px(x,yy),mx=Math.max(p[0],p[1],p[2]),mn=Math.min(p[0],p[1],p[2]);n++;if(mn>200)wh++;else if(mx-mn>60)hs.push(p)}
+    if(!n||hs.length<n*.45)return false;var wf=wh/n;if(wf<.04||wf>.45)return false;
+    /* один цвет: разброс каналов маленький */
+    var m=[0,0,0];hs.forEach(function(p){m[0]+=p[0];m[1]+=p[1];m[2]+=p[2]});m=m.map(function(v){return v/hs.length});var d=0;hs.forEach(function(p){d+=Math.abs(p[0]-m[0])+Math.abs(p[1]-m[1])+Math.abs(p[2]-m[2])});if(d/hs.length>70)return false;
+    /* справа чёрный текст */
+    var dk=0,t=0;for(yy=y0;yy<y1;yy++)for(x=x1+Math.round(bw*.2);x<Math.min(w,x1+bw*6);x++){var q=px(x,yy);t++;if(Math.max(q[0],q[1],q[2])<110)dk++}
+    return t>0&&dk/t>.03})}
 var POS={};
 function posFor(id,n,NS){var k=id+'/'+n;if(POS[k])return POS[k];
-  return POS[k]=fetch(BASE+'/api/apos?b='+id+'-en1&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,NS)}).catch(function(){return locate(id,n,NS)}).catch(function(){return null})}
-function locate(id,n,NS){return img(id,n).then(function(im){var W=im.naturalWidth,H=im.naturalHeight,B=boxes(im);
+  return POS[k]=fetch(BASE+'/api/apos?b='+id+'-en2&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,NS)}).catch(function(){return locate(id,n,NS)}).catch(function(){return null})}
+function locate(id,n,NS){return img(id,n).then(function(im){var W=im.naturalWidth,H=im.naturalHeight,B=plaus(im,boxes(im));
   B.forEach(function(b){b.c=(b.x0/W<.5?0:1)});B.sort(function(a,b){return a.c-b.c||a.y0-b.y0});
   return Promise.all(B.map(function(b){return digit(im,b).then(function(v){b.d=v})})).then(function(){var P={},S=NS.slice().sort(function(a,b){return a-b}),at={};
     function put(N,b){at[N]=B.indexOf(b);P[N]=[+(b.x0/W).toFixed(4),+(b.y0/H).toFixed(4)]}
@@ -57,7 +68,7 @@ function locate(id,n,NS){return img(id,n).then(function(im){var W=im.naturalWidt
       /* не распознанные номера: нераспознанный квадратик между соседними номерами */
       S.forEach(function(N){if(P[N])return;var lo=-1,hi=B.length;S.forEach(function(M){if(at[M]==null)return;if(M<N&&at[M]>lo)lo=at[M];if(M>N&&at[M]<hi)hi=at[M]});
         var used={};Object.keys(at).forEach(function(M){used[at[M]]=1});for(var i=lo+1;i<hi;i++)if(!used[i]&&B[i].d==null){put(N,B[i]);break}})}
-    fetch(BASE+'/api/apos?b='+id+'-en1&p='+n,{method:'POST',body:JSON.stringify(P)});return P})})}
+    fetch(BASE+'/api/apos?b='+id+'-en2&p='+n,{method:'POST',body:JSON.stringify(P)});return P})})}
 var P=null,pkey='';
 function fill(force,want,wn){if(!P||!P.isConnected)return;var r=rd();if(!r)return;var L=shown(r);if(!L.length)return;
   Promise.all([data()].concat(L.map(function(x){return off(x.id)}))).then(function(){var ps=L.map(function(x){return x.n-OFF[x.id]}),k=ps.join(',');if(k===pkey&&!force)return;pkey=k;
