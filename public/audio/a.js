@@ -43,30 +43,39 @@ function calib(id){var b=IDS[id],np=+b.pages||150,P=[24,30,40,52,66,80,92].filte
 /* где на странице стоят номера заданий: распознаём страницу один раз, результат храним на сервере (/api/apos) */
 var POS={};
 function posFor(id,n,L){var k=id+'/'+n;if(POS[k])return POS[k];
-  return POS[k]=fetch(BASE+'/api/apos?b='+id+'-v3&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,L)}).catch(function(){return locate(id,n,L)})}
-/* номера заданий в Spotlight — цветные квадратики с белой цифрой: ищем такие квадратики, цифру в каждом распознаём отдельно */
-function boxes(im){var W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,700/W),w=Math.round(W*s),h=Math.round(H*s),c=document.createElement('canvas');c.width=w;c.height=h;var y=c.getContext('2d');y.drawImage(im,0,0,w,h);var a=y.getImageData(0,0,w,h).data,M=new Uint8Array(w*h),i;
-  for(i=0;i<w*h;i++){var r=a[i*4],g=a[i*4+1],bl=a[i*4+2],mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);M[i]=(mx-mn>60&&mx>100)?1:0}
+  return POS[k]=fetch(BASE+'/api/apos?b='+id+'-v4&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,L)}).catch(function(){return locate(id,n,L)})}
+/* номера заданий в Spotlight — цветные квадратики с белой цифрой. Ищем сплошные цветные квадраты (все 4 края цветные),
+   оставляем самую большую группу одинаковых по размеру и цвету, цифру распознаём по белому глифу внутри */
+function boxes(im){var W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,700/W),w=Math.round(W*s),h=Math.round(H*s),c=document.createElement('canvas');c.width=w;c.height=h;var y=c.getContext('2d');y.drawImage(im,0,0,w,h);var a=y.getImageData(0,0,w,h).data,M=new Uint8Array(w*h),M2=new Uint8Array(w*h),i;
+  for(i=0;i<w*h;i++){var r=a[i*4],g=a[i*4+1],bl=a[i*4+2],mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);M[i]=(mx-mn>60&&mx>100)?1:0;M2[i]=(mx-mn>30)?1:0}
+  function ed(X0,Y0,X1,Y1){var q=0,t=0;for(var yy=Y0;yy<=Y1;yy++)for(var xx=X0;xx<=X1;xx++){t++;q+=M2[yy*w+xx]}return t?q/t:0}
   var seen=new Uint8Array(w*h),R=[],st=[];
-  for(i=0;i<w*h;i++){if(!M[i]||seen[i])continue;var x0=w,x1=0,y0=h,y1=0,n=0;st.push(i);seen[i]=1;
-    while(st.length){var j=st.pop(),px=j%w,py=(j/w)|0;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+  for(i=0;i<w*h;i++){if(!M[i]||seen[i])continue;var x0=w,x1=0,y0=h,y1=0,n=0,sr=0,sg=0,sb=0;st.push(i);seen[i]=1;
+    while(st.length){var j=st.pop(),px=j%w,py=(j/w)|0;n++;sr+=a[j*4];sg+=a[j*4+1];sb+=a[j*4+2];if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
       if(px>0&&!seen[j-1]&&M[j-1]){seen[j-1]=1;st.push(j-1)}if(px<w-1&&!seen[j+1]&&M[j+1]){seen[j+1]=1;st.push(j+1)}if(j>=w&&!seen[j-w]&&M[j-w]){seen[j-w]=1;st.push(j-w)}if(j+w<w*h&&!seen[j+w]&&M[j+w]){seen[j+w]=1;st.push(j+w)}}
-    var bw=x1-x0+1,bh=y1-y0+1,f=n/(bw*bh);if(bw>=w*.018&&bw<=w*.05&&bh/bw>.75&&bh/bw<1.35&&f>.5&&f<.97)R.push({x0:x0/s,y0:y0/s,x1:(x1+1)/s,y1:(y1+1)/s,f:f})}
-  return R}
-function digit(im,b){var pw=Math.round(b.x1-b.x0),ph=Math.round(b.y1-b.y0),sc=Math.max(1,60/ph),cw=Math.round(pw*sc),ch=Math.round(ph*sc),c=document.createElement('canvas');c.width=cw+40;c.height=ch+40;var y=c.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,c.width,c.height);y.drawImage(im,b.x0,b.y0,pw,ph,20,20,cw,ch);
-  var d=y.getImageData(20,20,cw,ch),a=d.data;for(var i=0;i<a.length;i+=4){var mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]),v=(mx-mn>60)?255:(mx>170?0:255);a[i]=a[i+1]=a[i+2]=v}y.putImageData(d,20,20);
-  return rec(c,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'10'}).then(function(r){var t=(r.data.text||'').trim();return/^\d{1,2}$/.test(t)?+t:null})}
+    var bw=x1-x0+1,bh=y1-y0+1,f=n/(bw*bh);
+    if(bw>4&&bw>=w*.018&&bw<=w*.05&&bh/bw>.75&&bh/bw<1.35&&f>.5&&f<.97&&Math.min(ed(x0+1,y0,x1-1,y0+1),ed(x0+1,y1-1,x1-1,y1),ed(x0,y0+1,x0+1,y1-1),ed(x1-1,y0+1,x1,y1-1))>.75)
+      R.push({x0:x0/s,y0:y0/s,x1:(x1+1)/s,y1:(y1+1)/s,f:f,col:[sr/n,sg/n,sb/n]})}
+  var best=[];R.forEach(function(b){var g=R.filter(function(o){var sz=(o.x1-o.x0)/(b.x1-b.x0),cd=Math.hypot(o.col[0]-b.col[0],o.col[1]-b.col[1],o.col[2]-b.col[2]);return sz>.8&&sz<1.25&&cd<45});if(g.length>best.length)best=g});
+  return best.length>=2?best:R}
+function digit(im,b){var pw=Math.round(b.x1-b.x0),ph=Math.round(b.y1-b.y0),t=document.createElement('canvas');t.width=pw;t.height=ph;var tx=t.getContext('2d');tx.drawImage(im,b.x0,b.y0,pw,ph,0,0,pw,ph);var A=tx.getImageData(0,0,pw,ph).data,gx0=pw,gx1=-1,gy0=ph,gy1=-1,Wm=new Uint8Array(pw*ph),m=Math.round(pw*.12),xx,yy;
+  for(yy=m;yy<ph-m;yy++)for(xx=m;xx<pw-m;xx++){var k=(yy*pw+xx)*4,mx=Math.max(A[k],A[k+1],A[k+2]),mn=Math.min(A[k],A[k+1],A[k+2]);if(mn>175&&mx-mn<60){Wm[yy*pw+xx]=1;if(xx<gx0)gx0=xx;if(xx>gx1)gx1=xx;if(yy<gy0)gy0=yy;if(yy>gy1)gy1=yy}}
+  if(gx1<0)return Promise.resolve(null);
+  var gh=gy1-gy0+1,gw=gx1-gx0+1,sc=70/gh,c=document.createElement('canvas');c.width=Math.round(gw*sc)+70;c.height=Math.round(gh*sc)+60;var y=c.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,c.width,c.height);y.fillStyle='#000';
+  for(yy=gy0;yy<=gy1;yy++)for(xx=gx0;xx<=gx1;xx++)if(Wm[yy*pw+xx])y.fillRect(35+(xx-gx0)*sc,30+(yy-gy0)*sc,Math.ceil(sc),Math.ceil(sc));
+  return rec(c,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'10'}).then(function(r){var s=(r.data.text||'').trim();return/^\d{1,2}$/.test(s)?+s:(gw<gh*.45?1:null)})}
 function locate(id,n,L){return img(id,n).then(function(im){var W=im.naturalWidth,H=im.naturalHeight,B=boxes(im);
-  B.forEach(function(b){b.c=(b.x0/W<.5?0:1)});B.sort(function(a,b){return a.c-b.c||a.y0-b.y0});
-  return Promise.all(B.map(function(b){return digit(im,b).then(function(v){b.d=v})})).then(function(){var P={},used=[];
-    /* по номерам: сначала квадратики, где цифра распозналась; иначе нераспознанные, и тогда выбираем по тексту справа (Listen и т. п., строка «b)») */
-    return L.reduce(function(pr,t){return pr.then(function(){var N=parseInt(t.ex,10),m=/^\d+([b-e])$/.exec(t.ex),ch=m&&m[1];if(!N)return;
-      var C=B.filter(function(b){return b.d===N});if(!C.length)C=B.filter(function(b){return b.d==null&&(used.indexOf(b)<0||(b.n===N))});if(!C.length)return;
-      return C.reduce(function(p2,b){return p2.then(function(){return region(im,b).then(function(T){var i=B.indexOf(b);b.s=(b.d===N?3:0)+(/listen|check|repeat|sing|song/i.test(T.txt)?2:0)+(ch&&T.y[ch]!=null?2:0)+b.f+((i>0&&B[i-1].d===N-1)?.5:0)+((i<B.length-1&&B[i+1].d===N+1)?.5:0)})})},Promise.resolve()).then(function(){
-        var best=C.reduce(function(x,b){return!x||b.s>x.s?b:x},null);used.push(best);best.n=N;
-        var yy=(best.y0+best.y1)/2;if(ch&&best.T&&best.T.y[ch]!=null)yy=best.T.y[ch];
-        P[t.f]=[+(best.x0/W).toFixed(4),+(yy/H).toFixed(4)]})})},Promise.resolve()).then(function(){
-    fetch(BASE+'/api/apos?b='+id+'-v3&p='+n,{method:'POST',body:JSON.stringify(P)});return P})})})}
+  /* порядок чтения: колонки слева направо (новая колонка, если x сдвинулся больше чем на 10% ширины), в колонке сверху вниз */
+  B.sort(function(a,b){return a.x0-b.x0});var col=-1,lx=-1e9;B.forEach(function(b){if(b.x0-lx>W*.1)col++;b.c=col;lx=b.x0});B.sort(function(a,b){return a.c-b.c||a.y0-b.y0});
+  return B.reduce(function(pr,b){return pr.then(function(){return digit(im,b).then(function(v){b.d=v})})},Promise.resolve()).then(function(){
+    var V={},k=null;B.forEach(function(b,i){if(b.d!=null){var q=b.d-i;V[q]=(V[q]||0)+1}});Object.keys(V).forEach(function(q){if(k==null||V[q]>V[k])k=q});k=k==null?null:+k;
+    var P={},S=[];
+    L.forEach(function(t){var N=parseInt(t.ex,10),m=/^\d+([b-e])$/.exec(t.ex);if(!N)return;
+      var best=B.filter(function(b){return b.d===N})[0];if(!best&&k!=null)best=B.filter(function(b,i){return b.d==null&&i+k===N})[0];if(!best)return;
+      P[t.f]=[+(best.x0/W).toFixed(4),+(((best.y0+best.y1)/2)/H).toFixed(4)];if(m)S.push([t,best,m[1]])});
+    /* у пунктов b), c) — на строку с буквой */
+    return S.reduce(function(pr,z){return pr.then(function(){return region(im,z[1]).then(function(T){if(T.y[z[2]]!=null)P[z[0].f][1]=+(T.y[z[2]]/H).toFixed(4)})})},Promise.resolve()).then(function(){
+      fetch(BASE+'/api/apos?b='+id+'-v4&p='+n,{method:'POST',body:JSON.stringify(P)});return P})})})}
 /* текст справа от квадратика (до 16% высоты страницы вниз): строки a), b)… и есть ли «Listen» */
 function region(im,b){if(b.T)return Promise.resolve(b.T);var W=im.naturalWidth,H=im.naturalHeight,bw=b.x1-b.x0,X=Math.round(b.x0),Y=Math.max(0,Math.round(b.y0-(b.y1-b.y0)*.3)),cw=Math.min(W-X,Math.round(W*.42)),chh=Math.min(H-Y,Math.round(H*.22)),sc=Math.max(1,Math.min(2.5,1400/cw)),c=document.createElement('canvas');c.width=Math.round(cw*sc);c.height=Math.round(chh*sc);c.getContext('2d').drawImage(im,X,Y,cw,chh,0,0,c.width,c.height);
   return rec(c,{tessedit_char_whitelist:'',tessedit_pageseg_mode:'3'}).then(function(r){var T={txt:'',y:{}},ws=r.data.words||[];
