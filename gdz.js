@@ -23,7 +23,9 @@ function parse(html) {
 }
 // gdz.top: контрольные задания Spotlight 5 (Ваулина, 2023). Берём «Решение 1» (ответ + перевод, цветом выделен верный вариант), иначе «Решение 3».
 // Формат: { "<печатная стр.>": { "<номер, напр. D (21-30)>": { h: очищенный HTML решения } }, _src, _v, _at }
-const KR = { f: 'kr5-8d36830598900fdb', base: 'https://gdz.top', list: '/5-klass/english/vaulina-kontrolnye-zadaniya/', first: ['07', '08', '09'], v: 1 };
+const KRS = [{ f: 'kr5-8d36830598900fdb', base: 'https://gdz.top', list: '/5-klass/english/vaulina-kontrolnye-zadaniya/', first: ['07', '08', '09'], v: 1, pref: [1, 3] },
+  // рабочая тетрадь Spotlight 5: Кей выбрала «Решение 4» (короткий ответ с переводом в скобках)
+  { f: 'rt5-32abee797118c0e9', base: 'https://gdz.top', list: '/5-klass/english/vaulina-spotlight-rabochaja-tetrad/', first: [], v: 1, pref: [4, 1, 3] }];
 const KEEP = /^(p|strong|em|b|i|u|br|div|span|table|thead|tbody|tr|td|th|ul|ol|li|sup|sub)$/i;
 function clean(h) {
   h = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|iframe|noscript|svg|img)\b[\s\S]*?(<\/\1>|\/?>)/gi, '');
@@ -41,23 +43,25 @@ function inner(h, i) {
   while ((m = re.exec(h))) { if (!m[1]) { if (d++ === 0) st = re.lastIndex; } else if (--d === 0) return h.slice(st, m.index); }
   return '';
 }
-function parseKr(html) {
+function parseKr(html, pref) {
   const out = [];
   for (const part of html.split(/<details\b[^>]*class="solution"[^>]*>/i).slice(1)) {
     const sm = /<summary>([\s\S]*?)<\/summary>/i.exec(part); if (!sm) continue;
-    const s = txt(sm[1]).replace(/\s+/g, ' '), m = /^(Решение (\d+))[^№]*№\s*(.+?)\s*\(с\.\s*(\d+)\)/.exec(s); if (!m) continue;
+    const s = txt(sm[1]).replace(/\s+/g, ' '), m = /^(Решение (\d+))[^.]*\.\s*№?\s*(.+?)\s*\(с\.\s*(\d+)\)/.exec(s); if (!m) continue;
     const i = part.search(/<div\b[^>]*class="exercisetool"/i); if (i < 0) continue;
     const h = clean(inner(part, i)); if (h) out.push({ r: +m[2], n: m[3], p: +m[4], h });
   }
-  return out.sort((a, b) => (a.r === 1 ? 0 : a.r === 3 ? 1 : 2) - (b.r === 1 ? 0 : b.r === 3 ? 1 : 2))[0] || null;
+  const rk = x => { const k = (pref || [1, 3]).indexOf(x.r); return k < 0 ? 99 : k; };
+  return out.sort((a, b) => rk(a) - rk(b))[0] || null;
 }
-async function fetchKr(DATA) {
-  const S = KR, file = path.join(DATA, 'otvety', S.f + '.json');
+async function fetchKr(DATA) { for (const S of KRS) await fetchKr1(DATA, S).catch(e => console.log('gdz ' + S.f + ' err ' + e.message)); }
+async function fetchKr1(DATA, S) {
+  const file = path.join(DATA, 'otvety', S.f + '.json');
   let out = {}; try { out = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
   if (out._v === S.v && out._at) return;
   const get = async u => { const r = await fetch(S.base + u, { headers: { 'User-Agent': 'Mozilla/5.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); };
   const idx = await get(S.list);
-  let ids = [...new Set([...idx.matchAll(/vaulina-kontrolnye-zadaniya\/(\d\d-\d+)/g)].map(m => m[1]))];
+  let ids = [...new Set([...idx.matchAll(new RegExp(S.list.replace(/\//g, '\\/') + '([0-9][0-9a-z-]*)', 'g'))].map(m => m[1]))];
   ids = ids.filter(x => S.first.includes(x.slice(0, 2))).concat(ids.filter(x => !S.first.includes(x.slice(0, 2))));
   out._src = S.base + S.list; out._v = S.v; out._done = out._done || {};
   const save = () => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file + '.tmp', JSON.stringify(out)); fs.renameSync(file + '.tmp', file); };
@@ -65,7 +69,7 @@ async function fetchKr(DATA) {
   for (const id of ids) {
     if (out._done[id]) continue;
     try {
-      const x = parseKr(await get(S.list + id));
+      const x = parseKr(await get(S.list + id), S.pref);
       if (x) { (out[x.p] = out[x.p] || {})[x.n] = { h: x.h }; got++; } else fail.push(id + ' no solution');
       out._done[id] = 1;
       if (got % 15 === 0) save();

@@ -1,15 +1,16 @@
 /* ПолиГри: ответы к учебнику английского 5 класса (Spotlight 5) в читалке на /5g — только мама и папа (грузится из r.js).
    Данные собирает сервер trenazhery (gdz.js) в /otvety-data/en5-465124e8aaa5f78e: { печатная стр.: { номер: {q,a,g,s} } }.
    Контрольные задания (Ваулина, 2023): /otvety-data/kr5-8d36830598900fdb { стр.: { «D (21-30)»: {h: HTML решения с gdz.top} } }.
+   Рабочая тетрадь (2023): /otvety-data/rt5-32abee797118c0e9 — так же, «Решение 4» с gdz.top.
    Сдвиг «стр. PDF − печатная» в /api/aoff: для учебника его считает audio/a.js, для контрольных — этот файл (calib). */
 (function(){
 if(location.pathname!=='/5g'||window.__pgEn)return;window.__pgEn=1;
-var BASE='https://trenazhery-production.up.railway.app',SRC={en5:BASE+'/otvety-data/en5-465124e8aaa5f78e',kr5:BASE+'/otvety-data/kr5-8d36830598900fdb'};
+var BASE='https://trenazhery-production.up.railway.app',SRC={en5:BASE+'/otvety-data/en5-465124e8aaa5f78e',rt5:BASE+'/otvety-data/rt5-32abee797118c0e9',kr5:BASE+'/otvety-data/kr5-8d36830598900fdb'};
 var el=document.getElementById('data'),T;try{T=JSON.parse(el.textContent)}catch(e){return}
-var IDS={};(T.books||[]).forEach(function(b){var t=b.title||'';if(/контрол|test ?booklet/i.test(t)&&!/рус|матем|истор|литер|биол|геогр|алгебр|геом/i.test(t))IDS[String(b.id)]={b:b,s:'kr5',pages:b.pages};else if(/англ|english|spotlight/i.test(t)&&!/тетрад|workbook/i.test(t))IDS[String(b.id)]={b:b,s:'en5',pages:b.pages}});if(!Object.keys(IDS).length)return;
+var IDS={};(T.books||[]).forEach(function(b){var t=b.title||'';if(/контрол|test ?booklet/i.test(t)&&!/рус|матем|истор|литер|биол|геогр|алгебр|геом/i.test(t))IDS[String(b.id)]={b:b,s:'kr5',pages:b.pages};else if(/англ|english|spotlight/i.test(t))IDS[String(b.id)]={b:b,s:/тетрад|workbook/i.test(t)?'rt5':'en5',pages:b.pages}});if(!Object.keys(IDS).length)return;
 var DS={},dps={},OFF={},offp={};
 function data(st){return dps[st]||(dps[st]=fetch(SRC[st],{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){DS[st]=j;return j}).catch(function(e){delete dps[st];throw e}))}
-function off(id){if(OFF[id]!=null)return Promise.resolve(OFF[id]);if(IDS[id].s==='kr5')return offp[id]||(offp[id]=fetch(BASE+'/api/aoff?b='+id,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(typeof j.off=='number'){OFF[id]=j.off;return j.off}return calib(id)},function(){return calib(id)}).catch(function(e){delete offp[id];throw e}));return offp[id]||(offp[id]=new Promise(function(ok,no){var k=0;(function tr(){fetch(BASE+'/api/aoff?b='+id,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(typeof j.off=='number'){OFF[id]=j.off;ok(j.off)}else throw 0}).catch(function(){if(++k>20){delete offp[id];no()}else setTimeout(tr,5000)})})()}))}
+function off(id){if(OFF[id]!=null)return Promise.resolve(OFF[id]);if(IDS[id].s!=='en5')return offp[id]||(offp[id]=fetch(BASE+'/api/aoff?b='+id,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(typeof j.off=='number'){OFF[id]=j.off;return j.off}return calib(id)},function(){return calib(id)}).catch(function(e){delete offp[id];throw e}));return offp[id]||(offp[id]=new Promise(function(ok,no){var k=0;(function tr(){fetch(BASE+'/api/aoff?b='+id,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(typeof j.off=='number'){OFF[id]=j.off;ok(j.off)}else throw 0}).catch(function(){if(++k>20){delete offp[id];no()}else setTimeout(tr,5000)})})()}))}
 var css=document.createElement('style');css.textContent=
 '.en-p{position:absolute;top:56px;right:8px;bottom:8px;width:min(560px,calc(100% - 16px));z-index:30;background:var(--card,#fff);color:inherit;border-radius:16px;box-shadow:0 12px 40px -10px #0006;display:flex;flex-direction:column;overflow:hidden;font-size:15px}'+
 '.en-h{display:flex;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid #8883}.en-h b{margin-right:auto}'+
