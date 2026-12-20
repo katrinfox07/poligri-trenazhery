@@ -42,6 +42,7 @@ h3{font:700 19px/1.3 Lora,Georgia,serif;margin:0 0 4px}
 .rt .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--acb);color:var(--ac)}
 .pf .rt .n{background:var(--pfb);color:var(--pf)}.fl .rt .n{background:var(--flb);color:var(--fl)}
 .rt p{margin:2px 0 0}
+.map{margin:0 0 14px}.map img{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid var(--ln)}.map figcaption{font-size:14px;color:var(--mut);margin-top:6px;font-weight:700}
 .vids{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin:8px 0 26px}
 .vid{border:1.5px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--card)}
 .vid .sh{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#000 center/cover no-repeat}
@@ -112,6 +113,6 @@ if(x.status===200&&x.responseText){var s=JSON.parse(x.responseText),l=null;try{l
 if(s&&s.k&&(!l||!l.k||(s.t||0)>=(l.t||0)))localStorage.setItem('mozheiko',JSON.stringify(s));}}catch(e){}})();
 window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=mozheiko',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
 </script>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body></html>
