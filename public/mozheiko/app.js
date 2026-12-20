@@ -19,26 +19,18 @@ TABS.forEach(function(t){var b=document.createElement('button');b.setAttribute('
 function chips(all){var h='<div class="chips">';MZ.forEach(function(s){h+='<button class="chip '+s.col+'" data-s="'+s.id+'" aria-pressed="'+(ui.s===s.id)+'">'+E(s.short)+'</button>'});
  if(all)h+='<button class="chip" data-s="all" aria-pressed="'+(ui.s==='all')+'">Оба рассказа</button>';return h+'</div>'}
 function bindChips(){[].forEach.call(M.querySelectorAll('.chip[data-s]'),function(b){b.onclick=function(){ui.s=b.dataset.s;saveUi();draw()}})}
-function draw(){if(window.speechSynthesis)speechSynthesis.cancel();[].forEach.call(T.children,function(b){b.setAttribute('aria-selected',b.dataset.t===ui.tab)});
+function draw(){[].forEach.call(T.children,function(b){b.setAttribute('aria-selected',b.dataset.t===ui.tab)});
  ({read:read,cards:cards,quiz:quiz,order:order,tf:tf})[ui.tab]();ring()}
 
 /* ---------- Читаем ---------- */
-function read(){var s=stories(false)[0],h=chips(false)+'<div class="'+s.col+'"><div class="story-h"><i></i><div><h2>'+E(s.title)+'</h2><div class="lead" style="margin:0">Краткий пересказ – '+s.retell.length+' частей</div></div></div>'+(s.audio?'<div class="box ab"><b>🎧 Аудиокнига: вся глава ('+s.audio[1]+')</b><audio controls preload="none" src="/audio-data/mozheiko/'+s.audio[0]+'.mp3"></audio></div>':'')+'<div class="row" style="margin:0 0 14px">'+(window.speechSynthesis?'<button class="btn s" id="sayall">🔊 Слушать пересказ</button><button class="btn s" id="saystop" hidden>⏹ Стоп</button>':'')+'</div>';
+function read(){var s=stories(false)[0],h=chips(false)+'<div class="'+s.col+'"><div class="story-h"><i></i><div><h2>'+E(s.title)+'</h2><div class="lead" style="margin:0">Краткий пересказ – '+s.retell.length+' частей</div></div></div>'+(s.audio?'<div class="box ab"><b>🎧 Аудиокнига: вся глава ('+s.audio[1]+')</b><audio controls preload="none" src="/audio-data/mozheiko/'+s.audio[0]+'.mp3"></audio></div>':'')+'';
  s.retell.forEach(function(r,i){h+='<div class="box rt" id="rt'+i+'"><span class="n">'+(i+1)+'</span><div><h3>'+E(r[0])+'</h3><p>'+E(r[1])+'</p></div></div>';var m=s.maps&&s.maps[i];if(m)h+='<figure class="map"><a href="img/'+m[0]+'.webp" target="_blank"><img src="img/'+m[0]+'.webp?v=2" alt="Карта" loading="lazy"></a><figcaption>🗺 '+E(m[1])+'</figcaption></figure>'});
  h+='<h2 style="margin-top:26px">Видео</h2><p class="lead">Посмотри после чтения – что нового ты узнал?</p><div class="vids">';
  s.videos.forEach(function(v){h+='<div class="vid"><button class="sh" data-v="'+v[0]+'" style="background-image:url(https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg)" aria-label="Смотреть"></button><div class="vt">'+E(v[1])+'<small>'+v[2]+' · <a href="https://www.youtube.com/watch?v='+v[0]+'" target="_blank" rel="noopener">открыть на YouTube ↗</a></small></div></div>'});
  h+='</div><div class="row"><button class="btn" id="go">Проверить себя: карточки →</button></div></div>';M.innerHTML=h;bindChips();
  [].forEach.call(M.querySelectorAll('.sh'),function(b){b.onclick=function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.v+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;b.replaceWith(f)}});
  document.getElementById('go').onclick=function(){ui.tab='cards';saveUi();draw();scrollTo(0,0)};
- if(window.speechSynthesis){var SS=speechSynthesis,stopB=document.getElementById('saystop');
-  function voice(){var v=SS.getVoices().filter(function(x){return/^ru/i.test(x.lang)});return v.filter(function(x){return/google|milena|yandex|natural|online/i.test(x.name)})[0]||v[0]}
-  function mark(i){[].forEach.call(M.querySelectorAll('.rt'),function(b){b.classList.toggle('speak',b.id==='rt'+i)})}
-  function say(list){SS.cancel();stopB.hidden=false;var k=0;(function next(){if(k>=list.length){mark(-1);stopB.hidden=true;return}var i=list[k++],r=s.retell[i],u=new SpeechSynthesisUtterance(r[0]+'. '+r[1]);u.lang='ru-RU';var v=voice();if(v)u.voice=v;u.rate=.95;u.onend=next;u.onerror=function(){mark(-1);stopB.hidden=true};mark(i);var el=document.getElementById('rt'+i);if(el&&list.length>1)el.scrollIntoView({behavior:'smooth',block:'center'});SS.speak(u)})()}
-  document.getElementById('sayall').onclick=function(){say(s.retell.map(function(_,i){return i}))};
-  stopB.onclick=function(){SS.cancel();mark(-1);stopB.hidden=true};
-  [].forEach.call(M.querySelectorAll('.say'),function(b){b.onclick=function(){say([+b.dataset.i])}});
-  window.addEventListener('pagehide',function(){SS.cancel()});
- }}
+}
 
 /* ---------- Карточки ---------- */
 var cs=null;
