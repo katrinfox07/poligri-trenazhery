@@ -158,7 +158,7 @@ lastlap:R('#ffd60a','<path d="M0 0L120 90M120 0L0 90" stroke="#111" stroke-width
 };
 const FL=id=>`<svg class="flag" viewBox="0 0 120 90" role="img" aria-label="флаг"><g clip-path="url(#cl)">${SV[id]}<rect width="120" height="90" fill="url(#wv)"/></g><rect x=".5" y=".5" width="119" height="89" rx="4" fill="none" stroke="rgba(0,0,0,.22)"/></svg>`;
 
-/* n — название, s — сигнал, m — что значит, a — что делать, mem — запоминалка, q — вопрос «какой флаг?», g — похожие */
+/* n – название, s – сигнал, m – что значит, a – что делать, mem – запоминалка, q – вопрос «какой флаг?», g – похожие */
 const F=[
 {id:'start',aa:'Ехать: гонка началась',n:'Стартовый флаг',s:'Старт',g:'w',
  m:'Флаг РАФ (Российской автомобильной федерации) или флаг организатора. Как исключение, можно стартовать белым флагом.',
@@ -280,7 +280,7 @@ function learn(){
   $('yes').onclick=()=>{bump(f.id,true);di++;learn()}};
 }
 
-/* тесты: f2m — флаг→значение, m2f — ситуация→флаг, act — флаг→что делать */
+/* тесты: f2m – флаг→значение, m2f – ситуация→флаг, act – флаг→что делать */
 let last=null,streak=0;
 function ask(kind,f,done){
  const o=opts(f,4),fl=kind==='m2f';

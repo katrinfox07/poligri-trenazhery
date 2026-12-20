@@ -1,8 +1,8 @@
-/* ПолиГри: ответы к учебнику английского 5 класса (Spotlight 5) в читалке на /5g — только мама и папа (грузится из r.js).
+/* ПолиГри: ответы к учебнику английского 5 класса (Spotlight 5) в читалке на /5g – только мама и папа (грузится из r.js).
    Данные собирает сервер trenazhery (gdz.js) в /otvety-data/en5-465124e8aaa5f78e: { печатная стр.: { номер: {q,a,g,s} } }.
    Контрольные задания (Ваулина, 2023): /otvety-data/kr5-8d36830598900fdb { стр.: { «D (21-30)»: {h: HTML решения с gdz.top} } }.
-   Рабочая тетрадь (2023): /otvety-data/rt5-32abee797118c0e9 — так же, «Решение 1» с gdz.top.
-   Сдвиг «стр. PDF − печатная» в /api/aoff: для учебника его считает audio/a.js, для контрольных — этот файл (calib). */
+   Рабочая тетрадь (2023): /otvety-data/rt5-32abee797118c0e9 – так же, «Решение 1» с gdz.top.
+   Сдвиг «стр. PDF − печатная» в /api/aoff: для учебника его считает audio/a.js, для контрольных – этот файл (calib). */
 (function(){
 if(location.pathname!=='/5g'||window.__pgEn)return;window.__pgEn=1;
 var BASE='https://trenazhery-production.up.railway.app',SRC={en5:BASE+'/otvety-data/en5-465124e8aaa5f78e',rt5:BASE+'/otvety-data/rt5-32abee797118c0e9',kr5:BASE+'/otvety-data/kr5-8d36830598900fdb'};
@@ -76,7 +76,7 @@ function calib(id){var r=rd(),L=r?shown(r).filter(function(x){return x.id===id&&
 var POS={};
 function posFor(id,n,L){var k=id+'/'+n;if(POS[k])return POS[k];
   return POS[k]=fetch(BASE+'/api/apos?b='+id+'-v3&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,L)}).catch(function(){return locate(id,n,L)})}
-/* номера заданий в Spotlight — цветные квадратики с белой цифрой: ищем такие квадратики, цифру в каждом распознаём отдельно */
+/* номера заданий в Spotlight – цветные квадратики с белой цифрой: ищем такие квадратики, цифру в каждом распознаём отдельно */
 var POS={};
 function posFor(id,n,NS){var k=id+'/'+n;if(POS[k])return POS[k];
   return POS[k]=fetch(BASE+'/api/apos?b='+id+'-en2&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,NS)}).catch(function(){return locate(id,n,NS)}).catch(function(){return null})}

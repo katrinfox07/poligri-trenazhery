@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const SETS = [{ f: 'en5-465124e8aaa5f78e', src: 'https://obrazavr.ru/gdz/anglijskij-yazyk-5-klass-spotlight/str-', from: 10, to: 170, v: 1 }];
 const ent = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-  .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&hellip;/g, '…').replace(/&rsquo;/g, '’').replace(/&lsquo;/g, '‘').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&mdash;/g, '–').replace(/&ndash;/g, '–').replace(/&hellip;/g, '…').replace(/&rsquo;/g, '’').replace(/&lsquo;/g, '‘').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const txt = h => ent(h.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/[ \t\r]+/g, ' ').replace(/ *\n */g, '\n').trim();
 const ps = h => [...h.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi)].filter(m => !/class="[^"]*(rubric|gdz_solution_title)/.test(m[1])).map(m => txt(m[2])).filter(Boolean);
 function parse(html) {

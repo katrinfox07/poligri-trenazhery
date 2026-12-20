@@ -1,5 +1,5 @@
 /* ПолиГри: аудио к учебнику английского 5 класса (Spotlight 5) в читалке на /5g.
-   Записи лежат в trenazhery (/audio-data/sp5/<f>.mp3), список с упражнениями и страницами — /audio/sp5.json.
+   Записи лежат в trenazhery (/audio-data/sp5/<f>.mp3), список с упражнениями и страницами – /audio/sp5.json.
    Сдвиг «страница PDF − печатный номер» узнаём один раз распознаванием номеров страниц внизу и храним на сервере (/api/aoff). */
 (function(){
 if(location.pathname!=='/5g'||window.__pgAudio)return;window.__pgAudio=1;
@@ -44,7 +44,7 @@ function calib(id){var b=IDS[id],np=+b.pages||150,P=[24,30,40,52,66,80,92].filte
 var POS={};
 function posFor(id,n,L){var k=id+'/'+n;if(POS[k])return POS[k];
   return POS[k]=fetch(BASE+'/api/apos?b='+id+'-v4&p='+n,{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pos)return j.pos;return locate(id,n,L)}).catch(function(){return locate(id,n,L)})}
-/* номера заданий в Spotlight — цветные квадратики с белой цифрой. Ищем сплошные цветные квадраты (все 4 края цветные),
+/* номера заданий в Spotlight – цветные квадратики с белой цифрой. Ищем сплошные цветные квадраты (все 4 края цветные),
    оставляем самую большую группу одинаковых по размеру и цвету, цифру распознаём по белому глифу внутри */
 function boxes(im){var W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,700/W),w=Math.round(W*s),h=Math.round(H*s),c=document.createElement('canvas');c.width=w;c.height=h;var y=c.getContext('2d');y.drawImage(im,0,0,w,h);var a=y.getImageData(0,0,w,h).data,M=new Uint8Array(w*h),M2=new Uint8Array(w*h),i;
   for(i=0;i<w*h;i++){var r=a[i*4],g=a[i*4+1],bl=a[i*4+2],mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);M[i]=(mx-mn>60&&mx>100)?1:0;M2[i]=(mx-mn>30)?1:0}
@@ -73,7 +73,7 @@ function locate(id,n,L){return img(id,n).then(function(im){var W=im.naturalWidth
     L.forEach(function(t){var N=parseInt(t.ex,10),m=/^\d+([b-e])$/.exec(t.ex);if(!N)return;
       var best=B.filter(function(b){return b.d===N})[0];if(!best&&k!=null)best=B.filter(function(b,i){return b.d==null&&i+k===N})[0];if(!best)return;
       P[t.f]=[+(best.x0/W).toFixed(4),+(((best.y0+best.y1)/2)/H).toFixed(4)];if(m)S.push([t,best,m[1]])});
-    /* у пунктов b), c) — на строку с буквой */
+    /* у пунктов b), c) – на строку с буквой */
     return S.reduce(function(pr,z){return pr.then(function(){return region(im,z[1]).then(function(T){if(T.y[z[2]]!=null)P[z[0].f][1]=+(T.y[z[2]]/H).toFixed(4)})})},Promise.resolve()).then(function(){
       fetch(BASE+'/api/apos?b='+id+'-v4&p='+n,{method:'POST',body:JSON.stringify(P)});return P})})})}
 /* текст справа от квадратика (до 16% высоты страницы вниз): строки a), b)… и есть ли «Listen» */
