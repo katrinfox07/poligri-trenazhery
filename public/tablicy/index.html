@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Таблицы и диаграммы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* ПолиГри: прогресс хранится на сервере (ключ ?u=...), чтобы не терялся */
+(function(){try{var u=(new URLSearchParams(location.search).get('u')||'').replace(/[^a-z0-9_-]/gi,'');window.PG_U=u;if(!u)return;
+var x=new XMLHttpRequest();x.open('GET','/api/progress?u='+u+'&k=tablicy',false);x.send();
+if(x.status===200&&x.responseText){var s=JSON.parse(x.responseText),l=null;try{l=JSON.parse(localStorage.getItem('tablicy')||'null')}catch(e){}
+if(s&&s.sc&&(!l||!l.sc||(s.t||0)>=(l.t||0)))localStorage.setItem('tablicy',JSON.stringify(s));}}catch(e){}})();
+window.PG_SAVE=function(st){try{if(!window.PG_U)return;clearTimeout(window.PG_T);window.PG_T=setTimeout(function(){fetch('/api/progress?u='+window.PG_U+'&k=tablicy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st),keepalive:true}).catch(function(){})},800)}catch(e){}};
+</script>
+<style>
+/* Тренажёр «Таблицы и диаграммы» (информатика) для Гриши */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f8,#0f1417);--card:light-dark(#ffffff,#192127);--ink:light-dark(#1b2429,#e6edf1);--mut:light-dark(#5b6a73,#98a8b2);
+--ln:light-dark(#d9e1e5,#2b3740);--ac:light-dark(#0f7b8a,#3cc6d6);--acb:light-dark(#e2f4f6,#153238);
+--mem:light-dark(#fff5d9,#3a3118);--memi:light-dark(#8a5a00,#f3c460);
+--ok:light-dark(#2e7d32,#7fd483);--okb:light-dark(#e7f5e8,#1b3320);--no:light-dark(#c62828,#ff8a80);--nob:light-dark(#fdecea,#3d1d1b);
+--hl:light-dark(rgba(255,170,0,.42),rgba(255,190,40,.38));--top:#0d2b33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+.top{background:var(--top);color:#fff;padding-top:22px;position:relative;
+ background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
+.hd{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between}
+h1{font:400 clamp(28px,5vw,42px)/1.05 "Russo One",system-ui,sans-serif;margin:0 0 6px}
+.sub{margin:0;opacity:.8;font-size:15px}
+.prog{display:flex;gap:12px;align-items:center}
+.ring{width:64px;height:64px;flex:none}
+.pl{font-size:14px;line-height:1.35}.pl b{font-size:22px}
+.tabs{display:flex;gap:4px;margin-top:18px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:#fff;padding:10px 14px 12px;border-radius:12px 12px 0 0;font-weight:800;white-space:nowrap;opacity:.8}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ac);opacity:1}
+main{padding-block:22px 56px}
+h2{font:400 24px/1.15 "Russo One",system-ui,sans-serif;margin:0 0 4px}
+h3{margin:0 0 6px;font-size:18px}
+.lead{color:var(--mut);margin:0 0 16px;max-width:46em}
+.box{max-width:680px;margin:0 auto;background:var(--card);border:1.5px solid var(--ln);border-radius:20px;padding:20px}
+.card{background:var(--card);border:1.5px solid var(--ln);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:8px}
+.qq{font:700 clamp(17px,3vw,21px)/1.35 "Nunito Sans",sans-serif;margin:0 0 14px;text-align:center}
+.cap{text-align:center;font-weight:800;margin:0 0 2px}
+.cap small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.lbl{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:12px 0 2px}
+.mem{background:var(--mem);border-radius:14px;padding:12px 14px;margin-top:12px}
+.mem .lbl{color:var(--memi);margin-top:0}
+.mem p{margin:0;font-weight:600}
+.def{background:var(--acb);border-radius:14px;padding:12px 14px;margin:8px 0}
+.def b{color:var(--ac)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{border:1.5px solid var(--ln);background:var(--card);border-radius:12px;padding:10px 18px;font-weight:800;min-height:46px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{border:1.5px solid var(--ln);background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;font-size:16.5px;min-height:52px;line-height:1.35}
+.opts.two .opt{text-align:center}
+.opt.right{background:var(--okb);border-color:var(--ok)}
+.opt.wrong{background:var(--nob);border-color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px}
+.fb.ok{background:var(--okb)}.fb.no{background:var(--nob)}
+.fb b.t{display:block;font-size:17px;margin-bottom:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.seg button{border:1.5px solid var(--ln);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:800;font-size:14.5px}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+svg.ch{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+svg .g{stroke:var(--ln);stroke-width:1}
+svg .ax{stroke:var(--mut);stroke-width:1.6}
+svg .t{fill:var(--ink);font:600 12px "Nunito Sans",sans-serif}
+svg .tm{fill:var(--mut);font:600 11px "Nunito Sans",sans-serif}
+svg .tb{fill:var(--ink);font:800 13px "Nunito Sans",sans-serif}
+.tbl{border-collapse:collapse;margin:6px auto;background:var(--card);font-size:15px}
+.tbl th,.tbl td{border:1.5px solid var(--mut);padding:6px 10px;text-align:center}
+.tbl th{background:var(--acb)}
+.tbl caption{font-weight:800;padding-bottom:4px}
+.tbl input{width:3.6em;text-align:center;border:1.5px solid var(--ln);border-radius:8px;padding:4px;background:var(--bg);font-weight:800}
+.tbl input.okc{border-color:var(--ok);background:var(--okb)}
+.tbl input.noc{border-color:var(--no);background:var(--nob)}
+.tbl td.pick{cursor:pointer}
+.tbl td.pick:hover{background:var(--hl)}
+.tbl td.bad{background:var(--nob);outline:2px solid var(--no)}
+.tbl td.good{background:var(--okb);outline:2px solid var(--ok)}
+.parts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.parts button{border:1.5px solid var(--ln);background:var(--bg);border-radius:20px;padding:6px 12px;font-weight:800;font-size:14.5px}
+.parts button[aria-pressed=true]{background:#ffb300;border-color:#ffb300;color:#222}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.lg{border-collapse:collapse;margin:10px auto;font-size:15px}
+.lg th,.lg td{border:1.5px solid var(--ln);width:56px;height:46px;text-align:center;padding:2px}
+.lg th{background:var(--acb);font-size:13.5px;line-height:1.15;padding:4px}
+.lg th.r{width:auto;text-align:left;padding:4px 8px}
+.lg td{cursor:pointer;font-size:24px;font-weight:800;user-select:none}
+.lg td.y{color:var(--ok)}.lg td.n{color:var(--no);opacity:.75}
+.lg td.bad{background:var(--nob)}
+.clues{margin:0;padding-left:22px}.clues li{margin:3px 0;font-weight:600}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.plist button{border:1.5px solid var(--ln);background:var(--card);border-radius:12px;padding:6px 12px;font-weight:800}
+.plist button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+.plist button.done:after{content:" ✓";color:var(--ok)}
+.big{font:400 46px/1 "Russo One",sans-serif;text-align:center;margin:8px 0}
+.stat{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+.stat span{background:var(--card);border:1.5px solid var(--ln);border-radius:20px;padding:4px 12px;font-size:14px;font-weight:700}
+.hint{color:var(--mut);font-size:14px;text-align:center;margin:6px 0 0}
+@media(max-width:600px){
+.top{padding-top:10px}
+.hd{flex-wrap:nowrap;gap:10px}h1{font-size:21px;margin:0}.sub{display:none}
+.ring{width:36px;height:36px}.prog{gap:6px}.pl{font-size:12px;line-height:1.2}.pl b{font-size:15px}
+.tabs{margin-top:8px;padding-bottom:6px}.tabs button{padding:7px 11px 9px;font-size:14px;border-radius:10px 10px 0 0}
+main{padding-block:10px 24px}main h2.tt,main .lead{display:none}
+.box{padding:10px 12px;border-radius:14px}.card{padding:12px}
+.qq{font-size:16px;margin:0 0 8px}
+.opts{gap:7px}.opt{padding:8px 12px;min-height:44px;font-size:15px;border-radius:12px}
+.fb{margin-top:8px;padding:8px 12px;font-size:14.5px}
+.ctl{margin-top:10px;gap:8px}.btn{min-height:42px;padding:8px 14px}
+.tbl{font-size:13.5px}.tbl th,.tbl td{padding:4px 6px}
+.lg th,.lg td{width:46px;height:42px}
+}
+</style>
+<body>
+<header class="top band"><div class="wrap">
+ <div class="hd">
+  <div><h1>Таблицы и диаграммы</h1><p class="sub">Информатика: части таблицы, графики, виды диаграмм, задачи</p></div>
+  <div class="prog"><svg class="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/><circle id="rg" cx="37" cy="37" r="31" fill="none" stroke="#3cc6d6" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 37 37)"/></svg>
+   <div class="pl"><b id="pn">0</b> из <span id="pt">15</span><br>понятий выучено</div></div>
+ </div>
+ <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main class="band"><div class="wrap" id="main"></div></main>
+<script>
+(function(){
+'use strict';
+/* ---------- состояние ---------- */
+var KEY='tablicy',st;
+try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!st||!st.sc)st={sc:{},n:{read:0,build:0,fill:0,test:0},logic:{},best:0,t:0};
+st.n=st.n||{};['read','build','test'].forEach(function(k){st.n[k]=st.n[k]||0});st.logic=st.logic||{};
+function save(){st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(window.PG_SAVE)PG_SAVE(st);ring()}
+function rec(id,ok){if(!id)return;var v=st.sc[id]||0;st.sc[id]=ok?Math.min(v+1,3):0;save()}
+
+/* ---------- помощники ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function sample(a,k){return shuf(a).slice(0,k)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- понятия (кольцо прогресса) ---------- */
+var CONCEPTS=[
+ {id:'tab',name:'Таблица',def:'способ структурирования данных. Представляет собой распределение данных по строкам и столбцам.'},
+ {id:'graph',name:'График',def:'линия, дающая наглядное представление о характере зависимости какой-либо величины от другой.'},
+ {id:'diag',name:'Диаграмма',def:'графическое изображение, дающее наглядное представление о соотношении нескольких величин или одной величины.'},
+ {id:'types',name:'Типы диаграмм',def:'круговая, столбчатая, линейная и лепестковая.'}
+];
+var PARTS=[
+ {id:'p_title',name:'Заголовок',d:'название всей таблицы, пишется над ней'},
+ {id:'p_head',name:'Головка таблицы',d:'верхняя строка с названиями граф (столбцов)'},
+ {id:'p_side',name:'Боковик',d:'левый столбец с названиями строк'},
+ {id:'p_body',name:'Прографка',d:'вся часть таблицы с данными (кроме головки и боковика)'},
+ {id:'p_cell',name:'Ячейка',d:'клеточка на пересечении строки и графы'},
+ {id:'p_row',name:'Строка',d:'горизонтальный ряд таблицы'},
+ {id:'p_col',name:'Графа (столбец)',d:'вертикальный ряд таблицы'}
+];
+var TYPES=[
+ {id:'t_pie',ty:'pie',name:'Круговая',d:'круг, разделённый на части. Показывает, какую долю от целого составляет каждая часть.'},
+ {id:'t_bar',ty:'bar',name:'Столбчатая',d:'столбики разной высоты. Удобно сравнивать величины: где больше, где меньше.'},
+ {id:'t_line',ty:'line',name:'Линейная',d:'точки, соединённые линией. Показывает, как величина меняется (например, по дням).'},
+ {id:'t_radar',ty:'radar',name:'Лепестковая',d:'похожа на паутинку: оси идут из центра во все стороны. Сравнивает много показателей сразу.'}
+];
+var ALLIDS=['tab','graph','diag','types'].concat(PARTS.map(function(p){return p.id}),TYPES.map(function(t){return t.id}));
+/* types — без отдельного пункта в кольце (он входит в 4 типа) */
+ALLIDS=ALLIDS.filter(function(i){return i!=='types'});
+function ring(){var n=ALLIDS.filter(function(i){return (st.sc[i]||0)>=2}).length,t=ALLIDS.length;
+ $('#pn').textContent=n;$('#pt').textContent=t;var c=2*Math.PI*31;$('#rg').setAttribute('stroke-dasharray',(c*n/t)+' '+c)}
+
+/* ---------- рисуем диаграммы ---------- */
+var COL=['#2a9d8f','#e76f51','#e9c46a','#457b9d','#9b5de5','#f4a261'];
+var W=360,H=250,X0=48,X1=350,YT=16,YB=206;
+function scaleTop(vals,step){var m=Math.max.apply(null,vals);return Math.max(step,Math.ceil(m/step)*step)}
+function gridSvg(top,step){var s='',lines=top/step,ev=lines>10?2:1;
+ for(var k=0;k<=lines;k++){var v=k*step,y=YB-(v/top)*(YB-YT);
+  s+='<line class="g" x1="'+X0+'" x2="'+X1+'" y1="'+y+'" y2="'+y+'"/>';
+  if(k%ev===0)s+='<text class="tm" x="'+(X0-7)+'" y="'+(y+4)+'" text-anchor="end">'+v+'</text>'}
+ s+='<line class="ax" x1="'+X0+'" x2="'+X0+'" y1="'+(YT-6)+'" y2="'+YB+'"/><line class="ax" x1="'+X0+'" x2="'+X1+'" y1="'+YB+'" y2="'+YB+'"/>';
+ return s}
+function xLabels(labels){var n=labels.length,band=(X1-X0)/n,s='';
+ labels.forEach(function(l,i){s+='<text class="t" x="'+(X0+band*i+band/2)+'" y="'+(YB+17)+'" text-anchor="middle"'+(n>6&&l.length>4?' style="font-size:10.5px"':'')+'>'+esc(l)+'</text>'});return s}
+function svgWrap(inner,extra){return '<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img"'+(extra||'')+'>'+inner+'</svg>'}
+function drawBar(ds,vals,top){var n=vals.length,band=(X1-X0)/n,w=band*.56,s=gridSvg(top,ds.step);
+ vals.forEach(function(v,i){if(v==null)return;var h=(v/top)*(YB-YT);s+='<rect x="'+(X0+band*i+(band-w)/2)+'" y="'+(YB-h)+'" width="'+w+'" height="'+h+'" fill="'+COL[0]+'" rx="2"/>'});
+ return s+xLabels(ds.l)}
+function drawLine(ds,vals,top){var n=vals.length,band=(X1-X0)/n,s=gridSvg(top,ds.step),pts=[];
+ vals.forEach(function(v,i){if(v==null)return;pts.push([X0+band*i+band/2,YB-(v/top)*(YB-YT)])});
+ if(pts.length>1)s+='<polyline points="'+pts.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="'+COL[3]+'" stroke-width="3" stroke-linejoin="round"/>';
+ pts.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+COL[3]+'" stroke="#fff" stroke-width="1.5"/>'});
+ return s+xLabels(ds.l)}
+function drawPie(labels,pct){var cx=118,cy=125,r=100,a=-Math.PI/2,s='';
+ pct.forEach(function(p,i){var a2=a+p/100*2*Math.PI,large=p>50?1:0;
+  if(p>=100)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+COL[i]+'"/>';
+  else s+='<path d="M'+cx+','+cy+' L'+(cx+r*Math.cos(a))+','+(cy+r*Math.sin(a))+' A'+r+','+r+' 0 '+large+' 1 '+(cx+r*Math.cos(a2))+','+(cy+r*Math.sin(a2))+' Z" fill="'+COL[i]+'" stroke="#fff" stroke-width="2"/>';
+  var m=(a+a2)/2;if(p>=8)s+='<text x="'+(cx+r*.62*Math.cos(m))+'" y="'+(cy+r*.62*Math.sin(m)+5)+'" text-anchor="middle" style="font:800 14px Nunito Sans,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px">'+p+'%</text>';
+  a=a2});
+ labels.forEach(function(l,i){var y=60+i*30;s+='<rect x="238" y="'+(y-12)+'" width="16" height="16" rx="3" fill="'+COL[i]+'"/><text class="t" x="260" y="'+(y+1)+'" style="font-size:13.5px">'+esc(l)+'</text>'});
+ return s}
+function drawRadar(labels,vals,top,step){var cx=180,cy=126,r=90,n=labels.length,s='';
+ function pt(i,v){var a=-Math.PI/2+i*2*Math.PI/n,rr=r*v/top;return [cx+rr*Math.cos(a),cy+rr*Math.sin(a)]}
+ for(var k=step;k<=top;k+=step){s+='<polygon class="g" fill="none" points="'+labels.map(function(_,i){return pt(i,k).join(',')}).join(' ')+'"/>';
+  var p=pt(0,k);s+='<text class="tm" x="'+(p[0]+4)+'" y="'+(p[1]+4)+'">'+k+'</text>'}
+ labels.forEach(function(l,i){var p=pt(i,top),q=pt(i,top*1.2),a=Math.cos(-Math.PI/2+i*2*Math.PI/n);
+  s+='<line class="g" x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'"/>';
+  s+='<text class="t" x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="'+(Math.abs(a)<.2?'middle':a>0?'start':'end')+'">'+esc(l)+'</text>'});
+ if(vals){s+='<polygon points="'+vals.map(function(v,i){return pt(i,v).join(',')}).join(' ')+'" fill="'+COL[4]+'" fill-opacity=".3" stroke="'+COL[4]+'" stroke-width="2.5"/>';
+  vals.forEach(function(v,i){var p=pt(i,v);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+COL[4]+'"/>'})}
+ return s}
+
+/* ---------- наборы данных ---------- */
+var DS=[
+ {t:'Сколько книг прочитали ребята за месяц',ax:'книги',l:['Аня','Боря','Вика','Гоша','Даша'],ln:['Аня','Боря','Вика','Гоша','Даша'],lo:1,hi:9,step:1,ty:['bar','line'],
+  qv:'Сколько книг прочитал(а) {a}?',qmax:'Кто прочитал больше всех книг?',qmin:'Кто прочитал меньше всех книг?',qd:'На сколько книг больше прочитал(а) {a}, чем {b}?',qs:'Сколько всего книг прочитали все ребята вместе?'},
+ {t:'Сколько учеников ходит в кружки',ax:'ученики',l:['Шахм.','Футбол','Рисов.','Робот.','Танцы'],ln:['в шахматный кружок','на футбол','в кружок рисования','на робототехнику','на танцы'],lmax:['шахматы','футбол','рисование','робототехника','танцы'],lo:2,hi:16,step:2,ty:['bar'],
+  qv:'Сколько учеников ходит {a}?',qmax:'Какой кружок самый популярный?',qmin:'В каком кружке меньше всего учеников?',qd:'На сколько больше учеников ходит {a}, чем {b}?',qs:'Сколько всего учеников ходит в эти кружки?'},
+ {t:'Температура воздуха в полдень',ax:'°C',l:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],ln:['в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу','в воскресенье'],lmax:['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'],lo:4,hi:18,step:2,ty:['line','bar'],
+  qv:'Какая температура была {a}?',qmax:'В какой день было теплее всего?',qmin:'В какой день было холоднее всего?',qd:'На сколько градусов {a} было теплее, чем {b}?'},
+ {t:'Сколько порций мороженого продали в кафе',ax:'порции',l:['Май','Июнь','Июль','Авг.','Сент.'],ln:['в мае','в июне','в июле','в августе','в сентябре'],lmax:['май','июнь','июль','август','сентябрь'],lo:10,hi:90,step:10,ty:['bar','line'],
+  qv:'Сколько порций продали {a}?',qmax:'В каком месяце продали больше всего мороженого?',qmin:'В каком месяце продали меньше всего?',qd:'На сколько порций больше продали {a}, чем {b}?',qs:'Сколько порций продали за все эти месяцы вместе?'},
+ {t:'Сколько очков команда набрала в играх',ax:'очки',l:['1-я','2-я','3-я','4-я','5-я','6-я'],ln:['в 1-й игре','во 2-й игре','в 3-й игре','в 4-й игре','в 5-й игре','в 6-й игре'],lmax:['1-я','2-я','3-я','4-я','5-я','6-я'],lo:1,hi:10,step:1,ty:['line','bar'],
+  qv:'Сколько очков команда набрала {a}?',qmax:'В какой игре команда набрала больше всего очков?',qmin:'В какой игре команда набрала меньше всего очков?',qd:'На сколько очков больше команда набрала {a}, чем {b}?'}
+];
+var PIES=[
+ {t:'Любимые фрукты учеников класса',l:['Яблоки','Бананы','Апельсины','Груши'],who:'выбрали',qx:'Какой фрукт выбрали больше всего учеников?',qn:'Какой фрукт выбрали меньше всего учеников?'},
+ {t:'Чем ребята занимаются после школы',l:['Спорт','Чтение','Игры','Музыка'],who:'выбрали',qx:'Какое занятие самое популярное?',qn:'Какое занятие выбрали меньше всего ребят?'},
+ {t:'Из чего состоит смесь орехов',l:['Арахис','Миндаль','Фундук','Кешью'],who:'',qx:'Каких орехов в смеси больше всего?',qn:'Каких орехов в смеси меньше всего?'}
+];
+var PCTS=[[50,25,15,10],[40,30,20,10],[35,30,20,15],[45,25,20,10],[50,20,20,10],[30,25,25,20],[40,25,25,10],[55,20,15,10]];
+var RADAR={t:'Оценки Вики по предметам',l:['Матем.','Русский','Англ.','История','Информ.','Физ-ра'],ln:['по математике','по русскому','по английскому','по истории','по информатике','по физкультуре'],lmax:['математика','русский','английский','история','информатика','физкультура'],top:5,step:1};
+
+function genVals(ds,uniq){var v;for(var tries=0;tries<200;tries++){
+  v=ds.l.map(function(){return ds.lo+rnd(0,Math.floor((ds.hi-ds.lo)/ds.step))*ds.step});
+  if(!uniq)return v;var mx=Math.max.apply(null,v),mn=Math.min.apply(null,v);
+  if(v.filter(function(x){return x===mx}).length===1&&v.filter(function(x){return x===mn}).length===1&&mx!==mn)return v}return v}
+function pieData(){var p=pick(PIES),pc=shuf(pick(PCTS));return {p:p,pc:pc}}
+function chartSvg(type,ds,vals){var top;
+ if(type==='pie')return svgWrap(drawPie(ds.l,vals));
+ if(type==='radar')return svgWrap(drawRadar(ds.l,vals,ds.top||scaleTop(vals,ds.step),ds.step));
+ top=scaleTop(vals,ds.step);return svgWrap(type==='bar'?drawBar(ds,vals,top):drawLine(ds,vals,top))}
+function numOpts(ans,step){var s=[ans],c=[ans+step,ans-step,ans+2*step,ans-2*step,ans+3*step,ans*2];c=shuf(c).filter(function(x){return x>=0});
+ for(var i=0;i<c.length&&s.length<4;i++)if(s.indexOf(c[i])<0)s.push(c[i]);return shuf(s).map(String)}
+function txtOpts(ans,all){return shuf([ans].concat(sample(all.filter(function(x){return x!==ans}),3)))}
+function cap(t,sub){return '<p class="cap">'+esc(t)+(sub?'<small>'+esc(sub)+'</small>':'')+'</p>'}
+
+/* ---------- вопросы по чтению диаграмм ---------- */
+function qRead(){var r=Math.random();
+ if(r<.2){var pd=pieData(),p=pd.p,pc=pd.pc,k=rnd(0,3),kind=rnd(0,3),q,ans,opts;
+  var mx=pc.indexOf(Math.max.apply(null,pc)),mn=pc.indexOf(Math.min.apply(null,pc));
+  var uniqMax=pc.filter(function(x){return x===pc[mx]}).length===1,uniqMin=pc.filter(function(x){return x===pc[mn]}).length===1;
+  if(kind===0&&uniqMax){q=p.qx;ans=p.l[mx];opts=shuf(p.l.slice())}
+  else if(kind===1&&uniqMin){q=p.qn;ans=p.l[mn];opts=shuf(p.l.slice())}
+  else if(kind===2){var tot=pick([20,40,100,200]),v=pc[k]*tot/100;
+   if(v!==Math.round(v)){tot=100;v=pc[k]}
+   q=(p.who?'Всего ответили '+tot+' человек. Сколько из них выбрали «'+p.l[k]+'»?':'Вся смесь весит '+tot+' г. Сколько граммов в ней составляет '+p.l[k].toLowerCase()+'?');
+   ans=String(v);opts=numOpts(v,Math.max(1,Math.round(tot/20)))}
+  else{var h=pc.indexOf(50),f=pc.indexOf(25);
+   if(h>=0){q='Какую часть круга занимает «'+p.l[h]+'»?';ans='половину';}
+   else if(f>=0){q='Какую часть круга занимает «'+p.l[f]+'»?';ans='четверть';}
+   else{q='Сколько процентов составляют «'+p.l[0]+'» и «'+p.l[1]+'» вместе?';ans=String(pc[0]+pc[1])+'%';opts=numOpts(pc[0]+pc[1],5).map(function(x){return x+'%'})}
+   if(!opts)opts=shuf(['половину','четверть','треть','весь круг'])}
+  return {html:cap(p.t,'круговая диаграмма, весь круг — 100%')+chartSvg('pie',p,pc),text:q,opts:opts,ans:ans,ex:'Смотри на подписи процентов и на цвет в подписи справа.'}}
+ if(r<.32){var R=RADAR,v=genVals({l:R.l,lo:2,hi:5,step:1},true),kk=rnd(0,2),q2,a2,o2,i=rnd(0,5);
+  if(kk===0){q2='По какому предмету у Вики самая высокая оценка?';a2=R.lmax[v.indexOf(Math.max.apply(null,v))];o2=txtOpts(a2,R.lmax)}
+  else if(kk===1){q2='По какому предмету у Вики самая низкая оценка?';a2=R.lmax[v.indexOf(Math.min.apply(null,v))];o2=txtOpts(a2,R.lmax)}
+  else{q2='Какая у Вики оценка '+R.ln[i]+'?';a2=String(v[i]);o2=['2','3','4','5']}
+  return {html:cap(R.t,'лепестковая диаграмма, от центра 0 до 5')+chartSvg('radar',R,v),text:q2,opts:o2,ans:a2,ex:'Найди ось предмета и посмотри, на каком «кольце» стоит точка.'}}
+ var ds=pick(DS),type=pick(ds.ty),vals=genVals(ds,true),n=vals.length,kinds=['v','v','max','min','d','step'];if(ds.qs)kinds.push('s');
+ var kind2=pick(kinds),q3,a3,o3,ex,ii=rnd(0,n-1),jj;
+ var names=ds.lmax||ds.ln,mxi=vals.indexOf(Math.max.apply(null,vals)),mni=vals.indexOf(Math.min.apply(null,vals));
+ if(kind2==='v'){q3=ds.qv.replace('{a}',ds.ln[ii]);a3=vals[ii];o3=numOpts(a3,ds.step);ex='Найди столбик/точку «'+ds.l[ii]+'» и проведи взглядом линию влево до шкалы: '+a3+'.'}
+ else if(kind2==='max'){q3=ds.qmax;a3=names[mxi];o3=txtOpts(a3,names);ex='Самый высокий столбик или самая высокая точка — «'+ds.l[mxi]+'».'}
+ else if(kind2==='min'){q3=ds.qmin;a3=names[mni];o3=txtOpts(a3,names);ex='Самый низкий столбик или самая низкая точка — «'+ds.l[mni]+'».'}
+ else if(kind2==='d'){var pr=[];for(var x=0;x<n;x++)for(var y=0;y<n;y++)if(vals[x]>vals[y])pr.push([x,y]);var pp=pick(pr);ii=pp[0];jj=pp[1];
+  q3=ds.qd.replace('{a}',ds.ln[ii]).replace('{b}',ds.ln[jj]);a3=vals[ii]-vals[jj];o3=numOpts(a3,ds.step);ex=vals[ii]+' − '+vals[jj]+' = '+a3+'.'}
+ else if(kind2==='s'){a3=vals.reduce(function(x,y){return x+y},0);q3=ds.qs;o3=numOpts(a3,ds.step);ex=vals.join(' + ')+' = '+a3+'.'}
+ else{q3='Сколько единиц в одном делении шкалы (от одной линии сетки до соседней)?';a3=ds.step;o3=shuf(['1','2','5','10'].indexOf(String(a3))>=0?['1','2','5','10']:['1','2',String(a3),'10']);ex='Посмотри на числа слева: они идут через '+a3+'.'}
+ return {html:cap(ds.t,'по вертикали — '+ds.ax)+chartSvg(type,ds,vals),text:q3,opts:o3,ans:String(a3),ex:ex}}
+
+/* ---------- таблица-пример для частей ---------- */
+var TBLS=[
+ {t:'Оценки за неделю',h:['Ученик','Математика','Русский','Информатика'],s:['Аня','Боря','Вика'],b:[['5','4','5'],['3','4','4'],['5','5','4']]},
+ {t:'Расписание кружков',h:['День','Футбол','Шахматы','Рисование'],s:['Пн','Ср','Пт'],b:[['15:00','—','16:00'],['—','14:30','16:00'],['15:00','14:30','—']]},
+ {t:'Погода за три дня',h:['День','Температура','Ветер','Осадки'],s:['Пн','Вт','Ср'],b:[['+5','слабый','дождь'],['+2','сильный','нет'],['−1','слабый','снег']]}
+];
+function tableSvg(T,hl){/* hl: {part, r, c} */
+ var x0=8,x1=392,cw0=96,cw=(x1-x0-cw0)/3,y0=46,rh=38,s='';
+ var X=function(c){return c<0?x0:x0+cw0+c*cw},Wc=function(c){return c<0?cw0:cw};
+ function cellText(txt,cx,cy,cls){return '<text class="'+(cls||'t')+'" x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" style="font-size:13.5px">'+esc(txt)+'</text>'}
+ var H2=y0+rh*4;
+ /* подсветка */
+ var r=null;
+ if(hl){var p=hl.part;
+  if(p==='p_title')r=[60,6,280,30];
+  if(p==='p_head')r=[x0,y0,x1-x0,rh];
+  if(p==='p_side')r=[x0,y0+rh,cw0,rh*3];
+  if(p==='p_body')r=[x0+cw0,y0+rh,x1-x0-cw0,rh*3];
+  if(p==='p_cell')r=[X(hl.c),y0+rh*(hl.r+1),cw,rh];
+  if(p==='p_row')r=[x0,y0+rh*(hl.r+1),x1-x0,rh];
+  if(p==='p_col')r=[X(hl.c),y0,cw,rh*4];}
+ s+='<rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+rh+'" fill="var(--acb)"/>';
+ if(r)s+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="var(--hl)" stroke="#ff8f00" stroke-width="3" rx="3"/>';
+ s+='<text class="tb" x="200" y="27" text-anchor="middle" style="font-size:16px">'+esc(T.t)+'</text>';
+ for(var i=0;i<=4;i++)s+='<line class="ax" x1="'+x0+'" x2="'+x1+'" y1="'+(y0+rh*i)+'" y2="'+(y0+rh*i)+'"/>';
+ for(var c=-1;c<=3;c++){var xx=c<0?x0:X(c);s+='<line class="ax" x1="'+xx+'" x2="'+xx+'" y1="'+y0+'" y2="'+H2+'"/>'}
+ s+='<line class="ax" x1="'+x1+'" x2="'+x1+'" y1="'+y0+'" y2="'+H2+'"/>';
+ s+=cellText(T.h[0],x0+cw0/2,y0+rh/2,'tb');
+ for(c=0;c<3;c++)s+=cellText(T.h[c+1],X(c)+cw/2,y0+rh/2,'tb');
+ for(i=0;i<3;i++){s+=cellText(T.s[i],x0+cw0/2,y0+rh*(i+1)+rh/2,'tb');for(c=0;c<3;c++)s+=cellText(T.b[i][c],X(c)+cw/2,y0+rh*(i+1)+rh/2)}
+ return '<svg class="ch" viewBox="0 0 400 '+(H2+8)+'" role="img">'+s+'</svg>'}
+
+function qPart(){var T=pick(TBLS),P=pick(PARTS),hl={part:P.id,r:rnd(0,2),c:rnd(0,2)};
+ return {id:P.id,html:tableSvg(T,hl),text:'Как называется часть таблицы, выделенная оранжевым?',opts:shuf(PARTS.map(function(p){return p.name})),ans:P.name,two:1,ex:P.name+' — '+P.d+'.'}}
+function qPartText(){var P=pick(PARTS),d=P.d.charAt(0).toUpperCase()+P.d.slice(1);
+ return {id:P.id,text:d+' — это…',opts:txtOpts(P.name,PARTS.map(function(p){return p.name})),ans:P.name,two:1,ex:P.name+' — '+P.d+'.'}}
+
+/* ---------- понятия ---------- */
+var BLANKS=[
+ {id:'tab',t:'Таблица — это способ ____ данных.',a:'структурирования',o:['структурирования','рисования','удаления','шифрования']},
+ {id:'tab',t:'Таблица представляет собой распределение данных по ____.',a:'строкам и столбцам',o:['строкам и столбцам','кругам и секторам','линиям и точкам','папкам и файлам']},
+ {id:'graph',t:'График — это ____, дающая наглядное представление о характере зависимости какой-либо величины от другой.',a:'линия',o:['линия','таблица','точка','клетка']},
+ {id:'graph',t:'График показывает, как одна величина ____ другой.',a:'зависит от',o:['зависит от','не связана с','делится на','спрятана в']},
+ {id:'diag',t:'Диаграмма — это ____ изображение, дающее наглядное представление о соотношении нескольких величин или одной величины.',a:'графическое',o:['графическое','текстовое','звуковое','табличное']},
+ {id:'diag',t:'Диаграмма наглядно показывает ____ нескольких величин или одной величины.',a:'соотношение',o:['соотношение','название','шрифт','размер файла']},
+ {id:'types',t:'Типы диаграмм: круговая, столбчатая, линейная и ____.',a:'лепестковая',o:['лепестковая','квадратная','цветочная','табличная']},
+ {id:'types',t:'Какой набор — это типы диаграмм?',a:'круговая, столбчатая, линейная, лепестковая',o:['круговая, столбчатая, линейная, лепестковая','круглая, квадратная, длинная, пушистая','строчная, графная, ячеечная, боковая','большая, средняя, маленькая, крошечная']}
+];
+function qStruct(){var S=pick(STRUCT);return {text:S.t,opts:shuf(['строку','графу (столбец)','одну ячейку','заголовок']),ans:S.a,two:1,ex:'Новый объект (ученик, день) — новая строка. Новый признак (предмет, осадки) — новая графа.'}}
+function qConcept(only){var r=Math.random();
+ if(r<.4){var B=pick(BLANKS.filter(function(b){return !only||b.id===only||(only==='diag'&&b.id==='types')}));return {id:B.id,text:B.t,opts:shuf(B.o),ans:B.a,ex:defOf(B.id)}}
+ var C=only?CONCEPTS.filter(function(c){return c.id===only})[0]:pick(CONCEPTS.slice(0,3));
+ if(r<.7)return {id:C.id,text:'«'+cap1(C.def)+'» Что это?',opts:shuf(['Таблица','График','Диаграмма','Ячейка']),ans:C.name,two:1,ex:defOf(C.id)};
+ return {id:C.id,text:'Что такое '+C.name.toLowerCase()+'?',opts:shuf(CONCEPTS.slice(0,3).map(function(c){return cap1(c.def)}).concat(['Клеточка на пересечении строки и графы.'])),ans:cap1(C.def),ex:defOf(C.id)}}
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function defOf(id){var C=CONCEPTS.filter(function(c){return c.id===id})[0];return C.name+' — '+C.def}
+
+/* ---------- виды диаграмм ---------- */
+var PURP=[
+ {a:'t_pie',t:'Нужно показать, какую часть от всего класса составляют любители каждого фрукта (доли целого). Какую диаграмму выбрать?'},
+ {a:'t_line',t:'Нужно показать, как менялась температура день за днём. Какая диаграмма подходит лучше всего?'},
+ {a:'t_bar',t:'Нужно сравнить, кто из ребят прочитал больше книг. Какая диаграмма — «столбики разной высоты»?'},
+ {a:'t_radar',t:'Нужно показать оценки ученика сразу по шести предметам «паутинкой». Какая это диаграмма?'},
+ {a:'t_pie',t:'На какой диаграмме весь круг — это 100%?'},
+ {a:'t_bar',t:'На какой диаграмме величины изображены прямоугольниками-столбиками?'},
+ {a:'t_line',t:'На какой диаграмме точки соединены линией?'},
+ {a:'t_radar',t:'У какой диаграммы оси расходятся из центра, как лепестки?'}
+];
+function typeById(id){return TYPES.filter(function(t){return t.id===id})[0]}
+function qType(){var T=pick(TYPES),svg;
+ if(Math.random()<.3){var P=pick(PURP),A=typeById(P.a);return {id:A.id,text:P.t,opts:shuf(TYPES.map(function(t){return t.name})),ans:A.name,two:1,ex:A.name+' диаграмма: '+A.d}}
+ if(T.ty==='pie'){var pd=pieData();svg=chartSvg('pie',pd.p,pd.pc)}
+ else if(T.ty==='radar'){var R=Math.random()<.5?RADAR:{l:['Сила','Скорость','Ловкость','Ум','Удача'],top:10,step:2};svg=chartSvg('radar',R,R.l.map(function(){return R.top===5?rnd(2,5):rnd(2,10)}))}
+ else{var ds=pick(DS);svg=chartSvg(T.ty,ds,genVals(ds,false))}
+ return {id:T.id,html:svg,text:'Как называется эта диаграмма?',opts:shuf(TYPES.map(function(t){return t.name})),ans:T.name,two:1,ex:T.name+' диаграмма: '+T.d}}
+
+/* ---------- универсальный вопрос с вариантами ---------- */
+function ask(box,q,next,onAns){
+ box.innerHTML=(q.top||'')+(q.html||'')+'<p class="qq">'+esc(q.text)+'</p><div class="opts'+(q.two?' two':'')+'"></div><div class="fbw"></div>';
+ var o=$('.opts',box);
+ q.opts.forEach(function(t){var b=document.createElement('button');b.className='opt';b.type='button';b.textContent=t;o.appendChild(b);
+  b.onclick=function(){var ok=t===String(q.ans);[].forEach.call(o.children,function(x){x.disabled=true;if(x.textContent===String(q.ans))x.classList.add('right')});
+   if(!ok)b.classList.add('wrong');rec(q.id,ok);if(onAns)onAns(ok);
+   var f=$('.fbw',box);f.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b class="t">'+(ok?pick(['Верно!','Правильно!','Точно!','Молодец!']):'Не совсем. Правильно: '+esc(q.ans))+'</b>'+(q.ex?esc(q.ex):'')+'</div><div class="ctl"><button class="btn pri" type="button">Дальше →</button></div>';
+   var nb=$('.btn',f);nb.onclick=next;nb.focus({preventScroll:true})}})}
+
+/* ---------- вкладки ---------- */
+var main=$('#main'),tabsEl=$('#tabs');
+var TABS=[
+ {id:'learn',name:'Учим',r:renderLearn},
+ {id:'table',name:'Таблица',r:function(){quizTab('Таблица','<b>Помни:</b> сверху — заголовок, первая строка — головка, левый столбец — боковик, данные — прографка. Строки идут поперёк, графы (столбцы) — сверху вниз, на пересечении — ячейка.',function(){var r=Math.random();return r<.55?qPart():r<.75?qPartText():r<.88?qConcept('tab'):qStruct()})}},
+ {id:'diag',name:'Диаграммы',r:function(){quizTab('Диаграммы','<b>Помни:</b> круговая — круг из долей (весь круг 100%), столбчатая — столбики, линейная — точки соединены линией, лепестковая — «паутинка» из центра. График — это линия, показывающая, как одна величина зависит от другой.',function(){return Math.random()<.65?qType():qConcept(Math.random()<.5?'graph':'diag')})}},
+ {id:'read',name:'Читаем',r:function(){quizTab('Читаем диаграммы','<b>Как читать:</b> найди нужный столбик или точку и посмотри влево на шкалу. «На сколько больше» — вычитай большее минус меньшее.',qRead,'read')}},
+ {id:'build',name:'Строим',r:renderBuild},
+ {id:'logic',name:'Задачи',r:renderLogic},
+ {id:'test',name:'Проверь себя',r:renderTest}
+];
+var cur=null;
+TABS.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t.name;b.onclick=function(){go(t.id)};t.b=b;tabsEl.appendChild(b)});
+function go(id){var t=TABS.filter(function(x){return x.id===id})[0]||TABS[0];cur=t;TABS.forEach(function(x){x.b.setAttribute('aria-selected',x===t)});
+ try{history.replaceState(null,'','#'+t.id)}catch(e){}main.innerHTML='';t.r();window.scrollTo(0,0)}
+
+function quizTab(title,lead,gen,cnt){
+ main.innerHTML='<div class="mem" style="max-width:680px;margin:0 auto 12px"><p>'+lead+'</p></div><div class="stat" id="qs"></div><div class="box" id="qb"></div>';
+ var right=0,all=0;
+ function stat(){$('#qs').innerHTML='<span>Сегодня: '+right+' из '+all+'</span>'}
+ function next(){stat();ask($('#qb'),gen(),next,function(ok){all++;if(ok)right++;if(cnt==='read'&&ok){st.n.read++;save()}stat()})}
+ next()}
+
+/* ---------- Учим ---------- */
+function renderLearn(){
+ var T=TBLS[0],sel='p_head';
+ var h='<h2 class="tt">Учим</h2><p class="lead">Всё главное о таблицах, графиках и диаграммах. Прочитай, потом тренируйся в других вкладках.</p>';
+ h+='<div class="card"><h3>Таблица</h3><div class="def"><b>Таблица</b> — это способ структурирования данных. Представляет собой распределение данных по строкам и столбцам.</div>';
+ h+='<div class="lbl">Части таблицы — нажимай на названия</div><div class="parts" id="pb"></div><div id="ptbl"></div><p class="hint" id="pd"></p>';
+ h+='<div class="mem"><div class="lbl">Запомни</div><p>Сверху — <b>заголовок</b>. Первая строка — <b>головка</b>. Левый столбец — <b>боковик</b>. Всё остальное с данными — <b>прографка</b>. Столбцы называют <b>графами</b>. Где строка встречается с графой — <b>ячейка</b>.</p></div></div>';
+ h+='<div class="card"><h3>График</h3><div class="def"><b>График</b> — это линия, дающая наглядное представление о характере зависимости какой-либо величины от другой.</div>'+
+  '<p style="margin:6px 0">Например, как температура зависит от дня недели: по горизонтали — дни, по вертикали — градусы.</p><div id="lg"></div></div>';
+ h+='<div class="card"><h3>Диаграмма</h3><div class="def"><b>Диаграмма</b> — это графическое изображение, дающее наглядное представление о соотношении нескольких величин или одной величины.</div>'+
+  '<div class="def"><b>Типы диаграмм:</b> круговая, столбчатая, линейная и лепестковая.</div><div class="mem"><div class="lbl">Запоминалка</div><p>«<b>Кру</b>глый <b>стол</b> на <b>лин</b>ейке с <b>лепест</b>ками» — <b>кру</b>говая, <b>стол</b>бчатая, <b>лин</b>ейная, <b>лепест</b>ковая.</p></div><div class="grid2" id="lt" style="margin-top:12px"></div></div>';
+ h+='<div class="card"><h3>Как читать график и диаграмму</h3><ol class="clues"><li>Прочитай название: о чём диаграмма.</li><li>Посмотри на шкалу слева: через сколько идут числа (цена деления).</li><li>Найди нужный столбик или точку и проведи взглядом линию влево до шкалы.</li><li>Самый высокий столбик — наибольшее значение, самый низкий — наименьшее.</li><li>«На сколько больше» — вычитаем: большее − меньшее.</li><li>На круговой весь круг — 100%. Половина круга — 50%, четверть — 25%.</li></ol></div>';
+ h+='<div class="card"><h3>Как построить диаграмму по таблице</h3><ol class="clues"><li>Начерти две оси: горизонтальную и вертикальную.</li><li>Внизу подпиши, что сравниваем (имена, дни, месяцы).</li><li>Слева сделай шкалу с одинаковым шагом: 0, 2, 4, 6…</li><li>Для каждого значения построй столбик нужной высоты (или поставь точку и соедини точки линией — получится график).</li><li>Подпиши название диаграммы.</li></ol></div>';
+ h+='<div class="card"><h3>Как решать задачу табличным способом</h3><p style="margin:0 0 6px">Миша, Коля и Саша занимаются разными видами спорта: футболом, плаванием и борьбой. Саша не играет в футбол. Миша не играет в футбол и не плавает. Кто чем занимается?</p>'+
+  '<table class="tbl"><tr><th></th><th>Футбол</th><th>Плавание</th><th>Борьба</th></tr><tr><th>Миша</th><td>−</td><td>−</td><td><b>+</b></td></tr><tr><th>Коля</th><td><b>+</b></td><td>−</td><td>−</td></tr><tr><th>Саша</th><td>−</td><td><b>+</b></td><td>−</td></tr></table>'+
+  '<ol class="clues"><li>Строки — люди, графы — виды спорта.</li><li>Из условия ставим «−»: Саше в футбол, Мише в футбол и плавание.</li><li>У Миши остался один пустой — ставим «+» (борьба). В графе «Борьба» у остальных — «−».</li><li>В каждой строке и в каждой графе ровно один «+». Ответ: Миша — борьба, Коля — футбол, Саша — плавание.</li></ol></div>';
+ main.innerHTML=h;
+ var pb=$('#pb');
+ function show(){$('#ptbl').innerHTML=tableSvg(T,{part:sel,r:1,c:1});var P=PARTS.filter(function(p){return p.id===sel})[0];$('#pd').innerHTML='<b>'+P.name+'</b> — '+P.d+'.';[].forEach.call(pb.children,function(b){b.setAttribute('aria-pressed',b.dataset.id===sel)})}
+ PARTS.forEach(function(p){var b=document.createElement('button');b.type='button';b.dataset.id=p.id;b.textContent=p.name;b.onclick=function(){sel=p.id;show()};pb.appendChild(b)});show();
+ var ds=DS[2];$('#lg').innerHTML=cap(ds.t,'°C')+chartSvg('line',ds,[6,8,12,10,14,16,12]);
+ var lt=$('#lt'),ex={pie:chartSvg('pie',PIES[0],[40,30,20,10]),bar:chartSvg('bar',DS[0],[4,7,3,8,5]),line:chartSvg('line',DS[3],[30,60,80,70,40]),radar:chartSvg('radar',RADAR,[5,4,3,4,5,5])};
+ TYPES.forEach(function(t){var d=document.createElement('div');d.className='card';d.style.margin='0';d.innerHTML='<h3>'+t.name+'</h3>'+ex[t.ty]+'<p style="margin:6px 0 0;font-size:14.5px">'+esc(cap1(t.d))+'</p>';lt.appendChild(d)})}
+
+/* ---------- Строим ---------- */
+function renderBuild(){
+ main.innerHTML='<div class="mem" style="max-width:680px;margin:0 auto 12px"><p>Перенеси числа из таблицы на диаграмму: нажми (или веди пальцем) в нужной колонке на нужной высоте. Смотри на шкалу слева.</p></div><div class="stat"><span id="bs"></span></div><div class="box" id="bb"></div>';
+ function stat(){$('#bs').textContent='Построено верно: '+st.n.build}
+ function task(){stat();var ds=pick(DS.filter(function(d){return d.l.length<=6})),type=pick(['bar','bar','line']),vals=genVals(ds,false),top=scaleTop(vals,ds.step)+ds.step,u=vals.map(function(){return null}),checked=false;
+  if(top/ds.step>12)top=scaleTop(vals,ds.step);
+  var box=$('#bb');
+  box.innerHTML='<table class="tbl"><caption>'+esc(ds.t)+'</caption><tr>'+ds.l.map(function(l){return '<th>'+esc(l)+'</th>'}).join('')+'</tr><tr>'+vals.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr></table>'+
+   '<p class="qq" style="margin-top:10px">Построй '+(type==='bar'?'столбчатую диаграмму':'график (точки, соединённые линией)')+'</p><div id="bc"></div><div class="fbw"></div><div class="ctl"><button class="btn" type="button" id="bclr">Стереть</button><button class="btn pri" type="button" id="bok">Проверить</button></div>';
+  function draw(bad){var s=type==='bar'?drawBar(ds,u,top):drawLine(ds,u,top),n=u.length,band=(X1-X0)/n;
+   if(bad)bad.forEach(function(i){s+='<rect x="'+(X0+band*i+2)+'" y="'+YT+'" width="'+(band-4)+'" height="'+(YB-YT)+'" fill="none" stroke="var(--no)" stroke-width="2.5" stroke-dasharray="6 4" rx="4"/>'});
+   $('#bc').innerHTML=svgWrap('<rect x="'+X0+'" y="'+(YT-10)+'" width="'+(X1-X0)+'" height="'+(YB-YT+10)+'" fill="transparent"/>'+s,' style="touch-action:none;cursor:crosshair"');
+   var sv=$('#bc svg'),down=false;
+   function put(e){var p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var q=p.matrixTransform(sv.getScreenCTM().inverse());
+    var i=Math.floor((q.x-X0)/band);if(i<0||i>=n)return;var v=Math.round((YB-q.y)/(YB-YT)*top/ds.step)*ds.step;v=Math.max(0,Math.min(top,v));
+    if(u[i]!==v){u[i]=v;checked=false;$('.fbw',box).innerHTML='';draw()}}
+   sv.addEventListener('pointerdown',function(e){down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}put(e)});
+   sv.addEventListener('pointermove',function(e){if(down)put(e)});
+   sv.addEventListener('pointerup',function(){down=false});}
+  draw();
+  $('#bclr').onclick=function(){u=u.map(function(){return null});$('.fbw',box).innerHTML='';draw()};
+  $('#bok').onclick=function(){if(checked)return task();var bad=[];u.forEach(function(v,i){if(v!==vals[i])bad.push(i)});draw(bad);
+   var f=$('.fbw',box);
+   if(!bad.length){checked=true;st.n.build++;save();stat();f.innerHTML='<div class="fb ok"><b class="t">Отлично, всё верно!</b>Диаграмма построена точно по таблице.</div>';$('#bok').textContent='Следующая →'}
+   else f.innerHTML='<div class="fb no"><b class="t">Есть ошибки: '+bad.map(function(i){return '«'+esc(ds.l[i])+'»'}).join(', ')+'</b>Сверь с таблицей. Шкала идёт через '+ds.step+'.</div>'}}
+ task()}
+
+var STRUCT=[
+ {t:'В таблицу «Ученики класса» (строки — ученики, графы — предметы) нужно добавить нового ученика. Что добавим?',a:'строку'},
+ {t:'В таблицу «Ученики класса» (строки — ученики, графы — предметы) нужно добавить ещё один предмет — музыку. Что добавим?',a:'графу (столбец)'},
+ {t:'В таблице «Погода» строки — дни, графы — температура и ветер. Нужно записать ещё и осадки. Что добавим?',a:'графу (столбец)'},
+ {t:'В таблице «Погода» строки — дни недели. Нужно добавить данные за субботу. Что добавим?',a:'строку'},
+ {t:'В таблице неправильно записана одна оценка. Что нужно исправить?',a:'одну ячейку'},
+ {t:'Ученик Петя ушёл из кружка. Строки таблицы — ученики. Что удалим из таблицы?',a:'строку'}
+];
+/* ---------- Логические задачи ---------- */
+var LOGIC=[
+ {r:['Аня','Вера','Галя'],c:['Белое','Красное','Синее'],q:'Аня, Вера и Галя пришли на праздник в платьях разного цвета. Кто в каком платье?',cl:['Платье Ани не белое и не синее.','Вера не в белом платье.'],a:[1,2,0]},
+ {r:['Петя','Оля','Дима'],c:['Кошка','Собака','Попугай'],q:'У Пети, Оли и Димы живут разные питомцы. У кого кто?',cl:['У Оли нет собаки.','Попугай живёт не у Пети и не у Оли.'],a:[1,0,2]},
+ {r:['Лена','Таня','Катя'],c:['1 этаж','2 этаж','3 этаж'],q:'Лена, Таня и Катя живут в одном подъезде на разных этажах (1, 2 и 3). Кто на каком этаже?',cl:['Лена живёт выше Тани.','Таня живёт не на первом этаже.'],a:[2,1,0]},
+ {r:['Вова','Гена','Женя'],c:['Гитара','Скрипка','Барабан'],q:'Вова, Гена и Женя играют на разных инструментах. Кто на чём играет?',cl:['Вова играет не на гитаре.','Гитарист и Женя дружат с барабанщиком.'],a:[2,0,1]},
+ {r:['Красная','Синяя','Зелёная'],c:['1-я','2-я','3-я'],q:'Красная, синяя и зелёная машинки стоят в ряд слева направо. На каком месте каждая?',cl:['Красная стоит левее синей.','Зелёная — не первая и не в середине.'],a:[0,1,2]},
+ {r:['Ира','Лиза','Маша','Нина'],c:['Матем.','Русский','История','Информ.'],q:'Четыре подруги любят разные предметы. Кто какой предмет любит больше всего?',cl:['Ира не любит ни математику, ни русский.','Лиза любит историю.','Маша не любит ни информатику, ни математику.'],a:[3,2,1,0]},
+ {r:['Петя','Рома','Стас','Тимур'],c:['Москва','Казань','Сочи','Омск'],q:'Четыре друга летом ездили в разные города. Кто где был?',cl:['Рома не был ни в Москве, ни в Сочи.','Стас был в Казани.','Петя не был ни в Москве, ни в Омске.'],a:[2,3,1,0]},
+ {r:['Кролик','Ёжик','Белка','Мышка'],c:['Морковь','Яблоко','Орехи','Сыр'],q:'Четыре зверька выбрали разное угощение. Кто что выбрал?',cl:['Белка выбрала орехи.','Ёжик не ест морковь и сыр.','Мышка не любит морковь.'],a:[0,1,2,3]}
+];
+function renderLogic(){var li=0;for(var i=0;i<LOGIC.length;i++)if(!st.logic[i]){li=i;break}
+ main.innerHTML='<div class="mem" style="max-width:680px;margin:0 auto 12px"><p>Ставь отметки, как в примере во вкладке «Учим». Нажимай на клетки: один раз — «✗» (не подходит), второй — «✓» (подходит), третий — пусто. В каждой строке и в каждой графе ровно одна «✓».</p></div><div class="plist" id="pl"></div><div class="box" id="lb"></div>';
+ function list(){var pl=$('#pl');pl.innerHTML='';LOGIC.forEach(function(_,i){var b=document.createElement('button');b.type='button';b.textContent='Задача '+(i+1);b.setAttribute('aria-pressed',i===li);if(st.logic[i])b.className='done';b.onclick=function(){li=i;show()};pl.appendChild(b)})}
+ function show(){list();var P=LOGIC[li],n=P.r.length,g=P.r.map(function(){return P.c.map(function(){return 0})}),box=$('#lb');
+  box.innerHTML='<p style="margin:0 0 6px;font-weight:700">'+esc(P.q)+'</p><ol class="clues">'+P.cl.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ol><div style="overflow-x:auto"><table class="lg"></table></div><div class="fbw"></div><div class="ctl"><button class="btn" type="button" id="lclr">Очистить</button><button class="btn pri" type="button" id="lok">Проверить</button></div>';
+  var tb=$('.lg',box);
+  function draw(bad){var h='<tr><th></th>'+P.c.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr>';
+   P.r.forEach(function(r,i){h+='<tr><th class="r">'+esc(r)+'</th>';P.c.forEach(function(_,j){var v=g[i][j];h+='<td data-i="'+i+'" data-j="'+j+'" class="'+(v===1?'n':v===2?'y':'')+(bad&&bad[i]===j?' bad':'')+'">'+(v===1?'✗':v===2?'✓':'')+'</td>'});h+='</tr>'});
+   tb.innerHTML=h;[].forEach.call(tb.querySelectorAll('td'),function(td){td.onclick=function(){var i=+td.dataset.i,j=+td.dataset.j;g[i][j]=(g[i][j]+1)%3;$('.fbw',box).innerHTML='';draw()}})}
+  draw();
+  $('#lclr').onclick=function(){g=P.r.map(function(){return P.c.map(function(){return 0})});$('.fbw',box).innerHTML='';draw()};
+  $('#lok').onclick=function(){var f=$('.fbw',box),ok=true,bad={},miss=false;
+   for(var i=0;i<n;i++){var ys=[];for(var j=0;j<n;j++)if(g[i][j]===2)ys.push(j);if(ys.length!==1){miss=true;ok=false}else if(ys[0]!==P.a[i]){ok=false;bad[i]=ys[0]}}
+   if(ok){st.logic[li]=1;save();list();var ans=P.r.map(function(r,i){return r+' — '+P.c[P.a[i]].toLowerCase()}).join(', ');
+    f.innerHTML='<div class="fb ok"><b class="t">Решено!</b>'+esc(ans)+'.</div>';
+    if(li<LOGIC.length-1){this.textContent='Следующая задача →';this.onclick=function(){li++;show()}}}
+   else{draw(bad);f.innerHTML='<div class="fb no"><b class="t">'+(Object.keys(bad).length?'Где-то «✓» стоит не там (красные клетки).':'Пока не всё.')+'</b>'+(miss?'В каждой строке должна быть ровно одна «✓». ':'')+'Подсказка: сначала поставь «✗» по каждому «не». Где в строке или графе осталась одна пустая клетка — там «✓».</div>'}}}
+ show()}
+
+/* ---------- Проверь себя ---------- */
+function renderTest(){
+ main.innerHTML='<h2 class="tt">Проверь себя</h2><p class="lead">15 вопросов вперемешку по всем темам. Лучший результат сохраняется.</p><div class="box" id="tb"></div>';
+ var box=$('#tb');
+ function intro(){box.innerHTML='<div class="big">15</div><p class="qq">вопросов: части таблицы, понятия, виды диаграмм, чтение диаграмм</p>'+(st.best?'<p class="hint">Лучший результат: '+st.best+' из 15</p>':'')+'<div class="ctl"><button class="btn pri" type="button">Начать</button></div>';$('.btn',box).onclick=start}
+ function start(){var gens=[qPart,qPart,qPart,qPartText,qConcept,qConcept,qConcept,qType,qType,qType,qRead,qRead,qRead,qRead,qRead],qs=shuf(gens).map(function(f){return f()}),k=0,right=0;
+  function next(){if(k>=qs.length)return fin();var q=qs[k];q.top='<div class="qtop"><span>Вопрос '+(k+1)+' из 15</span><span>Верно: '+right+'</span></div>';k++;ask(box,q,next,function(ok){if(ok)right++})}
+  function fin(){st.n.test++;if(right>st.best)st.best=right;save();var m=right>=14?'Великолепно! Ты всё знаешь.':right>=11?'Хорошо! Повтори вкладки, где были ошибки.':right>=8?'Неплохо, но стоит потренироваться ещё.':'Сначала загляни во вкладку «Учим», потом попробуй снова.';
+   box.innerHTML='<div class="big">'+right+' / 15</div><p class="qq">'+m+'</p><div class="ctl"><button class="btn pri" type="button">Ещё раз</button></div>';$('.btn',box).onclick=start}
+  next()}
+ intro()}
+
+ring();
+var h0=decodeURIComponent(location.hash.slice(1));go(TABS.some(function(t){return t.id===h0})?h0:'learn');
+})();
+</script>
+</body>
+</html>
