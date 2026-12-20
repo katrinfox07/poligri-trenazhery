@@ -162,6 +162,7 @@ http.createServer((req, res) => {
   });
 }).listen(process.env.PORT || 8080, () => {
   console.log('trenazhery up');
+  try { decryptPrivate(); } catch (e) { console.log('enc err ' + e.message); }
   setTimeout(() => require('./gdz.js').fetchGdz(DATA).catch(e => console.log('gdz err ' + e.message)), 5000);
   setTimeout(() => fetchAudio().catch(e => console.log('audio err ' + e.message)).then(fetchWebImg).catch(e => console.log('webimg err ' + e.message)), 3000);
 });
@@ -233,5 +234,21 @@ async function fetchWebImg() {
     }
     if (fail.length && (fetchWebImg.n = (fetchWebImg.n || 0) + 1) < 6) setTimeout(() => fetchWebImg().catch(() => {}), 600000);
     console.log('webimg ' + set + ': have ' + have + ', downloaded ' + got + (fail.length ? ', failed: ' + fail.join('; ') : ''));
+  }
+}
+
+// личные медиа (купленная аудиокнига): в репозитории только зашифрованные enc/<набор>-<n>.enc (AES-256-GCM: iv12+tag16+данные),
+// ключ в переменной Railway MEDIA_KEY; при старте расшифровываем в /data/audio/<набор>/<n>.mp3, отдаёт /audio-data/
+function decryptPrivate() {
+  const key = process.env.MEDIA_KEY; if (!key) return console.log('enc: no MEDIA_KEY');
+  const dir = path.join(__dirname, 'enc'); if (!fs.existsSync(dir)) return;
+  const crypto = require('crypto');
+  for (const f of fs.readdirSync(dir)) {
+    const m = /^([a-z0-9_-]{1,20})-([0-9]{1,4})\.enc$/.exec(f); if (!m) continue;
+    const b = fs.readFileSync(path.join(dir, f)), out = path.join(DATA, 'audio', m[1], m[2] + '.mp3');
+    const d = crypto.createDecipheriv('aes-256-gcm', Buffer.from(key, 'hex'), b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28));
+    const mp3 = Buffer.concat([d.update(b.subarray(28)), d.final()]);
+    fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, mp3);
+    console.log('enc ' + f + ' -> ' + mp3.length);
   }
 }
