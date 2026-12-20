@@ -24,7 +24,7 @@ function draw(){[].forEach.call(T.children,function(b){b.setAttribute('aria-sele
 
 /* ---------- Читаем ---------- */
 function read(){var s=stories(false)[0],h=chips(false)+'<div class="'+s.col+'"><div class="story-h"><i></i><div><h2>'+E(s.title)+'</h2><div class="lead" style="margin:0">Краткий пересказ – '+s.retell.length+' частей</div></div></div>';
- s.retell.forEach(function(r,i){h+='<div class="box rt"><span class="n">'+(i+1)+'</span><div><h3>'+E(r[0])+'</h3><p>'+E(r[1])+'</p></div></div>';var m=s.maps&&s.maps[i];if(m)h+='<figure class="map"><a href="img/'+m[0]+'.webp" target="_blank"><img src="img/'+m[0]+'.webp" alt="Карта" loading="lazy"></a><figcaption>🗺 '+E(m[1])+'</figcaption></figure>'});
+ s.retell.forEach(function(r,i){h+='<div class="box rt"><span class="n">'+(i+1)+'</span><div><h3>'+E(r[0])+'</h3><p>'+E(r[1])+'</p></div></div>';var m=s.maps&&s.maps[i];if(m)h+='<figure class="map"><a href="img/'+m[0]+'.webp" target="_blank"><img src="img/'+m[0]+'.webp?v=2" alt="Карта" loading="lazy"></a><figcaption>🗺 '+E(m[1])+'</figcaption></figure>'});
  h+='<h2 style="margin-top:26px">Видео</h2><p class="lead">Посмотри после чтения – что нового ты узнал?</p><div class="vids">';
  s.videos.forEach(function(v){h+='<div class="vid"><button class="sh" data-v="'+v[0]+'" style="background-image:url(https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg)" aria-label="Смотреть"></button><div class="vt">'+E(v[1])+'<small>'+v[2]+' · <a href="https://www.youtube.com/watch?v='+v[0]+'" target="_blank" rel="noopener">открыть на YouTube ↗</a></small></div></div>'});
  h+='</div><div class="row"><button class="btn" id="go">Проверить себя: карточки →</button></div></div>';M.innerHTML=h;bindChips();
